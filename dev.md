@@ -774,12 +774,12 @@ conda install -c bioconda cytozip
 # @BiocondaBot Please add label, review and merge
 ```
 
-### Upload to your own conda channel
+### Upload to your own conda channel （no need any more after adding the workflow）
 ```shell
 conda create -y -p ~/Software/conda/czbuild -c conda-forge \
     conda-build conda-forge-pinning anaconda-client
 # update meta.yaml (version & sha256sum)
-curl -sL https://pypi.io/packages/source/c/cytozip/cytozip-0.4.3.tar.gz | sha256sum
+curl -sL https://pypi.io/packages/source/c/cytozip/cytozip-0.4.6.tar.gz | sha256sum
 
 conda activate ~/Software/conda/czbuild
 rm -rf conda-build
@@ -791,8 +791,8 @@ anaconda upload conda-build/*/cytozip-*.conda -u wubinding
 env m3c
 conda remove cytozip
 conda install -c wubinding -c bioconda cytozip
-conda config --set solver libmamba
-conda install -c wubinding -c bioconda "cytozip=0.4.3"
+# conda config --set solver libmamba
+conda install -c wubinding -c bioconda cytozip
 conda install --override-channels 
   -c wubinding -c conda-forge -c bioconda "cytozip=0.4.3"
 ```
