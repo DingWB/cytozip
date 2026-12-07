@@ -265,7 +265,7 @@ keys and column layout. Used to combine per-cell or per-chunk outputs.
 `czip <subcommand>` is implemented here. Each subcommand is a thin
 argparse wrapper around one of the modules above
 (`bam_to_cz`, `allc2cz`, `build_ref`, `index`, `merge_cz`, `pivot_*`,
-`cz_to_anndata`, `cz_to_anndata_sites`, `call_dmr*`, `call_peaks*`,
+`cz_to_anndata`, `cz_to_anndata_sites`, `cz_to_anndata_array`, `call_dmr*`, `call_peaks*`,
 `predict_cell_type`, `deconvolve_bulk`, …); heavy modules are imported
 inside the branch that needs them so `czip --help` stays fast.
 

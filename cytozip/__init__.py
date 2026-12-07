@@ -1009,11 +1009,11 @@ def _build_parser():
                         "(default) caps cov and scales mc by cap/cov; 'clip'")
 
     # ---- cz_to_anndata -------------------------------------------------------
-    p = sub.add_parser('cz_to_anndata', help='Aggregate many single-cell .cz files over a feature BED into AnnData h5ad (methylation-array .cz inputs -> samples x probes beta matrix)', formatter_class=_fmt)
+    p = sub.add_parser('cz_to_anndata', help='Aggregate many single-cell .cz files over a feature BED into AnnData h5ad (methylation-array .cz inputs are routed to cz_to_anndata_array)', formatter_class=_fmt)
     p.add_argument('-I', '--input', required=True, nargs='+',
                    help='input .cz file(s) or a directory; may also be one catcz-merged .cz with cell dim')
     p.add_argument('-f', '--features', default=None, type=_int_or_str,
-                   help='BED / BED.gz / BED.bgz path, GTF / GTF.gz path, or an int bin size in bp (e.g. 5000) for genome-wide tiling (then --chrom_size is required). Required for mc/cov inputs; omit for methylation-array inputs (probe-level beta matrix)')
+                   help='BED / BED.gz / BED.bgz path, GTF / GTF.gz path, or an int bin size in bp (e.g. 5000) for genome-wide tiling (then --chrom_size is required). Required for mc/cov inputs; omit for methylation-array inputs (see cz_to_anndata_array)')
     p.add_argument('-O', '--output', required=True, help='output .h5ad path (the matrix is streamed to it)')
     p.add_argument('--use_samples', type=_csv_str, default=None,
                    help='comma-separated whitelist of sample names to '
@@ -1024,9 +1024,6 @@ def _build_parser():
     p.add_argument('--pos_col', default='pos', help="name of position column (in .cz header['columns'])")
     p.add_argument('--mc_col', default='mc', help="name of mc column (in .cz header['columns'])")
     p.add_argument('--cov_col', default='cov', help="name of cov column (in .cz header['columns'])")
-    p.add_argument('--beta_col', default='beta',
-                   help='methylation-array inputs only: per-sample column '
-                        'stored in .X (default: beta)')
     p.add_argument('--obs', default=None, help='optional TSV with cell metadata (index column = cell id)')
     p.add_argument('-r', '--reference', default=None,
                    help='reference .cz supplying pos coords for mc_cov-only cells '
@@ -1119,6 +1116,37 @@ def _build_parser():
     p.add_argument('--verbose', action='store_true',
                    help='show progress bars and print wall time and peak '
                         'memory when finished')
+
+    # ---- cz_to_anndata_array -------------------------------------------------
+    p = sub.add_parser('cz_to_anndata_array',
+                       help='Methylation-array .cz (from array2cz) -> dense '
+                            '(n_samples x n_probes) beta AnnData h5ad',
+                       formatter_class=_fmt)
+    p.add_argument('-I', '--input', required=True, nargs='+',
+                   help='per-sample array .cz file(s) or a directory, or one '
+                        'catcz-merged .cz; the reference is skipped if it '
+                        'sits in the directory')
+    p.add_argument('-O', '--output', required=True,
+                   help='output .h5ad path (the matrix is streamed to it)')
+    p.add_argument('-r', '--reference', default=None,
+                   help='array2cz reference .cz (probe id / pos / ...); '
+                        'default: the path recorded in the sample header')
+    p.add_argument('--use_samples', type=_csv_str, default=None,
+                   help='comma-separated whitelist of sample names')
+    p.add_argument('--ext', default='.cz',
+                   help='suffix stripped from per-file basenames (default .cz)')
+    p.add_argument('--beta_col', default='beta',
+                   help='per-sample column stored in .X (default beta); other '
+                        'value columns become layers')
+    p.add_argument('--probe_col', default='probe_id',
+                   help='reference column used as var_names (default probe_id)')
+    p.add_argument('-c', '--chroms', type=_csv_str, default=None,
+                   help='comma-separated reference chunks to include, in order '
+                        '(default: all)')
+    p.add_argument('--obs', default=None,
+                   help='optional TSV with sample metadata (index = sample name)')
+    p.add_argument('--verbose', action='store_true',
+                   help='show progress bars and print wall time when finished')
 
     # ---- cz_to_anndata_multiref ----------------------------------------------
     p = sub.add_parser(
@@ -1733,7 +1761,17 @@ def main():
                       score_cutoff=args.score_cutoff,
                       nan_policy=args.nan_policy,
                       jobs=args.jobs, max_mem=args.max_mem,
-                      verbose=args.verbose, beta_col=args.beta_col)
+                      verbose=args.verbose)
+
+    elif cmd == 'cz_to_anndata_array':
+        from .features import cz_to_anndata_array
+        inputs = args.input if len(args.input) > 1 else args.input[0]
+        cz_to_anndata_array(cz_inputs=inputs, output=args.output,
+                            reference=args.reference,
+                            use_samples=args.use_samples, ext=args.ext,
+                            beta_col=args.beta_col, probe_col=args.probe_col,
+                            chroms=args.chroms, obs=_read_obs(args.obs),
+                            verbose=args.verbose)
 
     elif cmd == 'cz_to_anndata_multiref':
         from .features import cz_to_anndata_multiref

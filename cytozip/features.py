@@ -2411,7 +2411,6 @@ def cz_to_anndata(
     max_mem: Optional[Union[str, int]] = None,
     verbose: bool = False,
     return_adata: bool = False,
-    beta_col: str = "beta",
 ):
     """Stream a ``(n_cells, n_features)`` AnnData ``.h5ad`` to ``output``.
 
@@ -2425,10 +2424,12 @@ def cz_to_anndata(
     **Methylation-array inputs** (per-sample ``.cz`` written by
     :func:`cytozip.array.array2cz`, i.e. files *without* ``mc_col`` /
     ``cov_col`` columns) are detected automatically and routed to
-    :func:`cz_to_anndata_array`: the result is a ``(n_samples, n_probes)``
-    dense float32 beta matrix (quantized values are restored), ``var``
-    carries the reference's probe id / chrom / pos columns and
-    ``features`` must be ``None``.
+    :func:`cz_to_anndata_array` with its defaults (``beta_col='beta'``):
+    the result is a ``(n_samples, n_probes)`` dense float32 beta matrix
+    (quantized values are restored), ``var`` carries the reference's probe
+    id / chrom / pos columns and ``features`` must be ``None``. Call
+    :func:`cz_to_anndata_array` directly for its options (``beta_col``,
+    ``probe_col``, ``chroms``).
 
     Parameters
     ----------
@@ -2633,9 +2634,6 @@ def cz_to_anndata(
         :class:`anndata.AnnData` (loads the whole matrix into memory --
         only for matrices that fit). By default the output path is
         returned instead.
-    beta_col : str, default ``'beta'``
-        Methylation-array inputs only: the per-sample column stored in
-        ``.X`` (see :func:`cz_to_anndata_array`).
 
     Returns
     -------
@@ -2666,7 +2664,7 @@ def cz_to_anndata(
                 "(n_samples, n_probes) beta matrix.")
         return cz_to_anndata_array(
             cz_inputs, output=output, reference=reference,
-            use_samples=use_samples, ext=ext, beta_col=beta_col, obs=obs,
+            use_samples=use_samples, ext=ext, obs=obs,
             verbose=verbose, return_adata=return_adata)
     if features is None:
         raise ValueError(

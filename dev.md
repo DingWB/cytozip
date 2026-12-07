@@ -836,10 +836,11 @@ Behavioural notes (performance / bug-fix rounds):
   and the other manifest columns, with the manifest file name as header
   ``message``; each
   per-sample header ``message`` is JSON (``source`` / ``quant`` /
-  ``reference``). ``cz_to_anndata`` detects array inputs (no ``mc``/``cov``
-  columns) and routes to ``cz_to_anndata_array`` (``features`` must be
-  ``None``): dense float32 ``(n_samples, n_probes)`` beta, dequantized,
-  ``var`` = reference columns, extra value columns as layers.
+  ``reference``). ``cz_to_anndata_array`` (CLI ``czip cz_to_anndata_array``)
+  builds the dense float32 ``(n_samples, n_probes)`` beta matrix
+  (dequantized, ``var`` = reference columns, extra value columns as
+  layers); ``cz_to_anndata`` detects array inputs (no ``mc``/``cov``
+  columns) and routes to it with defaults (``features`` must be ``None``).
 * ``Reader(max_cache=N)`` is a bounded LRU of decoded blocks used by the
   Python random-access paths (``_load_block``); bulk sweeps pass
   ``cache=False``. ``Reader.gather_rows(dim, rows)`` gathers sparse rows
