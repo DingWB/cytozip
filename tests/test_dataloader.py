@@ -100,6 +100,29 @@ def test_iter_windows_partition():
     assert total == pos.shape[0]  # every site assigned to exactly one window
 
 
+@pytest.mark.parametrize("index", [CGN_INDEX, None])
+def test_load_region_region_axis_matches_whole_chrom(index):
+    """load_region decodes only the reference blocks covering the window
+    (``_region_axis``); it must equal the whole-chromosome axis path."""
+    cells = _first_cells(3)
+    windows = [(1_000_000, 1_250_000), (30_000_000, 30_002_000), (0, 10_000)]
+    fast = dl.CzWindowLoader(REFERENCE, cells, index=index, threads=2)
+    slow = dl.CzWindowLoader(REFERENCE, cells, index=index, threads=2)
+    try:
+        slow._chrom_axis((CHROM,))           # force the whole-chromosome path
+        assert (CHROM,) in slow._ref_cache and (CHROM,) not in fast._ref_cache
+        for start, end in windows:
+            p1, m1, c1 = fast.load_region(CHROM, start, end)
+            p2, m2, c2 = slow.load_region(CHROM, start, end)
+            assert np.array_equal(p1, p2) and p1.dtype == p2.dtype
+            assert np.array_equal(m1, m2) and np.array_equal(c1, c2)
+            assert m1.shape == (len(cells), p1.shape[0])
+        assert (CHROM,) not in fast._ref_cache   # never decoded the whole chrom
+    finally:
+        fast.close()
+        slow.close()
+
+
 def test_bin_timing():
     """Report the number of cells and the time to fetch the first 10 bins."""
     cells = sorted(glob.glob(os.path.join(CELLS_DIR, "*.cz")))

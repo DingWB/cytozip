@@ -33,7 +33,9 @@ This allows O(1) random access to any record.
 
 """
 import glob
+import io
 import os, sys
+import re
 import struct
 import zlib
 import bisect
@@ -88,6 +90,29 @@ _BLOCK_HEADER_TRAILER_BYTES = 10  # magic(2) + bsize(4) + data_len(4)
 # 28-byte BGZF-style EOF marker written at the end of every .cz file.
 _cz_eof = b"\x1f\x8b\x08\x04\x00\x00\x00\x00\x00\xff\x06\x00CZ\x02\x00\x1b\x00\x03\x00\x00\x00\x00\x00\x00\x00\x00\x00"
 _chunk_index_magic = b"CZIX"      # 4-byte magic for the chunk index section
+# Open-time read sizes. Every read is a syscall (or an HTTP request), and on
+# network / parallel file systems (GPFS, Lustre) each small read costs ~1 ms,
+# so the header and the tail CZIX are slurped with one read each and parsed
+# from memory; longer headers / huge indexes transparently fall back to more
+# reads.
+_HEADER_READ = 8 * 1024
+_CZIX_TAIL_READ = 64 * 1024
+# Largest block range fetched with a single read by _load_blocks_span
+# (64 blocks = 16 MiB decompressed, a few MiB compressed).
+_SPAN_MAX_BLOCKS = 64
+# Bound of the per-Reader chunk-tail LRU (block-offset tables, ~4 KB each as
+# numpy arrays): 64k entries covers a 12k-cell cohort x 5 chromosomes.
+_TAIL_CACHE_MAX = 1 << 16
+
+
+def _as_int_list(x):
+	"""Python ``int`` list from a numpy array / list / None (chunk tails are
+	cached as numpy arrays; the block-table consumers want plain ints)."""
+	if x is None:
+		return []
+	if hasattr(x, 'tolist'):
+		return x.tolist()
+	return list(x)
 
 # Integer struct format characters (used to validate sort_col choice).
 _INTEGER_FMTS = set("bBhHiIlLqQ")
@@ -736,6 +761,9 @@ class RemoteFile:
 		self._cache_size = cache_size
 		self._cache_start = -1
 		self._cache = b""
+		# Extra cached spans filled by prefetch_multi() (multi-range
+		# requests); consulted by read() before the read-ahead window.
+		self._segments = []
 		self._closed = False
 		if session is not None:
 			self._session = session
@@ -817,6 +845,11 @@ class RemoteFile:
 				offset = self._pos - self._cache_start
 				self._pos += size
 				return self._cache[offset:offset + size]
+		for s0, data in self._segments:
+			if s0 <= self._pos and self._pos + size <= s0 + len(data):
+				o = self._pos - s0
+				self._pos += size
+				return data[o:o + size]
 		# Cache miss: fetch from remote with read-ahead
 		fetch_size = max(size, self._cache_size)
 		start = self._pos
@@ -862,14 +895,254 @@ class RemoteFile:
 		"""Return the current read position."""
 		return self._pos
 
+	def prefetch_multi(self, spans, max_segments=256):
+		"""Fetch several ``[start, end)`` byte spans with ONE HTTP request
+		(``Range: bytes=a-b,c-d`` -- no spaces: Apache rejects them) and
+		cache the ``multipart/byteranges`` parts for later ``read()`` calls.
+
+		Servers that do not support multiple ranges answer ``200`` with the
+		whole file: that reply is detected from the status line (streamed,
+		never downloaded) and the spans are then fetched one by one. Returns
+		the number of bytes cached."""
+		self._check_open()
+		want = []
+		for a, b in spans:
+			a, b = max(0, int(a)), min(int(b), self._size)
+			if b > a and not self._covered(a, b):
+				want.append((a, b))
+		if not want:
+			return 0
+		want.sort()
+		merged = [list(want[0])]
+		for a, b in want[1:]:
+			if a <= merged[-1][1]:
+				merged[-1][1] = max(merged[-1][1], b)
+			else:
+				merged.append([a, b])
+		total = 0
+		if len(merged) == 1:
+			a, b = merged[0]
+			data = self._fetch_one(a, b)
+			self._add_segment(a, data, max_segments)
+			return len(data)
+		headers = self._range_headers_template.copy()
+		headers['Range'] = 'bytes=' + ','.join('%d-%d' % (a, b - 1) for a, b in merged)
+		resp = self._session.get(self.url, headers=headers, allow_redirects=True,
+		                         stream=True)
+		try:
+			if resp.status_code == 206:
+				ct = resp.headers.get('Content-Type', '')
+				body = resp.content
+				if ct.lower().startswith('multipart/byteranges'):
+					parts = list(_parse_byteranges(body, ct))
+				else:
+					m = _CONTENT_RANGE_RE.search(resp.headers.get('Content-Range', ''))
+					parts = [(int(m.group(1)), body)] if m else []
+				for a, data in parts:
+					self._add_segment(a, data, max_segments)
+					total += len(data)
+				return total
+		finally:
+			resp.close()
+		# no multi-range support: one request per span
+		for a, b in merged:
+			data = self._fetch_one(a, b)
+			self._add_segment(a, data, max_segments)
+			total += len(data)
+		return total
+
+	def _fetch_one(self, a, b):
+		headers = self._range_headers_template.copy()
+		headers['Range'] = 'bytes=%d-%d' % (a, b - 1)
+		resp = self._session.get(self.url, headers=headers, allow_redirects=True)
+		resp.raise_for_status()
+		data = resp.content
+		if not resp.headers.get('Content-Range', '').startswith('bytes '):
+			data = data[a:b]           # server ignored Range: sent whole file
+		return data
+
+	def _covered(self, a, b):
+		if self._cache_start >= 0 and self._cache_start <= a and b <= self._cache_start + len(self._cache):
+			return True
+		return any(s0 <= a and b <= s0 + len(d) for s0, d in self._segments)
+
+	def _add_segment(self, start, data, max_segments):
+		self._segments.append((start, data))
+		if len(self._segments) > max_segments:
+			del self._segments[0]
+
 	def close(self):
 		"""Mark the remote file closed and drop the read-ahead cache."""
 		self._closed = True
 		self._cache = b""
+		self._segments = []
 
 	@property
 	def size(self):
 		return self._size
+
+
+_CONTENT_RANGE_RE = re.compile(rb"bytes (\d+)-(\d+)/(\d+|\*)", re.I)
+
+
+def _parse_byteranges(body, content_type):
+	"""Yield ``(start, data)`` parts of a ``multipart/byteranges`` body."""
+	m = re.search(r'boundary="?([^";]+)"?', content_type)
+	if not m:
+		raise ValueError("multipart/byteranges without boundary")
+	delim = b"--" + m.group(1).encode()
+	pos = 0
+	while True:
+		i = body.find(delim, pos)
+		if i < 0:
+			return
+		i += len(delim)
+		if body[i:i + 2] == b"--":
+			return
+		j = body.find(b"\r\n\r\n", i)
+		if j < 0:
+			raise ValueError("truncated multipart part headers")
+		hm = _CONTENT_RANGE_RE.search(body[i:j])
+		if not hm:
+			raise ValueError("multipart part without Content-Range")
+		a, b = int(hm.group(1)), int(hm.group(2))
+		d0 = j + 4
+		yield a, body[d0:d0 + (b - a + 1)]
+		pos = d0 + (b - a + 1)
+
+
+_FADVISE = {
+	"willneed": getattr(os, "POSIX_FADV_WILLNEED", None),
+	"sequential": getattr(os, "POSIX_FADV_SEQUENTIAL", None),
+	"random": getattr(os, "POSIX_FADV_RANDOM", None),
+	"normal": getattr(os, "POSIX_FADV_NORMAL", None),
+	"dontneed": getattr(os, "POSIX_FADV_DONTNEED", None),
+}
+
+
+class _PreadFile:
+	"""Local file handle over a raw fd + ``os.pread`` (the default local
+	back-end of :class:`Reader`, ``io="pread"``).
+
+	Implements ``read`` / ``seek`` / ``tell`` / ``close`` like a binary file
+	so the Reader and the Cython kernels use it unchanged. Compared with the
+	``mmap`` back-end:
+
+	* every read is one positional syscall that **releases the GIL**, so
+	  threads opening many files (dataloader, ``cz_to_anndata``, merges)
+	  overlap their I/O instead of serialising on page faults;
+	* no page-fault cost on network / parallel file systems (GPFS, Lustre),
+	  where ``mmap`` faults are slow even for cached pages;
+	* nothing is mapped, so RSS only holds the bytes actually read.
+
+	``fadvise`` replaces ``madvise`` for the access-pattern hints.
+	"""
+
+	__slots__ = ("fd", "name", "pos", "size")
+
+	def __init__(self, path):
+		self.name = path
+		self.fd = os.open(path, os.O_RDONLY)
+		try:
+			self.size = os.fstat(self.fd).st_size
+		except OSError:
+			os.close(self.fd)
+			raise
+		self.pos = 0
+
+	def read(self, n=-1):
+		if n < 0:
+			n = self.size - self.pos
+		if n <= 0:
+			return b""
+		b = os.pread(self.fd, n, self.pos)
+		self.pos += len(b)
+		return b
+
+	def seek(self, offset, whence=0):
+		if whence == 0:
+			self.pos = offset
+		elif whence == 1:
+			self.pos += offset
+		elif whence == 2:
+			self.pos = self.size + offset
+		else:
+			raise ValueError("invalid whence %r" % (whence,))
+		return self.pos
+
+	def tell(self):
+		return self.pos
+
+	def fadvise(self, advice, start=0, length=0):
+		"""Best-effort ``posix_fadvise`` (``advice`` is a key of ``_FADVISE``)."""
+		adv = _FADVISE.get(advice)
+		if adv is None or self.fd < 0 or not hasattr(os, "posix_fadvise"):
+			return
+		try:
+			os.posix_fadvise(self.fd, start, length, adv)
+		except OSError:
+			pass
+
+	def close(self):
+		if self.fd >= 0:
+			os.close(self.fd)
+			self.fd = -1
+
+	@property
+	def closed(self):
+		return self.fd < 0
+
+
+def _read_exact(handle, offset, n):
+	"""Read ``n`` bytes at ``offset`` with one call: ``os.pread`` for
+	:class:`_PreadFile` (no seek, thread-safe on a shared fd), ``seek`` +
+	``read`` for every other handle (mmap, remote, fsspec, file objects).
+	The handle position afterwards is ``offset + len(data)``."""
+	if isinstance(handle, _PreadFile):
+		data = os.pread(handle.fd, n, offset)
+		handle.pos = offset + len(data)
+		return data
+	handle.seek(offset)
+	return handle.read(n)
+
+
+class _SpanHandle:
+	"""File-like view of one in-memory byte span ``[base, base+len)`` of a
+	file, with absolute ``seek``/``tell``. Reads inside the span are memory
+	slices; reads outside fall through to the underlying handle (so a kernel
+	that walks past the prefetched blocks still works)."""
+
+	__slots__ = ("base", "data", "pos", "_fallback")
+
+	def __init__(self, base, data, fallback):
+		self.base = base
+		self.data = data
+		self.pos = base
+		self._fallback = fallback
+
+	def seek(self, offset, whence=0):
+		if whence == 0:
+			self.pos = offset
+		elif whence == 1:
+			self.pos += offset
+		else:
+			raise ValueError("whence=2 unsupported on a span handle")
+		return self.pos
+
+	def tell(self):
+		return self.pos
+
+	def read(self, n=-1):
+		o = self.pos - self.base
+		if 0 <= o and (n < 0 or o + n <= len(self.data)):
+			if n < 0:
+				n = len(self.data) - o
+			out = self.data[o:o + n]
+			self.pos += len(out)
+			return out
+		out = _read_exact(self._fallback, self.pos, n if n >= 0 else 1 << 40)
+		self.pos += len(out)
+		return out
 
 
 def _dims_prefix_cache():
@@ -1034,7 +1307,8 @@ class Reader:
 	"""
 
 	def __init__(self, input, mode="rb", fileobj=None, max_cache=100,
-	             mmap_advise="normal", chunk_index=None):
+	             mmap_advise="normal", chunk_index=None, io="pread",
+	             czi=None, czi_source=None):
 		r"""Initialize a reader for a ``.cz`` (cytozip) file.
 
 		Parameters
@@ -1047,6 +1321,31 @@ class Reader:
 			An already-open **binary** handle to read from instead of ``input``.
 		max_cache : int, default 100
 			Maximum number of cached decompressed blocks kept in memory.
+		io : {"pread", "mmap"}, default "pread"
+			Local-file back-end. ``"pread"`` reads through a raw file
+			descriptor with positional ``os.pread`` calls (each releases the
+			GIL; nothing is memory-mapped) and turns ``mmap_advise`` into the
+			equivalent ``posix_fadvise`` hint. ``"mmap"`` memory-maps the
+			whole file and uses ``madvise`` (the historical behaviour). On
+			local disks the two are equally fast; on network / parallel file
+			systems (GPFS, Lustre) ``"pread"`` is ~4x faster for threaded
+			sparse access over many files because ``mmap`` page faults are
+			slow there and happen while the GIL is held
+			(``tests/bench_local_io.py``). Ignored for remote / fsspec /
+			``fileobj`` inputs.
+		czi : None, False, str or :class:`cytozip.cohort.CohortIndex`
+			Cohort index (``.czi`` sidecar, see :mod:`cytozip.cohort`).
+			``None`` (default): use ``<input>.czi`` or the directory's
+			``cohort.czi`` when present and fresh; for a multi-dimension
+			(``catcz``'d) file without one, build it once automatically
+			(``CYTOZIP_AUTO_CZI=0`` disables building). With an index the
+			Reader is constructed with **zero I/O** (header and chunk table
+			come from the index; the data file is opened on the first block
+			read) and :meth:`prefetch_chunk_tails` can load the block tables
+			of a whole chromosome in one read. ``False`` ignores any index.
+		czi_source : int, optional
+			Index of ``input`` among the sources of a shared ``czi`` (saves
+			the path lookup when a loader hands out one index to many cells).
 		chunk_index : dict or None, default None
 			Pre-resolved ``{chunk_dims_tuple: chunk_start_offset}`` to use as
 			:attr:`chunk_key2offset` **instead of parsing the file's CZIX
@@ -1060,9 +1359,11 @@ class Reader:
 			index is still parsed lazily on first access to
 			:attr:`chunk_info` / ``len(reader)``.
 		mmap_advise : {"willneed", "sequential", "random", "normal", None}, default "normal"
-			``madvise`` hint applied to the whole-file memory map. It only
+			Access-pattern hint for local files: ``madvise`` on the memory map
+			with ``io="mmap"``, the matching ``posix_fadvise`` on the file
+			descriptor with ``io="pread"``. It only
 			affects **how the kernel prefetches / retains file pages in the OS
-			page cache** — never the data returned. Applies to local mmap-backed
+			page cache** — never the data returned. Applies to local
 			paths only; it is a silent no-op for remote / fsspec / ``fileobj``
 			handles and on platforms without ``madvise`` (e.g. Windows). The
 			pages it touches live in the **reclaimable** page cache (not private
@@ -1097,6 +1398,10 @@ class Reader:
 			raise ValueError("Use max_cache with a minimum of 1")
 		if input and fileobj:
 			raise ValueError("Supply either filename or fileobj, not both")
+		if io not in ("pread", "mmap"):
+			raise ValueError("io must be 'pread' or 'mmap', got %r" % (io,))
+		self._io = io
+		self._pf = None
 		# Want to reject output modes like w, a, x, +
 		if mode.lower() not in ("r", "tr", "rt", "rb", "br"):
 			raise ValueError(
@@ -1145,47 +1450,125 @@ class Reader:
 					input = os.path.expanduser(input)
 				if not input.startswith('/'):
 					input = os.path.abspath(input)
-				# Memory-map the file for ~10x faster open/scan (no per-read
-				# syscalls). Use a raw file descriptor via os.open — skipping
-				# Python's BufferedReader saves ~20 µs per open.  mmap objects
-				# implement read/seek/tell so they're a drop-in replacement for
-				# the Python file handle used below and in the Cython paths.
-				fd = os.open(input, os.O_RDONLY)
-				try:
-					handle = mmap.mmap(fd, 0, prot=mmap.PROT_READ)
-					# Best-effort madvise hint (ignored on platforms without
-					# madvise, e.g. Windows). "willneed" prefetches the whole
-					# file for a single sequential scan/rewrite; opening many
-					# files (dataloader) passes "random" so open only touches
-					# the header + tail index instead of prefetching every page.
-					_adv = {
-						"willneed": getattr(mmap, "MADV_WILLNEED", None),
-						"random": getattr(mmap, "MADV_RANDOM", None),
-						"normal": getattr(mmap, "MADV_NORMAL", None),
-						"sequential": getattr(mmap, "MADV_SEQUENTIAL", None),
-					}.get(mmap_advise) if mmap_advise else None
-					if _adv is not None:
-						try:
-							handle.madvise(_adv)
-						except (AttributeError, OSError):
-							pass
-					self._mm = handle
-					self._fd = fd
-				except (ValueError, OSError):
-					# Zero-byte files or platforms without mmap fall back to
-					# the plain buffered handle.
-					os.close(fd)
-					handle = _open(input, "rb")
+				idx, src = self._resolve_czi(input, czi, czi_source)
+				if idx is not None and chunk_index is None:
+					# Zero-I/O open: header + chunk table from the cohort
+					# index; the data file is opened lazily (reattach) on
+					# the first block read.
 					self._mm = None
 					self._fd = None
-					self._mm = None
-					self._fd = None
+					self._handle = None
+					self._is_remote = False
+					self.input = input
+					self._init_state(max_cache, mmap_advise)
+					self._preset_chunk_index = None
+					self._init_from_czi(idx, src)
+					self._detached = True
+					return
+				if io == "pread":
+					handle = self._open_pread(input, mmap_advise)
+				else:
+					handle = self._open_mmap(input, mmap_advise)
 		self._handle = handle
 		self._is_remote = isinstance(handle, RemoteFile) or hasattr(self, '_fsspec_handle')
 		self.input = input
 		self._init_state(max_cache, mmap_advise)
 		self._preset_chunk_index = chunk_index
 		self.read_header()
+		# A catcz'd cohort file without a .czi: build it once (guarded by a
+		# lock file; concurrent openers wait and then just load it).
+		if (czi is None and not fileobj and not self._is_remote
+				and chunk_index is None and len(self.header['chunk_dims']) > 1):
+			from . import cohort as _cohort
+			if _cohort.auto_czi_enabled():
+				idx = _cohort.ensure_for_file(self.input, build=True)
+				if idx is not None:
+					self._czi = idx
+					self._czi_src = 0
+
+	def _resolve_czi(self, path, czi, czi_source):
+		from .cohort import resolve_for_reader
+		return resolve_for_reader(path, czi, czi_source)
+
+	def _init_from_czi(self, idx, src):
+		from .cohort import init_reader_from_index
+		init_reader_from_index(self, idx, src)
+
+	def share_metadata_from(self, other):
+		"""Share the parsed chunk table / tail cache / cohort index of
+		``other`` (same file) so pooled per-thread readers of one big file
+		don't each re-parse a 300k-entry CZIX or re-read chunk tails."""
+		self.chunk_key2offset = other.chunk_key2offset
+		self._raw_chunk_index_cached = other._raw_chunk_index_cached
+		self._czix_by_start = other._czix_by_start
+		self._chunk_tail_cache = other._chunk_tail_cache
+		self._czi = getattr(other, '_czi', None)
+		self._czi_src = getattr(other, '_czi_src', None)
+
+	def chunk_block_table(self, dims):
+		"""Raw block table of chunk ``dims`` -> ``(vos_bytes, first_coords_bytes)``
+		as stored in the chunk tail (used to build a cohort index)."""
+		if not self._load_chunk(self.chunk_key2offset[tuple(dims)], jump=False):
+			raise ValueError("chunk %r not found" % (dims,))
+		vos = struct.pack('<%dQ' % self._chunk_nblocks,
+		                  *self._chunk_block_1st_record_virtual_offsets)
+		fc = b''
+		if self.sort_col is not None and self._chunk_nblocks:
+			fc = struct.pack('<%d%s' % (self._chunk_nblocks, self._sort_col_fmt),
+			                 *self._chunk_block_first_coords)
+		return vos, fc
+
+	def prefetch_chunk_tails(self, dims_list):
+		"""Fill the chunk-tail cache for ``dims_list`` ahead of time (one
+		read of the cohort index per chromosome, or one multi-range request
+		for a remote file) -- see :func:`cytozip.cohort.prefetch_chunk_tails`."""
+		from .cohort import prefetch_chunk_tails
+		return prefetch_chunk_tails(self, dims_list)
+
+	def _open_pread(self, path, advise):
+		"""Open ``path`` as a :class:`_PreadFile` (raw fd + ``os.pread``) and
+		apply ``advise`` as a ``posix_fadvise`` hint. The handle owns the fd
+		(``_fd`` stays None so :meth:`close` does not double-close it)."""
+		pf = _PreadFile(path)
+		if advise:
+			pf.fadvise(advise)
+		self._pf = pf
+		self._mm = None
+		self._fd = None
+		return pf
+
+	def _open_mmap(self, path, advise):
+		"""Memory-map ``path`` (``io="mmap"``) with an optional ``madvise``
+		hint; falls back to a plain buffered handle for zero-byte files or
+		platforms without mmap. mmap objects implement read/seek/tell so they
+		are a drop-in for the file handle used by the Reader and the Cython
+		paths."""
+		fd = os.open(path, os.O_RDONLY)
+		try:
+			handle = mmap.mmap(fd, 0, prot=mmap.PROT_READ)
+		except (ValueError, OSError):
+			os.close(fd)
+			self._mm = None
+			self._fd = None
+			return _open(path, "rb")
+		# Best-effort madvise hint (ignored on platforms without madvise,
+		# e.g. Windows). "willneed" prefetches the whole file for a single
+		# sequential scan/rewrite; opening many files (dataloader) passes
+		# "random" so open only touches the header + tail index.
+		_adv = {
+			"willneed": getattr(mmap, "MADV_WILLNEED", None),
+			"random": getattr(mmap, "MADV_RANDOM", None),
+			"normal": getattr(mmap, "MADV_NORMAL", None),
+			"sequential": getattr(mmap, "MADV_SEQUENTIAL", None),
+		}.get(advise) if advise else None
+		if _adv is not None:
+			try:
+				handle.madvise(_adv)
+			except (AttributeError, OSError):
+				pass
+		self._mm = handle
+		self._fd = fd
+		return handle
 
 	def _init_state(self, max_cache=100, mmap_advise="normal"):
 		"""Initialise the per-reader caches / bookkeeping.
@@ -1197,6 +1580,20 @@ class Reader:
 		# Remember the madvise mode so detach()/reattach() can re-apply it.
 		self._mmap_advise = mmap_advise
 		self._detached = False
+		# Local back-end bookkeeping (set in __init__; defaulted here for the
+		# alternative constructors such as from_url).
+		self._io = getattr(self, "_io", "pread")
+		self._pf = getattr(self, "_pf", None)
+		# No chunk loaded yet: block-table lookups (_block_end_offset) must
+		# see an empty table until _load_chunk runs.
+		self._chunk_start_offset = None
+		self._chunk_size = 0
+		self._chunk_block_1st_record_virtual_offsets = []
+		self._chunk_block_first_coords = []
+		self._czix_by_start = None
+		self._czi = getattr(self, '_czi', None)
+		self._czi_src = getattr(self, '_czi_src', None)
+		self._header_raw = getattr(self, '_header_raw', None)
 		self.max_cache = max_cache
 		self._block_cache = collections.OrderedDict()
 		self._block_start_offset = None
@@ -1204,7 +1601,7 @@ class Reader:
 		# Cache chunk tail metadata keyed by chunk start_offset.
 		# Avoids re-reading the tail on repeated _load_chunk calls
 		# for the same chunk (especially beneficial for remote files).
-		self._chunk_tail_cache = {}
+		self._chunk_tail_cache = collections.OrderedDict()
 		# Cache decoded whole-chunk numpy arrays keyed by chunk_key tuple.
 		# Used by ``query_numpy`` to make warm region queries O(log N)
 		# searchsorted on a cached buffer instead of repeatedly
@@ -1252,8 +1649,41 @@ class Reader:
 		After parsing, ``self.header['header_size']`` points to the byte
 		offset where the first chunk begins.
 		"""
+		handle = self._handle
+		# Slurp the header with ONE read and parse it from memory (the
+		# streaming parse below issues ~20 tiny reads). A header longer than
+		# the buffer (very long message / many columns) is detected by the
+		# truncated parse and re-read directly from the handle.
+		handle.seek(0)
+		buf = handle.read(_HEADER_READ)
+		if buf:
+			bio = io.BytesIO(buf)
+			try:
+				self._parse_header(bio)
+			except (struct.error, UnicodeDecodeError):
+				pass
+			else:
+				# A truncated buffer cannot parse to completion (every field
+				# is read in sequence and a short read raises), so success
+				# means the whole header was in ``buf``.
+				handle.seek(bio.tell())
+				self._header_raw = buf[:bio.tell()]
+				self._finish_header()
+				return
+			self.header = {}
+		handle.seek(0)
+		self._parse_header(handle)
+		handle.seek(0)
+		self._header_raw = handle.read(self.header['header_size'])
+		self._finish_header()
+
+	def header_bytes(self):
+		"""The raw on-disk header (``header_size`` bytes), as cached at open."""
+		return self._header_raw
+
+	def _parse_header(self, f):
+		"""Streaming header parse from ``f`` (see :meth:`read_header`)."""
 		self.header = {}
-		f = self._handle
 		magic_bytes = f.read(4)
 		if len(magic_bytes) != 4:
 			# Provide a helpful error if we received an unexpected response
@@ -1368,6 +1798,10 @@ class Reader:
 		# Pre-compute which columns need bytes→str decoding.
 		# Avoids checking format strings on every record in _byte2real/_byte2str.
 		self._str_col_mask = tuple(f[-1] in ('s', 'c') for f in formats)
+
+	def _finish_header(self):
+		"""Resolve the chunk table after the header: parse the CZIX from the
+		file tail, or install a caller-supplied ``chunk_index=`` subset."""
 		preset = getattr(self, '_preset_chunk_index', None)
 		if preset is None:
 			self._summary_from_chunk_index()
@@ -1502,8 +1936,10 @@ class Reader:
 				self._chunk_block_1st_record_virtual_offsets = []
 				self._chunk_block_first_coords = []
 			else:
-				self._chunk_block_1st_record_virtual_offsets = list(cached['block_vos'])
-				self._chunk_block_first_coords = list(cached.get('first_coords') or [])
+				self._chunk_block_1st_record_virtual_offsets = _as_int_list(cached['block_vos'])
+				self._chunk_block_first_coords = _as_int_list(cached.get('first_coords'))
+			return True
+		if not jump and self._load_chunk_from_czix(start_offset):
 			return True
 		self._handle.seek(start_offset)
 		self._chunk_start_offset = start_offset  # real offset on disk.
@@ -1545,15 +1981,76 @@ class Reader:
 		# Populate cache if block_vos were read (jump=False).
 		# jump=True callers (summary/scan) don't need caching.
 		if not jump:
-			self._chunk_tail_cache[start_offset] = {
+			self._cache_tail(start_offset, {
 				'chunk_size': self._chunk_size,
 				'data_len': self._chunk_data_len,
 				'nblocks': self._chunk_nblocks,
 				'dims': self._chunk_dims,
 				'end_offset': self._chunk_end_offset,
-				'block_vos': list(self._chunk_block_1st_record_virtual_offsets),
-				'first_coords': list(self._chunk_block_first_coords),
-			}
+				'block_vos': np.array(self._chunk_block_1st_record_virtual_offsets, dtype=np.uint64),
+				'first_coords': np.array(self._chunk_block_first_coords),
+			})
+		return True
+
+	def _cache_tail(self, start_offset, tail):
+		"""Insert into the bounded chunk-tail LRU (``_TAIL_CACHE_MAX`` entries;
+		block offsets are kept as numpy arrays, ~4 KB per 500-block chunk)."""
+		cache = self._chunk_tail_cache
+		cache[start_offset] = tail
+		cache.move_to_end(start_offset)
+		if len(cache) > _TAIL_CACHE_MAX:
+			cache.popitem(last=False)
+
+	def _load_chunk_from_czix(self, start_offset):
+		"""Fast path of :meth:`_load_chunk` (``jump=False``): when the CZIX
+		index knows this chunk's size and block count, the 10-byte chunk head
+		is skipped and the whole tail (counts, block offsets, first_coords,
+		chunk keys) is fetched with ONE read instead of ~5 -- i.e. 1 syscall
+		or HTTP range request per chunk. The parsed chunk keys are checked
+		against the index entry; any mismatch returns False so the caller
+		falls back to the verifying slow path."""
+		entry = self._czix_entry_at(start_offset)
+		if entry is None:
+			return False
+		dims, size, nblocks = entry
+		tail_len = 16 + nblocks * 8
+		if self.sort_col is not None:
+			tail_len += nblocks * self._sort_col_size
+		tail_len += sum(1 + len(d.encode()) for d in dims)
+		f = self._handle
+		f.seek(start_offset + size)
+		raw = f.read(tail_len)
+		if len(raw) != tail_len:
+			return False
+		data_len, n = _struct_2Q.unpack_from(raw, 0)
+		if n != nblocks:
+			return False
+		off = 16
+		vos = list(struct.unpack_from(f"<{n}Q", raw, off))
+		off += n * 8
+		fc = []
+		if self.sort_col is not None and n > 0:
+			fc = list(struct.unpack_from(f"<{n}{self._sort_col_fmt}", raw, off))
+			off += n * self._sort_col_size
+		for d in dims:
+			b = d.encode()
+			if raw[off] != len(b) or raw[off + 1:off + 1 + len(b)] != b:
+				return False
+			off += 1 + len(b)
+		self._chunk_start_offset = start_offset
+		self._chunk_size = size
+		self._chunk_data_len = data_len
+		self._chunk_nblocks = n
+		self._chunk_dims = tuple(dims)
+		self._chunk_end_offset = start_offset + size + tail_len
+		self._chunk_block_1st_record_virtual_offsets = vos
+		self._chunk_block_first_coords = fc
+		self._cache_tail(start_offset, {
+			'chunk_size': size, 'data_len': data_len, 'nblocks': n,
+			'dims': self._chunk_dims, 'end_offset': self._chunk_end_offset,
+			'block_vos': np.frombuffer(raw, dtype='<u8', count=n, offset=16).copy(),
+			'first_coords': np.array(fc),
+		})
 		return True
 
 	def get_chunks(self):
@@ -1597,18 +2094,35 @@ class Reader:
 		if file_size < 36:
 			f.seek(cur)
 			return None
-		# Read index_offset from 36 bytes before end (8B offset + 28B EOF)
-		f.seek(file_size - 36)
-		index_offset = _struct_Q.unpack(f.read(8))[0]
+		# One tail read normally covers index_offset + the whole CZIX (a
+		# per-cell file's index is ~1 KB); only a huge index (catcz'd cohort)
+		# needs a second read. Each read is a syscall / HTTP request, so this
+		# matters when thousands of files are opened.
+		tail_len = min(file_size, _CZIX_TAIL_READ)
+		f.seek(file_size - tail_len)
+		tail = f.read(tail_len)
+		if len(tail) != tail_len:
+			f.seek(cur)
+			return None
+		index_offset = _struct_Q.unpack_from(tail, tail_len - 36)[0]
 		if index_offset == 0 or index_offset >= file_size:
 			f.seek(cur)
 			return None
+		tail_start = file_size - tail_len
+		if index_offset >= tail_start:
+			buf = tail[index_offset - tail_start:tail_len - 28]
+			f.seek(cur)
+			return self._parse_czix(buf)
 		# Slurp the whole CZIX payload (magic + n_chunks + per-chunk entries)
 		# in one read, then parse from the bytes buffer using unpack_from.
 		# This avoids ~3 mmap.read() calls per chunk.
 		f.seek(index_offset)
 		buf = f.read(file_size - 28 - index_offset)
 		f.seek(cur)
+		return self._parse_czix(buf)
+
+	def _parse_czix(self, buf):
+		"""Parse an in-memory CZIX payload (magic + n_chunks + entries)."""
 		n_chunk_dims = len(self.header['chunk_dims'])
 		if _c_parse_czix is not None:
 			res = _c_parse_czix(buf, n_chunk_dims)
@@ -1638,6 +2152,32 @@ class Reader:
 				'nblocks': nblocks,
 			}
 		return index
+
+	def _czix_entry_at(self, start_offset):
+		"""``(dims, size, nblocks)`` of the chunk starting at ``start_offset``
+		from the CZIX index, or None when no index is available (preset
+		``chunk_index=`` readers never force the full parse). The lookup
+		table is three sorted numpy arrays + the dims list (~30 B per chunk,
+		so a 300k-chunk catcz'd cohort costs ~10 MB per Reader, not a dict)."""
+		tab = getattr(self, '_czix_by_start', None)
+		if tab is None:
+			raw = getattr(self, '_raw_chunk_index_cached', None)
+			if raw is None:
+				return None
+			dims_list = list(raw.keys())
+			vals = np.array([(e['start'], e['size'], e['nblocks'])
+			                 for e in raw.values()], dtype=np.int64).reshape(-1, 3)
+			order = np.argsort(vals[:, 0], kind='stable')
+			vals = vals[order]
+			if not np.array_equal(order, np.arange(order.shape[0])):
+				dims_list = [dims_list[i] for i in order]
+			tab = self._czix_by_start = (np.ascontiguousarray(vals[:, 0]),
+			                             vals[:, 1], vals[:, 2], dims_list)
+		starts, sizes, nblocks, dims_list = tab
+		i = int(np.searchsorted(starts, start_offset))
+		if i >= starts.shape[0] or starts[i] != start_offset:
+			return None
+		return dims_list[i], int(sizes[i]), int(nblocks[i])
 	
 	def _summary_from_chunk_index(self, _cached=None):
 		"""Build chunk_key2offset from the CZIX chunk index at the file tail.
@@ -2516,10 +3056,22 @@ class Reader:
 			self._handle.seek(start_offset + block_size)
 			return
 		# Now load the block
-		self._handle.seek(start_offset)
+		if self._handle is None and getattr(self, '_detached', False):
+			self.reattach()
 		self._block_start_offset = start_offset
+		end = self._block_end_offset(start_offset)
 		try:
-			block_size, self._buffer = _load_bcz_block(self._handle, True)
+			if end is not None:
+				# Block boundaries known (chunk tail loaded): ONE read of the
+				# exact compressed span, inflate from memory. The generic
+				# path below costs 4 reads per block (magic, size, payload,
+				# trailer) -- ~4 syscalls / HTTP requests.
+				raw = _read_exact(self._handle, start_offset, end - start_offset)
+				block_size, self._buffer = _load_bcz_block(io.BytesIO(raw), True)
+				self._handle.seek(start_offset + block_size)
+			else:
+				self._handle.seek(start_offset)
+				block_size, self._buffer = _load_bcz_block(self._handle, True)
 		except StopIteration:  # EOF
 			block_size = 0
 			self._buffer = b""
@@ -2531,6 +3083,54 @@ class Reader:
 			cache[start_offset] = (block_size, self._buffer)
 			if len(cache) > self.max_cache:
 				cache.popitem(last=False)
+
+	def _block_end_offset(self, start_offset):
+		"""End (exclusive) file offset of the block starting at
+		``start_offset`` in the currently loaded chunk, or None when the block
+		table is not loaded / the offset is not one of its blocks."""
+		vos = self._chunk_block_1st_record_virtual_offsets
+		if not vos or self._chunk_start_offset is None:
+			return None
+		key = start_offset << _VO_OFFSET_BITS
+		i = bisect.bisect_left(vos, key)
+		if i >= len(vos) or (vos[i] >> _VO_OFFSET_BITS) != start_offset:
+			return None
+		if i + 1 < len(vos):
+			return vos[i + 1] >> _VO_OFFSET_BITS
+		return self._chunk_start_offset + self._chunk_size
+
+	def _load_blocks_span(self, blk0, blk1):
+		"""Inflate blocks ``blk0..blk1`` (inclusive indices into the loaded
+		chunk's block table) with ONE read of their contiguous compressed
+		span. Returns the list of decoded (delta-decoded) block buffers.
+		Blocks already in the decoded-block LRU are served from it only when
+		the whole range is cached; otherwise the span is read in full."""
+		vos = self._chunk_block_1st_record_virtual_offsets
+		if blk0 < 0 or blk1 >= len(vos) or blk1 < blk0:
+			raise IndexError(f"block range {blk0}..{blk1} outside 0..{len(vos) - 1}")
+		starts = [vos[b] >> _VO_OFFSET_BITS for b in range(blk0, blk1 + 1)]
+		lru = self._block_cache
+		hits = [lru.get(s) for s in starts]
+		if all(h is not None for h in hits):
+			return [h[1] for h in hits]
+		if blk1 + 1 < len(vos):
+			end = vos[blk1 + 1] >> _VO_OFFSET_BITS
+		else:
+			end = self._chunk_start_offset + self._chunk_size
+		raw = _read_exact(self._handle, starts[0], end - starts[0])
+		bio = io.BytesIO(raw)
+		out = []
+		for s in starts:
+			bio.seek(s - starts[0])
+			_bs, buf = _load_bcz_block(bio, True)
+			out.append(self._delta_decode_block_bytes(buf))
+		# Leave the reader's single-block state consistent with the last block.
+		self._block_start_offset = starts[-1]
+		self._block_raw_length = end - starts[-1]
+		self._buffer = out[-1]
+		self._within_block_offset = 0
+		self._handle.seek(end)
+		return out
 
 	def _delta_decode_block_bytes(self, buf):
 		"""Return one decompressed block with its delta columns decoded.
@@ -3153,6 +3753,26 @@ class Reader:
 		self._index_ids_cache[ck] = ids
 		return ids
 
+	def _block_buffers(self, b_lo, b_hi, n_needed):
+		"""Return ``get(b) -> decoded buffer`` for blocks of the loaded chunk.
+
+		When the needed blocks are dense in ``b_lo..b_hi`` (at least half of
+		the span is used, or the span is short) the whole span is fetched
+		with one read (:meth:`_load_blocks_span`); otherwise blocks are
+		loaded one by one (one read each). Either way far fewer syscalls /
+		range requests than the historical 4-reads-per-block path.
+		"""
+		span = b_hi - b_lo + 1
+		if span <= _SPAN_MAX_BLOCKS and (span <= 8 or 2 * n_needed >= span):
+			bufs = self._load_blocks_span(b_lo, b_hi)
+			return lambda b: bufs[b - b_lo]
+		vos = self._chunk_block_1st_record_virtual_offsets
+
+		def _one(b):
+			self._load_block(start_offset=vos[b] >> _VO_OFFSET_BITS, cache=False)
+			return self._buffer
+		return _one
+
 	def _gather_loaded_rows(self, rows, np_dt):
 		"""Gather records ``rows`` (a **sorted** ``int64`` ndarray of 0-based
 		row numbers of the chunk currently loaded by :meth:`_load_chunk`)
@@ -3181,12 +3801,11 @@ class Reader:
 					f"row {int(rows[-1])} is beyond the chunk's {len(vos)} blocks")
 			cuts = np.flatnonzero(blk[1:] != blk[:-1]) + 1 if n > 1 else np.empty(0, np.int64)
 			bounds = np.concatenate(([0], cuts, [n]))
+			get_buf = self._block_buffers(int(blk[0]), int(blk[-1]), bounds.size - 1)
 			for k in range(bounds.size - 1):
 				s0, s1 = int(bounds[k]), int(bounds[k + 1])
 				b = int(blk[s0])
-				self._load_block(start_offset=vos[b] >> _VO_OFFSET_BITS,
-				                 cache=False)
-				buf = self._buffer
+				buf = get_buf(b)
 				seg = np.frombuffer(buf, dtype=np_dt, count=len(buf) // unit)
 				local = rows[s0:s1] - b * rpb
 				dst = out[s0:s1]
@@ -3209,12 +3828,12 @@ class Reader:
 		        if n > 1 else np.empty(0, np.int64))
 		bounds = np.concatenate(([0], cuts, [n]))
 		names = np_dt.names
+		b_last = min(int((byte0[-1] + unit - 1) // B), len(vos) - 1)
+		get_buf = self._block_buffers(int(blk_first[0]), b_last, bounds.size - 1)
 		for k in range(bounds.size - 1):
 			s0, s1 = int(bounds[k]), int(bounds[k + 1])
 			b = int(blk_first[s0])
-			# (a no-op when the previous group already left block b loaded)
-			self._load_block(start_offset=vos[b] >> _VO_OFFSET_BITS, cache=False)
-			buf = self._buffer
+			buf = get_buf(b)
 			base = b * B
 			lead = (-base) % unit                      # bytes of a record
 			r_first = (base + lead) // unit            # spilt from block b-1
@@ -3232,9 +3851,7 @@ class Reader:
 				# the group's last row starts in block b and ends in b+1
 				r = int(rr[n_in])
 				head = buf[r * unit - base:]
-				self._load_block(start_offset=vos[b + 1] >> _VO_OFFSET_BITS,
-				                 cache=False)
-				rec = head + self._buffer[:unit - len(head)]
+				rec = head + get_buf(b + 1)[:unit - len(head)]
 				out[s0 + n_in:s0 + n_in + 1] = np.frombuffer(rec, dtype=np_dt,
 				                                             count=1)
 		return out
@@ -3554,6 +4171,38 @@ class Reader:
 			yield self._struct_obj.unpack(self.read(self._unit_size))
 
 
+	def _span_handle_for(self, start, end):
+		"""Handle to pass to the Cython region kernel for ``[start, end]`` of
+		the loaded chunk. With a ``first_coords`` index the covering blocks
+		are known up front, so they are fetched with ONE read and served from
+		memory (:class:`_SpanHandle`) instead of 4 reads per block from the
+		file / server; otherwise the real handle is returned."""
+		fc = self._chunk_block_first_coords
+		vos = self._chunk_block_1st_record_virtual_offsets
+		if not fc or not vos:
+			if self._handle is None and getattr(self, '_detached', False):
+				self.reattach()
+			return self._handle
+		b0 = max(bisect.bisect_right(fc, start) - 1, 0)
+		b1 = max(bisect.bisect_right(fc, end) - 1, b0)
+		# the kernel may step into the block after the last covering one
+		b1 = min(b1 + 1, len(vos) - 1)
+		if b1 - b0 + 1 > _SPAN_MAX_BLOCKS:
+			if self._handle is None and getattr(self, '_detached', False):
+				self.reattach()
+			return self._handle
+		s0 = vos[b0] >> _VO_OFFSET_BITS
+		if b1 + 1 < len(vos):
+			s1 = vos[b1 + 1] >> _VO_OFFSET_BITS
+		else:
+			s1 = self._chunk_start_offset + self._chunk_size
+		if self._handle is None and getattr(self, '_detached', False):
+			self.reattach()
+		raw = _read_exact(self._handle, s0, s1 - s0)
+		if len(raw) != s1 - s0:
+			return self._handle
+		return _SpanHandle(s0, raw, self._handle)
+
 	def _query_regions(self, regions, s, e):
 		"""Yield records inside each ``(dim, start, end)`` region, bisecting on columns ``s``/``e``."""
 		prev_dim = None
@@ -3565,7 +4214,7 @@ class Reader:
 			# Fast path: Cython handles each (start, end) individually.
 			if _c_query_regions is not None:
 				res = _c_query_regions(
-					self._handle,
+					self._span_handle_for(start, end),
 					self._chunk_block_1st_record_virtual_offsets,
 					self.fmts, self._unit_size, [(start, end)], s, e, dim,
 					self._chunk_block_first_coords or None,
@@ -3855,7 +4504,12 @@ class Reader:
 
 	def _seek_and_read_1record(self, virtual_offset):
 		"""Seek to ``virtual_offset`` and return the single record there as a tuple."""
-		if _c_seek_and_read_1record is not None:
+		if (_c_seek_and_read_1record is not None
+				and not self._chunk_block_1st_record_virtual_offsets):
+			# No block table loaded: the Cython kernel streams the block
+			# from the handle. With the table loaded, the Python path below
+			# fetches the block with ONE read (and reuses the decoded-block
+			# LRU on repeated probes, e.g. a binary search).
 			return _c_seek_and_read_1record(self._handle, virtual_offset, self.fmts, self._unit_size,
 				self._delta_np_dtype, self._delta_col_names or None)
 		self.seek(virtual_offset)
@@ -3941,8 +4595,13 @@ class Reader:
 		page in the process resident set; on 64-bit Linux the entire
 		file ends up counted against ``VmRSS``.
 
-		Safe no-op for non-mmap handles (remote, fileobj, fallback).
+		Safe no-op for non-local handles (remote, fileobj, fallback). With
+		``io="pread"`` the equivalent ``posix_fadvise(SEQUENTIAL)`` is used.
 		"""
+		pf = getattr(self, "_pf", None)
+		if pf is not None:
+			pf.fadvise("sequential")
+			return
 		mm = getattr(self, "_mm", None)
 		if mm is None:
 			return
@@ -3952,13 +4611,14 @@ class Reader:
 			pass
 
 	def release_chunk(self, dim):
-		"""Release pages backing chunk *dim* via ``madvise(MADV_DONTNEED)``.
+		"""Release pages backing chunk *dim* via ``madvise(MADV_DONTNEED)``
+		(``io="mmap"``) or ``posix_fadvise(DONTNEED)`` (``io="pread"``).
 
 		Use after a sequential walk has consumed the chunk and the data
-		is not needed in memory anymore.  This drops the mmap's clean
+		is not needed in memory anymore.  This drops the clean
 		file-backed pages for the chunk's byte range, returning that
 		memory to the kernel.  Subsequent reads of the same range will
-		simply re-fault from disk (read-only mmap, so safe).
+		simply re-fault from disk (read-only, so safe).
 
 		Parameters
 		----------
@@ -3966,7 +4626,8 @@ class Reader:
 			Chunk key, as in :attr:`chunk_key2offset`.
 		"""
 		mm = getattr(self, "_mm", None)
-		if mm is None:
+		pf = getattr(self, "_pf", None)
+		if mm is None and pf is None:
 			return
 		off = self.chunk_key2offset.get(dim)
 		if off is None:
@@ -3983,38 +4644,48 @@ class Reader:
 			if k == dim:
 				next_one = True
 		if end is None:
-			end = len(mm)
+			end = len(mm) if mm is not None else pf.size
 		try:
 			page = mmap.PAGESIZE
 			start = (off // page) * page
 			length = end - start
 			if length > 0:
-				mm.madvise(mmap.MADV_DONTNEED, start, length)
+				if pf is not None:
+					pf.fadvise("dontneed", start, length)
+				else:
+					mm.madvise(mmap.MADV_DONTNEED, start, length)
 		except (AttributeError, OSError, ValueError):
 			pass
 
 	def detach(self):
 		"""Release the fd/mmap but keep parsed metadata (header/index) resident.
 
-		Frees the OS file descriptor and memory map so the file no longer
+		Frees the OS file descriptor (and memory map) so the file no longer
 		counts against the process fd limit, while keeping the in-memory
 		header and ``chunk_key2offset`` so a later :meth:`reattach` resumes
 		reads without re-parsing. Returns ``True`` if detached, ``False`` for
 		handles that can't be (remote / fsspec / fileobj / non-mmap fallback).
 		"""
+		if getattr(self, "_is_remote", False):
+			return False
+		pf = getattr(self, "_pf", None)
 		mm = getattr(self, "_mm", None)
 		fd = getattr(self, "_fd", None)
-		if mm is None or fd is None or getattr(self, "_is_remote", False):
-			return False
-		try:
-			mm.close()
-		except Exception:
-			pass
-		if isinstance(fd, int):
+		if pf is not None:
+			pf.close()
+			self._pf = None
+		elif mm is not None and fd is not None:
 			try:
-				os.close(fd)
+				mm.close()
 			except Exception:
 				pass
+			if isinstance(fd, int):
+				try:
+					os.close(fd)
+				except Exception:
+					pass
+		else:
+			return False
 		self._mm = None
 		self._fd = None
 		self._handle = None
@@ -4030,35 +4701,16 @@ class Reader:
 		"""Re-open the fd/mmap released by :meth:`detach`; metadata is reused.
 
 		Much cheaper than a fresh open: the header and chunk index already
-		live in memory, so only the file descriptor and memory map (plus the
-		madvise hint) are rebuilt. No-op when the reader is not detached.
+		live in memory, so only the file descriptor (and memory map plus the
+		advise hint) are rebuilt. No-op when the reader is not detached.
 		"""
 		if not getattr(self, "_detached", False):
 			return
-		fd = os.open(self.input, os.O_RDONLY)
-		try:
-			mm = mmap.mmap(fd, 0, prot=mmap.PROT_READ)
-		except (ValueError, OSError):
-			os.close(fd)
-			self._handle = _open(self.input, "rb")
-			self._mm = None
-			self._fd = None
-			self._detached = False
-			return
-		_adv = {
-			"willneed": getattr(mmap, "MADV_WILLNEED", None),
-			"random": getattr(mmap, "MADV_RANDOM", None),
-			"normal": getattr(mmap, "MADV_NORMAL", None),
-			"sequential": getattr(mmap, "MADV_SEQUENTIAL", None),
-		}.get(self._mmap_advise) if getattr(self, "_mmap_advise", None) else None
-		if _adv is not None:
-			try:
-				mm.madvise(_adv)
-			except (AttributeError, OSError):
-				pass
-		self._handle = mm
-		self._mm = mm
-		self._fd = fd
+		advise = getattr(self, "_mmap_advise", None)
+		if getattr(self, "_io", "pread") == "pread":
+			self._handle = self._open_pread(self.input, advise)
+		else:
+			self._handle = self._open_mmap(self.input, advise)
 		self._detached = False
 
 	def close(self):
@@ -4077,6 +4729,7 @@ class Reader:
 				pass
 			self._fd = None
 		self._mm = None
+		self._pf = None
 		self._buffer = None
 		self._block_start_offset = None
 		cache = getattr(self, '_block_cache', None)
@@ -4094,13 +4747,17 @@ class Reader:
 		# (handle, mmap, struct.Struct, caches, header) is rebuilt by
 		# __init__ in the receiving process.
 		return {'input': self.input,
-		        'max_cache': getattr(self, 'max_cache', 100)}
+		        'max_cache': getattr(self, 'max_cache', 100),
+		        'mmap_advise': getattr(self, '_mmap_advise', 'normal'),
+		        'io': getattr(self, '_io', 'pread')}
 
 	def __setstate__(self, state):
 		input_path = state.get('input')
 		if input_path is None:
 			raise RuntimeError("cannot unpickle Reader without 'input' path")
-		self.__init__(input_path, max_cache=state.get('max_cache', 100))
+		self.__init__(input_path, max_cache=state.get('max_cache', 100),
+		              mmap_advise=state.get('mmap_advise', 'normal'),
+		              io=state.get('io', 'pread'))
 
 
 	# ------------------------------------------------------------------
@@ -5618,314 +6275,20 @@ class Writer:
 	@staticmethod
 	def create_new_dim(basename):
 		"""Derive a chunk-key value from a file basename by stripping a ``.cz`` suffix."""
-		if basename.endswith('.cz'):
-			return basename[:-3]
-		return basename
+		from .cohort import create_new_dim
+		return create_new_dim(basename)
 
 	def _catcz_load_file_chunks(self, reader):
-		"""Load every chunk's raw bytes + tail metadata for a source
-		file into a list, suitable for sequential consumption by
-		:meth:`catcz`.
+		from .cohort import load_file_chunks
+		return load_file_chunks(reader)
 
-		Returns a list of tuples
-		``(start_offset, chunk_size, dims, data_len, end_offset, nblocks,
-		   b1str_virtual_offsets, first_coords, raw_chunk_bytes)`` where
-		``raw_chunk_bytes`` is the chunk's complete on-disk byte run
-		(``chunk_size + 16`` bytes) and the rest mirror what
-		:meth:`Reader.get_chunks` yields.
-
-		Used by ``catcz`` so a thread pool can prefetch entire source
-		files into memory while the main thread writes the previous file.
-		"""
-		out = []
-		for (start_offset, chunk_size, dims, data_len,
-		     end_offset, nblocks, b1str_virtual_offsets,
-		     first_coords) in reader.get_chunks():
-			reader._handle.seek(start_offset)
-			raw = reader._handle.read(chunk_size + 16)
-			out.append((start_offset, chunk_size, dims, data_len,
-			            end_offset, nblocks, b1str_virtual_offsets,
-			            first_coords, bytes(raw)))
-		return out
-
-	def catcz(self, input=None, chunk_order=None, key_added='cell_id'):
-		"""
-		Cat multiple .cz files into one .cz file.
-
-		Chunks are copied as compressed bytes (no inflate / deflate). Inputs
-		may themselves be ``catcz`` outputs: to concatenate several
-		``['chrom', 'cell_id']`` files into one, create the Writer with
-		``chunk_dims=['chrom', 'cell_id']`` and pass ``key_added=None`` so no
-		extra dimension is appended (CLI: ``czip catcz -D chrom,cell_id
-		--key_added ""``). Every chunk key of the output must be unique --
-		a duplicate (e.g. the same ``cell_id`` in two inputs) raises.
-
-		Parameters
-		----------
-		input : str or list
-			Either a str (including ``*``, as input for glob, should be inside the
-			double quotation marks if using fire) or a list.
-		chunk_order : None, list or path
-			If chunk_order=None, input will be sorted using python sorted.
-			If chunk_order is a list, tuple or array of basename.rstrip(.cz), sorted as chunk_order.
-			If chunk_order is a file path (for example, chrom size path to chunk_order chroms
-			or only use selected chroms) will be sorted as
-			the 1st column of the input file path (without header, tab-separated).
-			default is None
-		key_added : None, str, callable, or (str, callable) tuple
-			Whether (and how) to append the source filename as an extra
-			``chunk_key`` to every chunk in the merged ``.cz``. For example,
-			merging multiple per-cell ``.cz`` files (each with
-			``chunk_dims=['chrom']``) into one whose ``chunk_dims`` becomes
-			``['chrom', 'cell_id']``.
-
-			- ``None`` (default): no key is added; chunks are copied as-is.
-			- ``str``: use this string as the new ``chunk_dim`` name.
-			  Per-file value is derived by stripping a trailing ``.cz``
-			  from the basename (the default :meth:`create_new_dim` rule).
-			- callable: use this callable to derive per-file values from
-			  each source basename. The new ``chunk_dim`` name defaults
-			  to the callable's ``__name__`` if available, else
-			  ``'filename'``.
-			- ``(str, callable)`` tuple: explicit name + value-deriver.
-
-			If the destination ``Writer`` was already constructed with the
-			extra dim listed in ``chunk_dims``, the dim won't be appended
-			again; only per-chunk values get attached.
-		"""
-		if isinstance(input, str) and '*' in input:
-			input = glob.glob(input)
-		if not isinstance(input, list):
-			raise ValueError("input should be either a list of a string including *.")
-		if chunk_order is None:
-			input = sorted(input)
-		else:
-			# creating a dict, keys are file base name, value are full path
-			path_map = {os.path.basename(inp)[:-3]: inp for inp in input}
-			if self.verbose > 0:
-				logger.debug(path_map)
-			if isinstance(chunk_order, str):
-				# read each file from path containing file basename
-				chunk_order = pd.read_csv(os.path.abspath(os.path.expanduser(chunk_order)),
-										sep='\t', header=None, usecols=[0])[0].tolist()
-			if isinstance(chunk_order, (list, tuple, np.ndarray)):  # chunk_order is a list
-				# input=[str(i)+'.cz' for i in chunk_order]
-				input = [path_map[str(i)] for i in chunk_order]
-			else:
-				raise ValueError("input of chunk_order is not corrected !")
-		if self.verbose > 0:
-			logger.debug(input)
-		# Resolve ``key_added`` into ``(title, new_dim_creator)`` or
-		# ``(None, None)``. See the docstring above for the accepted shapes.
-		title = None
-		self.new_dim_creator = None
-		# Background prefetch state for catcz: maps file_path -> list of
-		# (start_offset, chunk_size, dims, data_len, end_offset, nblocks,
-		#  b1str_virtual_offsets, first_coords, raw_chunk_bytes).
-		# Filled by a thread pool started just below; the main loop pops
-		# each entry as it processes the corresponding file.
-		self._catcz_prefetched = {}
-		# Every chunk key of the output must be unique: the CZIX index is a
-		# ``dims -> offset`` map, so a repeated key (e.g. the same cell_id in
-		# two catcz'd inputs being concatenated) would silently shadow the
-		# earlier chunk.
-		seen_keys = {tuple(e['dims']) for e in self._chunk_index_entries}
-		if key_added is not None:
-			if isinstance(key_added, str):
-				title = key_added
-				self.new_dim_creator = self.create_new_dim
-			elif isinstance(key_added, tuple) and len(key_added) == 2 \
-					and isinstance(key_added[0], str) and callable(key_added[1]):
-				title, self.new_dim_creator = key_added
-			elif callable(key_added):
-				title = getattr(key_added, "__name__", "filename")
-				self.new_dim_creator = key_added
-			else:
-				raise ValueError(
-					"key_added must be None, a str, a callable, or a "
-					"(str, callable) tuple."
-				)
-
-		# Spin up a background prefetch executor that loads each
-		# file's chunks into _catcz_prefetched in advance.  The main
-		# loop then consumes from this dict (or falls back to a sync
-		# load if a file was not yet prefetched).
-		_prefetch_workers_env = os.environ.get('CYTOZIP_CATCZ_PREFETCH', '4')
-		try:
-			prefetch_workers = max(0, int(_prefetch_workers_env))
-		except ValueError:
-			prefetch_workers = 4
-		_prefetch_executor = None
-		_prefetch_future_by_path = {}
-		# Index of the next input file not yet submitted for prefetch. Used
-		# to slide the prefetch window forward as the main loop consumes files.
-		_prefetch_next_idx = 0
-		if prefetch_workers > 0 and len(input) > 1:
-			from concurrent.futures import ThreadPoolExecutor
-
-			def _prefetch(path):
-				_r = Reader(path, mmap_advise="sequential")
-				try:
-					return self._catcz_load_file_chunks(_r)
-				finally:
-					_r.close()
-
-			_prefetch_executor = ThreadPoolExecutor(max_workers=prefetch_workers)
-			# Bounded sliding window: keep at most ``prefetch_workers + 1``
-			# files' raw bytes in flight. Submitting every input up front
-			# (e.g. 100k per-cell files) let completed futures pile up whole
-			# files in RAM faster than the disk-bound writer consumed them,
-			# blowing up peak memory. The window is refilled one file at a
-			# time as each is consumed below.
-			_prefetch_window = prefetch_workers + 1
-			_prefetch_next_idx = min(_prefetch_window, len(input))
-			for _p in input[:_prefetch_next_idx]:
-				_prefetch_future_by_path[_p] = _prefetch_executor.submit(_prefetch, _p)
-
-
-		reader = None
-		try:
-			for file_path in input:
-				reader = Reader(file_path, mmap_advise="sequential")
-				# Enforce matching sort_col between destination and source so the
-				# per-block first_coords arrays can be copied verbatim.
-				if reader.sort_col != self.sort_col:
-					reader.close()
-					raise ValueError(
-						f"sort_col mismatch: writer={self.sort_col}, "
-						f"{file_path}={reader.sort_col}. Cannot cat files with "
-						f"different sort_col settings.")
-				# Enforce matching delta_cols so that delta-encoded block bytes
-				# carry the same decode semantics in the merged output. We copy
-				# chunks verbatim (no re-encode), so the encoding table must match.
-				if tuple(reader._delta_cols) != tuple(self._delta_cols):
-					reader.close()
-					raise ValueError(
-						f"delta_cols mismatch: writer={list(self._delta_cols)}, "
-						f"{file_path}={list(reader._delta_cols)}. Cannot cat files "
-						f"with different DELTA encoding.")
-				# Pre-load every chunk's raw bytes + tail metadata for this
-				# file into a single in-memory list.  This lets a background
-				# thread prefetch the *next* file's bytes while the main
-				# thread writes the *current* file (~1.5-2× catcz speedup
-				# on large fan-ins).  Disable via CYTOZIP_CATCZ_PREFETCH=0.
-				fut = _prefetch_future_by_path.pop(file_path, None)
-				if fut is not None:
-					prefetched = fut.result()
-					# Slide the window: submit the next unsubmitted file so at
-					# most ``prefetch_workers + 1`` files are held in memory.
-					if _prefetch_executor is not None and _prefetch_next_idx < len(input):
-						_next_path = input[_prefetch_next_idx]
-						_prefetch_future_by_path[_next_path] = _prefetch_executor.submit(
-							_prefetch, _next_path)
-						_prefetch_next_idx += 1
-				else:
-					prefetched = self._catcz_load_file_chunks(reader)
-				# data_size = reader.header['total_size'] - reader.header['header_size']
-				if not prefetched:
-					logger.warning(f"catcz: {file_path} contains no chunks; skipped")
-					reader.close()
-					reader = None
-					continue
-				chunks_iter = iter(prefetched)
-				(start_offset, chunk_size, dims, data_len,
-				 end_offset, nblocks, b1str_virtual_offsets,
-				 first_coords, raw_chunk_bytes) = next(chunks_iter)
-				# check whether new dim has already been added to header
-				if not self.new_dim_creator is None:
-					new_dim = [self.new_dim_creator(os.path.basename(file_path))]
-				else:
-					new_dim = []
-				if len(dims + tuple(new_dim)) > len(self.chunk_dims):
-					# new_dim title should be also added to header chunk_dims
-					self.chunk_dims = self.chunk_dims + [title]
-					self._handle.seek(self._n_chunk_keys_offset)
-					# when a new dim is added, go back here and rewrite the n_chunk_dims (1byte)
-					self._handle.write(struct.pack("<B", len(self.chunk_dims)))  # 1byte
-					self._handle.seek(self._header_size)
-					# write new dim to the end of header
-					dname_len = len(title)
-					self._handle.write(struct.pack("<B", dname_len))  # length of each name, 1 byte
-					self._handle.write(struct.pack(f"<{dname_len}s", bytes(title, 'utf-8')))
-					self._header_size = self._handle.tell()
-				while True:  # process each file (chunk)
-					merged_key = tuple(dims) + tuple(new_dim)
-					if merged_key in seen_keys:
-						raise ValueError(
-							f"catcz: duplicate chunk key {merged_key} from "
-							f"{file_path}; chunk keys must be unique in the "
-							f"output (pass key_added= to add a distinguishing "
-							f"dimension, or rename the inputs).")
-					seen_keys.add(merged_key)
-					reader._handle.seek(start_offset)  # chunk start offset
-					# write the enrire chunk
-					new_chunk_start_offset = self._handle.tell()
-					delta_offset = new_chunk_start_offset - start_offset
-					# self._handle.write(reader._handle.read(end_offset - start_offset))
-					self._handle.write(raw_chunk_bytes)
-					# modify the chunk_black_1st_record_virtual_offsets
-					# Vectorized: shift all block physical offsets by delta_offset.
-					# ``delta_offset`` may be negative; mask to its 64-bit two's
-					# complement so ``np.uint64`` accepts it (numpy 2.x raises
-					# OverflowError on negative Python ints, unlike numpy 1.x which
-					# wrapped silently). The subsequent uint64 add wraps mod 2**64,
-					# giving the same block_starts + delta result on both versions.
-					delta_u64 = np.uint64(delta_offset & 0xFFFFFFFFFFFFFFFF)
-					offsets = np.array(b1str_virtual_offsets, dtype=np.uint64)
-					block_starts = offsets >> np.uint64(_VO_OFFSET_BITS)
-					within_offsets = offsets & np.uint64(_VO_OFFSET_MASK)
-					new_offsets = (((block_starts + delta_u64).astype(np.uint64) << np.uint64(_VO_OFFSET_BITS))
-								   | within_offsets.astype(np.uint64))
-					self._handle.write(new_offsets.tobytes())
-					# Copy first_coords array (if sort_col is enabled) between
-					# virtual_offsets and chunk_key_values to preserve the regional
-					# query index in the merged output.
-					if self.sort_col is not None and first_coords:
-						self._handle.write(struct.pack(
-							f"<{len(first_coords)}{self._sort_col_fmt}",
-							*first_coords))
-					# rewrite the new dim onto the tail of chunk
-					merged_dims = list(dims) + list(new_dim)
-					for dim in merged_dims:
-						dim_bytes = dim.encode('utf-8')
-						self._handle.write(_struct_B.pack(len(dim_bytes)))
-						self._handle.write(dim_bytes)
-					# Record chunk info so the CZIX chunk index can be written
-					# at EOF, giving O(1) open/query for the merged output.
-					self._chunk_index_entries.append({
-						'dims': merged_dims,
-						'start': new_chunk_start_offset,
-						'size': chunk_size,
-						'data_len': data_len,
-						'nblocks': nblocks,
-					})
-					# print(dim_len,dim)
-					# read next chunk
-					try:
-						(start_offset, chunk_size, dims, data_len,
-						 end_offset, nblocks, b1str_virtual_offsets,
-						 first_coords, raw_chunk_bytes) = next(chunks_iter)
-					except StopIteration:
-						break
-				reader.close()
-				reader = None
-		finally:
-			# Always release the current source reader and the prefetch pool,
-			# also when validation / a write fails part-way.
-			if reader is not None:
-				try:
-					reader.close()
-				except Exception:
-					pass
-			if _prefetch_executor is not None:
-				for fut in _prefetch_future_by_path.values():
-					fut.cancel()
-				_prefetch_executor.shutdown(wait=False, cancel_futures=True)
-				_prefetch_executor = None
-		# Write the CZIX chunk index so the merged output is also openable
-		# in O(1) (mirrors what Writer.close() does for normal writes).
-		self._write_chunk_index()
-		self._write_total_size_eof_close()
+	def catcz(self, input=None, chunk_order=None, key_added='cell_id', czi=None):
+		"""Cat multiple .cz files into one .cz file -- see
+		:func:`cytozip.cohort.catcz` (the implementation lives there, next to
+		the cohort index it writes)."""
+		from .cohort import catcz
+		return catcz(self, input=input, chunk_order=chunk_order,
+		             key_added=key_added, czi=czi)
 
 	def flush(self):
 		"""Flush data explicitally."""

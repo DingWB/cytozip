@@ -11,6 +11,11 @@ Public entry points:
   layers. ``.X`` holds a user-selected score (raw fraction, per-cell
   empirical-Bayes posterior fraction ``(mc + alpha)/(cov + alpha + beta)``
   from a Beta-Binomial prior, or a binomial hypo / hyper score).
+  Methylation-array ``.cz`` inputs (from :func:`cytozip.array.array2cz`)
+  are detected automatically and routed to :func:`cz_to_anndata_array`.
+* :func:`cz_to_anndata_array` - ``(n_samples, n_probes)`` dense beta
+  matrix from per-sample array ``.cz`` files (dequantized), with the
+  array reference's probe id / chrom / pos as ``var``.
 * :func:`parse_features` - read a BED (plain or bgzipped) feature file
   into a DataFrame, normalizing columns.
 * :func:`make_genome_bins` - tile every chromosome of a chrom-size /
@@ -2383,7 +2388,7 @@ def _run_streaming(name, jobs, verbose, output, run):
 
 def cz_to_anndata(
     cz_inputs: Union[str, Sequence[str]],
-    features: Union[str, pd.DataFrame, int],
+    features: Optional[Union[str, pd.DataFrame, int]] = None,
     output: Optional[str] = None,
     use_samples: Optional[Sequence[str]] = None,
     ext: str = ".cz",
@@ -2406,6 +2411,7 @@ def cz_to_anndata(
     max_mem: Optional[Union[str, int]] = None,
     verbose: bool = False,
     return_adata: bool = False,
+    beta_col: str = "beta",
 ):
     """Stream a ``(n_cells, n_features)`` AnnData ``.h5ad`` to ``output``.
 
@@ -2416,6 +2422,14 @@ def cz_to_anndata(
     the number of cells / stored entries (see
     :class:`_StreamingH5Writer`).
 
+    **Methylation-array inputs** (per-sample ``.cz`` written by
+    :func:`cytozip.array.array2cz`, i.e. files *without* ``mc_col`` /
+    ``cov_col`` columns) are detected automatically and routed to
+    :func:`cz_to_anndata_array`: the result is a ``(n_samples, n_probes)``
+    dense float32 beta matrix (quantized values are restored), ``var``
+    carries the reference's probe id / chrom / pos columns and
+    ``features`` must be ``None``.
+
     Parameters
     ----------
     cz_inputs : str or list[str]
@@ -2425,7 +2439,10 @@ def cz_to_anndata(
         - A directory path (all ``*.cz`` inside are used).
         - A single merged ``.cz`` (from ``catcz``); the first chunk-key is
           treated as the cell id.
-    features : str, DataFrame, or int
+    features : str, DataFrame, int, or None
+        Required for mc/cov (BS-seq) inputs; must be ``None`` for
+        methylation-array inputs (probe-level matrix).
+
         - str: BED / BED.gz / BED.bgz path, **or** a GTF / GTF.gz path.
           When a GTF is passed, gene-level features are extracted
           automatically (one row per ``gene`` record), the interval is
@@ -2616,6 +2633,9 @@ def cz_to_anndata(
         :class:`anndata.AnnData` (loads the whole matrix into memory --
         only for matrices that fit). By default the output path is
         returned instead.
+    beta_col : str, default ``'beta'``
+        Methylation-array inputs only: the per-sample column stored in
+        ``.X`` (see :func:`cz_to_anndata_array`).
 
     Returns
     -------
@@ -2636,6 +2656,22 @@ def cz_to_anndata(
         raise ValueError(
             f"nan_policy must be one of {_VALID_NAN_POLICIES}, got {nan_policy!r}")
     output = _require_output(output, "cz_to_anndata")
+
+    if _is_array_input(cz_inputs, mc_col, cov_col, reference):
+        if features is not None:
+            raise ValueError(
+                "cz_to_anndata: the inputs are methylation-array .cz files "
+                f"(no {mc_col!r}/{cov_col!r} columns); feature aggregation is "
+                "not supported for arrays -- pass features=None to get the "
+                "(n_samples, n_probes) beta matrix.")
+        return cz_to_anndata_array(
+            cz_inputs, output=output, reference=reference,
+            use_samples=use_samples, ext=ext, beta_col=beta_col, obs=obs,
+            verbose=verbose, return_adata=return_adata)
+    if features is None:
+        raise ValueError(
+            "cz_to_anndata: features= (BED / GTF path, DataFrame or bin size) "
+            "is required for mc/cov .cz inputs")
 
     feat_df, features_by_chrom, n_feat, gtf_meta_df = _prepare_feature_groups(
         features, chrom_size, exclude_chroms, blacklist, flank_bp, gtf_id_col)
@@ -2867,6 +2903,330 @@ def _cz_to_anndata_impl(cz_inputs, feat_df, features_by_chrom, n_feat,
                                     os.path.expanduser(reference))
                                     if reference else None),
                                 verbose=verbose, return_adata=return_adata)
+
+
+# ---------------------------------------------------------------------------
+# Methylation-array (samples x probes) beta matrix
+# ---------------------------------------------------------------------------
+def _array_input_paths(cz_inputs, reference=None) -> List[str]:
+    """Resolved input paths with the reference ``.cz`` dropped (a
+    directory input commonly holds the array reference next to the
+    per-sample files)."""
+    paths = _resolve_inputs(cz_inputs)
+    if reference:
+        ref = os.path.abspath(os.path.expanduser(str(reference)))
+        paths = [p for p in paths if os.path.abspath(p) != ref]
+    return paths
+
+
+def _is_array_input(cz_inputs, mc_col, cov_col, reference=None) -> bool:
+    """True when the first input ``.cz`` is a methylation-array file, i.e.
+    it carries no ``mc_col`` / ``cov_col`` columns (per-cell BS-seq files
+    always have both)."""
+    paths = _array_input_paths(cz_inputs, reference)
+    if not paths or not os.path.isfile(paths[0]):
+        return False
+    r = Reader(paths[0], mmap_advise="random")
+    try:
+        cols = r.header["columns"]
+    finally:
+        r.close()
+    return mc_col not in cols or cov_col not in cols
+
+
+def cz_to_anndata_array(
+    cz_inputs: Union[str, Sequence[str]],
+    output: Optional[str] = None,
+    reference: Optional[str] = None,
+    use_samples: Optional[Sequence[str]] = None,
+    ext: str = ".cz",
+    beta_col: str = "beta",
+    probe_col: str = "probe_id",
+    chroms: Optional[Sequence[str]] = None,
+    obs: Optional[pd.DataFrame] = None,
+    verbose: bool = False,
+    return_adata: bool = False,
+):
+    """Stream methylation-array ``.cz`` files into a ``(n_samples,
+    n_probes)`` AnnData ``.h5ad`` of beta values.
+
+    Reads the per-sample files written by :func:`cytozip.array.array2cz`
+    (or a ``catcz``'d multi-sample file), restores quantized columns to
+    floats using the ``quant`` table in each file's header ``message``,
+    and writes one dense ``float32`` row per sample straight into
+    ``output`` (probes missing from a sample are ``NaN``). ``.X`` holds
+    ``beta_col``; every other per-sample column (e.g. ``detection_p``)
+    becomes a dense layer of the same name.
+
+    Parameters
+    ----------
+    cz_inputs : str or list[str]
+        Per-sample ``.cz`` paths, a directory of them, or one merged
+        ``.cz``. The ``reference`` file is ignored if it sits in the
+        directory.
+    output : str
+        **Required.** ``.h5ad`` path (written to ``<output>.tmp`` and
+        renamed into place on success).
+    reference : str, optional
+        The per-array reference ``.cz`` written by ``array2cz(...,
+        output_reference=)`` (probe id / pos / ... row-aligned with every
+        sample). Defaults to the ``reference`` recorded in the first
+        sample's header ``message``.
+    use_samples : list of str, optional
+        Whitelist of sample names (file basename with ``ext`` stripped, or
+        the cell key of a merged file).
+    beta_col : str, default ``'beta'``
+        Column stored in ``.X``. Falls back to the first column with a
+        warning when absent.
+    probe_col : str, default ``'probe_id'``
+        Reference column used as ``var_names``. When the reference lacks it
+        (references written before probe ids were stored) ``var_names``
+        are ``'<chrom>:<pos>'`` (or ``'<chrom>:<row>'`` without ``pos``).
+    chroms : list of str, optional
+        Restrict to these reference chunks (in this order).
+    obs : DataFrame, optional
+        Per-sample metadata joined on sample name.
+    verbose, return_adata : bool
+        As in :func:`cz_to_anndata`.
+
+    Returns
+    -------
+    str or anndata.AnnData
+        The ``output`` path, or the AnnData read back from it. ``var``
+        holds the reference columns plus ``chrom``;
+        ``uns['cytozip_array']`` records ``beta_col``, the quant table
+        and the reference's header ``message`` (the manifest file name).
+    """
+    output = _require_output(output, "cz_to_anndata_array")
+    return _run_streaming(
+        "cz_to_anndata_array", 1, verbose, output,
+        lambda rep: _cz_to_anndata_array_impl(
+            cz_inputs, output, reference, use_samples, ext, beta_col,
+            probe_col, chroms, obs, verbose, return_adata))
+
+
+def _cz_to_anndata_array_impl(cz_inputs, output, reference, use_samples, ext,
+                              beta_col, probe_col, chroms, obs, verbose,
+                              return_adata):
+    import h5py
+    from .array import _parse_array_message, _parse_quant_message, \
+        dequantize_uniform
+
+    paths = _array_input_paths(cz_inputs, reference)
+    if not paths:
+        raise ValueError(
+            f"cz_to_anndata_array: no .cz inputs found in {cz_inputs!r}")
+
+    # ---- Per-sample layout (columns / quant table / reference hint) ------
+    # Without an explicit reference, look for the path array2cz recorded in
+    # a sample header (skipping e.g. the reference itself when it sits in
+    # the input directory).
+    def _peek(p):
+        r0 = Reader(p, mmap_advise="random")
+        try:
+            return (list(r0.header["columns"]), list(r0.header["formats"]),
+                    r0.header.get("message", ""), len(r0.header["chunk_dims"]))
+        finally:
+            r0.close()
+
+    cols, fmts, msg, n_dims0 = _peek(paths[0])
+    if reference is None:
+        for p in paths:
+            cols, fmts, msg, n_dims0 = _peek(p)
+            reference = _parse_array_message(msg).get("reference")
+            if reference is not None:
+                break
+    if reference is None or not os.path.isfile(str(reference)):
+        raise ValueError(
+            "cz_to_anndata_array: pass reference= (the per-array reference "
+            ".cz written by array2cz(output_reference=...)); none recorded "
+            f"in the header message of {paths[0]}")
+    reference = os.path.abspath(os.path.expanduser(str(reference)))
+    paths = _array_input_paths(paths, reference)
+    if not paths:
+        raise ValueError("cz_to_anndata_array: no sample .cz inputs besides "
+                         f"the reference {reference}")
+    quant = _parse_quant_message(msg)
+    if beta_col not in cols:
+        logger.warning(f"cz_to_anndata_array: {beta_col!r} not in columns "
+                       f"{cols}; storing {cols[0]!r} in .X")
+        beta_col = cols[0]
+    layer_cols = [c for c in cols if c != beta_col]
+    for c, f in zip(cols, fmts):
+        if _fmt_to_np_dtype(f[-1]) is None:
+            raise ValueError(
+                f"cz_to_anndata_array: column {c!r} (format {f!r}) is not "
+                "numeric -- not a per-sample array .cz?")
+    rec_dt = _make_np_dtype(fmts, cols)
+
+    # ---- Probe axis from the reference ----------------------------------
+    rr = Reader(reference, mmap_advise="sequential")
+    try:
+        ref_keys = list(rr.chunk_key2offset)
+        if chroms is not None:
+            wanted = list(chroms)
+            ref_keys = [k for c in wanted for k in ref_keys if k[0] == c]
+        if not ref_keys:
+            raise ValueError("cz_to_anndata_array: no reference chunks "
+                             f"selected (chroms={chroms})")
+        axis = []  # (chrom, offset, n_rows)
+        var_parts = []
+        offset = 0
+        for dim in _progress(ref_keys, desc="reading reference",
+                             enabled=verbose, unit="chunk"):
+            vdf = rr.chunk2df(dim, reformat=True, drop_zero_cov=False)
+            rr.release_chunk(dim)
+            n = len(vdf)
+            if n == 0:
+                continue
+            vdf.insert(0, "chrom", dim[0])
+            var_parts.append(vdf)
+            axis.append((dim[0], offset, n))
+            offset += n
+        ref_message = rr.header.get("message", "")
+    finally:
+        rr.close()
+    if not axis:
+        raise ValueError("cz_to_anndata_array: reference has no rows")
+    n_probes = offset
+    var_df = pd.concat(var_parts, ignore_index=True)
+    del var_parts
+    if probe_col in var_df.columns:
+        var_df.index = pd.Index(var_df[probe_col].astype(str), name=probe_col)
+        var_df = var_df.drop(columns=[probe_col])
+    elif "pos" in var_df.columns:
+        var_df.index = pd.Index(var_df["chrom"].astype(str) + ":"
+                                + var_df["pos"].astype(str))
+    else:
+        var_df.index = pd.Index(var_df["chrom"].astype(str) + ":"
+                                + var_df.groupby("chrom").cumcount().astype(str))
+    known_chroms = {c for c, _, _ in axis}
+
+    # ---- Sample list: per-file, or cells of one merged file --------------
+    sample_set = set(use_samples) if use_samples is not None else None
+    samples = []  # (path, prefix-or-None, label)
+    if len(paths) == 1 and n_dims0 >= 2:
+        r = Reader(paths[0], mmap_advise="random")
+        try:
+            chrom_axis = _detect_chrom_axis(r, known_chroms)
+            for prefix, label, _ in _enumerate_cell_prefixes(r, chrom_axis):
+                if sample_set is None or label in sample_set:
+                    samples.append((paths[0], prefix, label))
+        finally:
+            r.close()
+    else:
+        chrom_axis = 0
+        for p in paths:
+            label = _sample_name(p, ext)
+            if sample_set is None or label in sample_set:
+                samples.append((p, None, label))
+    if not samples:
+        raise ValueError("cz_to_anndata_array: no samples selected")
+    logger.info(f"cz_to_anndata_array: {len(samples):,} samples x "
+                f"{n_probes:,} probes ({len(axis)} chunks) from {reference}")
+
+    def _read_sample(reader, prefix):
+        """One sample as ``{col: float32[n_probes]}`` (NaN where missing)."""
+        out = {c: np.full(n_probes, np.nan, dtype=np.float32) for c in cols}
+        for chrom, off, n in axis:
+            if prefix is None:
+                dim = (chrom,)
+            else:
+                d = list(prefix)
+                d.insert(chrom_axis, chrom)
+                dim = tuple(d)
+            if dim not in reader.chunk_key2offset:
+                continue
+            raw = reader.fetch_chunk_bytes(dim)
+            arr = np.frombuffer(raw, dtype=rec_dt) if raw else np.empty(0, rec_dt)
+            if arr.shape[0] != n:
+                reader.release_chunk(dim)
+                raise ValueError(
+                    f"{reader.input} {dim}: {arr.shape[0]} rows but the "
+                    f"reference chunk has {n}; per-sample .cz must be "
+                    f"row-aligned to {reference}")
+            for c in cols:
+                v = arr[c]
+                if c in quant:
+                    fmt_q, lo, hi = quant[c]
+                    v = dequantize_uniform(v, lo, hi, bits=8 if fmt_q == "B" else 16)
+                out[c][off:off + n] = v
+            reader.release_chunk(dim)
+        return out
+
+    # ---- Stream rows into the .h5ad ---------------------------------------
+    output = os.path.abspath(os.path.expanduser(output))
+    os.makedirs(os.path.dirname(output) or ".", exist_ok=True)
+    tmp = output + ".tmp"
+    f = h5py.File(tmp, "w")
+    f.attrs["encoding-type"] = "anndata"
+    f.attrs["encoding-version"] = "0.1.0"
+    layers = f.create_group("layers")
+    layers.attrs["encoding-type"] = "dict"
+    layers.attrs["encoding-version"] = "0.1.0"
+    sinks = {beta_col: _DenseH5Rows(f, "X", n_probes)}
+    for c in layer_cols:
+        sinks[c] = _DenseH5Rows(layers, c, n_probes)
+    batch_rows = max(1, _STREAM_DENSE_BATCH_BYTES // (4 * n_probes * len(cols)))
+    buf = {c: [] for c in cols}
+    obs_names: List[str] = []
+
+    def _flush():
+        for c in cols:
+            if buf[c]:
+                sinks[c].append(np.vstack(buf[c]))
+                buf[c].clear()
+
+    try:
+        reader = None
+        for p, prefix, label in _progress(samples, desc="reading samples",
+                                          enabled=verbose, unit="sample"):
+            if reader is None or reader.input != p:
+                if reader is not None:
+                    reader.close()
+                reader = Reader(p, mmap_advise="sequential")
+            row = _read_sample(reader, prefix)
+            for c in cols:
+                buf[c].append(row[c])
+            obs_names.append(label)
+            if len(buf[beta_col]) >= batch_rows:
+                _flush()
+        if reader is not None:
+            reader.close()
+        _flush()
+
+        try:
+            from anndata.io import write_elem
+        except ImportError:  # anndata < 0.11
+            from anndata.experimental import write_elem
+        obs_df = pd.DataFrame(index=pd.Index([str(n) for n in obs_names]))
+        if obs is not None:
+            obs_df = obs_df.join(obs, how="left")
+        write_elem(f, "obs", obs_df)
+        write_elem(f, "var", var_df)
+        write_elem(f, "uns", {
+            "cytozip_reference": reference,
+            "cytozip_array": {
+                "beta_col": beta_col,
+                "layers": list(layer_cols),
+                "quant": {c: {"fmt": v[0], "lo": float(v[1]), "hi": float(v[2])}
+                          for c, v in quant.items()},
+                "manifest": str(ref_message or ""),
+                "note": "Dense float32 beta; NaN marks probes missing "
+                        "from a sample.",
+            },
+        })
+        for name in ("obsm", "varm", "obsp", "varp"):
+            write_elem(f, name, {})
+    finally:
+        f.close()
+    os.replace(tmp, output)
+    logger.info(f"[cytozip] wrote {output}: {len(obs_names):,} samples x "
+                f"{n_probes:,} probes")
+    if return_adata:
+        import anndata
+        return anndata.read_h5ad(output)
+    return output
 
 
 # ---------------------------------------------------------------------------

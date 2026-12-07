@@ -59,6 +59,7 @@ missing or has a mismatched length contribute zeros (same policy as
 """
 from __future__ import annotations
 
+import bisect
 import os
 import glob
 import threading
@@ -66,8 +67,10 @@ import collections
 
 import numpy as np
 
-from .cz import (Reader, _make_np_dtype, _find_pos_col,
-                 _BLOCK_MAX_LEN, _VO_OFFSET_BITS)
+from .cz import Reader, _make_np_dtype, _find_pos_col, _BLOCK_MAX_LEN
+from . import cohort as _cohort
+
+
 
 
 Window = collections.namedtuple("Window", ["chrom", "start", "end",
@@ -193,6 +196,9 @@ def _expand_cell_specs(paths, threads=1):
     the equivalent set of per-cell files.
     """
     unique = list(dict.fromkeys(paths))
+    czi_specs = _specs_from_czi(unique)
+    if czi_specs is not None:
+        return [sp for p in paths for sp in czi_specs[p]]
     readers = {}
     if threads and int(threads) > 1 and len(unique) > 1:
         from concurrent.futures import ThreadPoolExecutor
@@ -212,6 +218,28 @@ def _expand_cell_specs(paths, threads=1):
     finally:
         for r in readers.values():
             r.close()
+
+
+def _specs_from_czi(unique_paths, czi=None):
+    """``{path: [(path, suffix), ...]}`` from a cohort index covering every
+    path (zero file opens), or None when no single index covers them all."""
+    if not unique_paths:
+        return None
+    if czi is None:
+        czi = _cohort.load_for(unique_paths[0])
+        if czi is None:
+            return None
+    srcs = {}
+    for p in unique_paths:
+        i = czi.source_index(p)
+        if i is None:
+            return None
+        srcs[p] = i
+    by_path = {p: [] for p in unique_paths}
+    for path, suffix in czi.specs():
+        if path in by_path:
+            by_path[path].append((path, suffix))
+    return by_path
 
 
 def _spec_cell_id(path, suffix):
@@ -360,9 +388,25 @@ class CzWindowLoader:
 
     def __init__(self, reference, cells, index=None, mc_col=None, cov_col=None,
                  dtype=np.int32, threads=1, max_open_readers='auto',
-                 segment_bytes=32 * 1024 * 1024):
+                 segment_bytes=32 * 1024 * 1024, cohort_index="auto",
+                 open_threads=None):
         """Open the reference / index / cells and resolve cell order (see the
         class docstring for the parameters).
+
+        ``cohort_index`` selects the ``.czi`` cohort index
+        (:mod:`cytozip.cohort`): ``"auto"`` (default) uses an **existing**
+        ``<dir>/cohort.czi`` for a cell directory (build one with ``czip czi
+        -I <dir>``; nothing is ever written into a data directory
+        automatically) and lets the Reader handle ``<file>.czi`` for a
+        ``catcz``'d file; ``"build"`` additionally builds ``<dir>/cohort.czi``
+        when it is missing; a path / :class:`~cytozip.cohort.CohortIndex`
+        uses that index; ``False`` ignores indexes. With an index, cells are
+        enumerated and opened with zero I/O and the block tables of a
+        chromosome are read for all cells in one go.
+
+        ``open_threads`` sizes the thread pool used only to enumerate / open
+        the cell files at construction (pure latency on network file
+        systems); default ``max(threads, min(32, n_files))``.
 
         ``max_open_readers`` bounds how many per-cell ``.cz`` files hold a live
         file descriptor at once: past the limit the least-recently-used reader
@@ -434,6 +478,12 @@ class CzWindowLoader:
         # pinned only while its structure is read, then released / evictable.
         paths = _resolve_cell_paths(cells)
         unique_paths = list(dict.fromkeys(paths))
+        self._czi = None
+        self._czi_disabled = cohort_index is False
+        self._spec_src = {}
+        self._tails_by_dim = collections.OrderedDict()
+        self._pool_primary = {}
+        self._resolve_cohort_index(cells, cohort_index, unique_paths, open_threads)
 
         def _enum(p):
             r, kind = self._acquire_reader(p)
@@ -442,14 +492,18 @@ class CzWindowLoader:
             finally:
                 self._release_reader(p, r, kind)
 
-        path_specs = {}
-        if self.threads > 1 and len(unique_paths) > 1:
-            ex = self._get_executor()
-            for p, specs in zip(unique_paths, ex.map(_enum, unique_paths)):
-                path_specs[p] = specs
-        else:
-            for p in unique_paths:
-                path_specs[p] = _enum(p)
+        path_specs = _specs_from_czi(unique_paths, self._czi) if self._czi is not None else None
+        if path_specs is None:
+            path_specs = {}
+            n_open = open_threads or max(self.threads, min(32, len(unique_paths)))
+            if n_open > 1 and len(unique_paths) > 1:
+                from concurrent.futures import ThreadPoolExecutor
+                with ThreadPoolExecutor(max_workers=int(n_open)) as ex:
+                    for p, specs in zip(unique_paths, ex.map(_enum, unique_paths)):
+                        path_specs[p] = specs
+            else:
+                for p in unique_paths:
+                    path_specs[p] = _enum(p)
         # Derive (path, suffix) cell specs in the caller's path order.
         self._specs = []
         for p in paths:
@@ -471,6 +525,67 @@ class CzWindowLoader:
         self.cov_col = _resolve_col(cols, cov_col, -1)
         self._sel_cache = {}   # chrom dim -> 0-based sel_ids (or None)
         self._ref_cache = {}   # chrom dim -> (pos, n_sites): reference axis reuse
+
+    def _resolve_cohort_index(self, cells, cohort_index, unique_paths, open_threads):
+        """Pick / build the cohort index for the cells (see ``__init__``)."""
+        if cohort_index is False or cohort_index is None:
+            return
+        idx = None
+        if isinstance(cohort_index, _cohort.CohortIndex):
+            idx = cohort_index
+        elif isinstance(cohort_index, str) and cohort_index != "auto":
+            idx = _cohort.CohortIndex.load(cohort_index)
+            if idx is None:
+                raise ValueError(f"cohort index {cohort_index!r} missing or stale")
+        else:
+            idx = _cohort.load_for(unique_paths[0]) if unique_paths else None
+            is_dir = isinstance(cells, str) and os.path.isdir(os.path.expanduser(cells))
+            if (idx is None and is_dir and cohort_index == "build"
+                    and _cohort.auto_czi_enabled()):
+                d = os.path.abspath(os.path.expanduser(cells))
+                if os.access(d, os.W_OK):
+                    from loguru import logger
+                    logger.info("building cohort index {} for {} cells (one-time)",
+                                _cohort.czi_path_for(d), len(unique_paths))
+                    try:
+                        idx = _cohort.CohortIndex.build(
+                            d, threads=open_threads or max(self.threads, 16))
+                    except OSError as e:
+                        logger.warning("cohort index not built: {}", e)
+                        idx = None
+                    _cohort.forget_dir(d)
+        if idx is None:
+            return
+        srcs = {}
+        for p in unique_paths:
+            i = idx.source_index(p)
+            if i is None:
+                return                      # index does not cover these cells
+            srcs[p] = i
+        self._czi = idx
+        self._spec_src = srcs
+
+    def _inject_tail(self, r, path, key):
+        """Seed ``r``'s chunk-tail cache for chunk ``key`` from the cohort
+        index (no tail read). Tables for a whole first-key value (e.g. one
+        chromosome, all cells) are fetched with one read and kept for the
+        two most recent values."""
+        idx = self._czi
+        if idx is None:
+            return
+        dim0 = key[0]
+        tails = self._tails_by_dim.get(dim0)
+        if tails is None:
+            with self._pool_lock:
+                tails = self._tails_by_dim.get(dim0)
+                if tails is None:
+                    tails = idx.tails_for_dim0(dim0)
+                    self._tails_by_dim[dim0] = tails
+                    while len(self._tails_by_dim) > 2:
+                        self._tails_by_dim.popitem(last=False)
+        t = tails.get((self._spec_src.get(path, 0), tuple(key)))
+        if t is not None and t['start'] not in r._chunk_tail_cache:
+            r._cache_tail(t['start'], t)
 
     def __getstate__(self):
         raise TypeError(
@@ -520,9 +635,17 @@ class CzWindowLoader:
                 pool = self._reader_pools.get(path)
                 if pool:
                     return pool.pop(), "pool"
-            r = Reader(path, mmap_advise="random")
+                primary = self._pool_primary.get(path) or self._readers.get(path)
+            if primary is not None:
+                # same file: reuse its parsed CZIX / tail cache / cohort index
+                r = Reader(path, mmap_advise="random", czi=False,
+                           chunk_index=primary.chunk_key2offset)
+                r.share_metadata_from(primary)
+            else:
+                r = self._open_reader(path)
             with self._pool_lock:
                 self._pooled_readers.append(r)
+                self._pool_primary.setdefault(path, r)
             return r, "pool"
         with self._lru_lock:
             r = self._readers.get(path)
@@ -540,12 +663,26 @@ class CzWindowLoader:
             detached.reattach()
             r = detached
         else:
-            r = Reader(path, mmap_advise="random")
+            r = self._open_reader(path)
         with self._lru_lock:
             self._readers[path] = r
             self._pinned[path] += 1
             self._evict_locked()
         return r, "lru"
+
+    def _open_reader(self, path):
+        """Open a cell file, through the cohort index when it covers it."""
+        src = self._spec_src.get(path)
+        if self._czi is not None and src is not None:
+            return Reader(path, mmap_advise="random", czi=self._czi, czi_source=src)
+        if self._czi_disabled:
+            return Reader(path, mmap_advise="random", czi=False)
+        r = Reader(path, mmap_advise="random")
+        # a catcz'd file may have resolved its own <file>.czi: adopt it
+        if self._czi is None and getattr(r, '_czi', None) is not None:
+            self._czi = r._czi
+            self._spec_src[path] = r._czi_src
+        return r
 
     def _release_reader(self, path, r, kind):
         """Return a Reader borrowed from :meth:`_acquire_reader`."""
@@ -616,6 +753,7 @@ class CzWindowLoader:
             key = (dim[0],) + suffix if suffix else dim
             if key not in r.chunk_key2offset:
                 return np.zeros(nsel, self.dtype), np.zeros(nsel, self.dtype)
+            self._inject_tail(r, path, key)
             raw = r.fetch_chunk_bytes(key)
             if not raw:
                 return np.zeros(nsel, self.dtype), np.zeros(nsel, self.dtype)
@@ -660,6 +798,51 @@ class CzWindowLoader:
         self._ref_cache[dim] = (pos, n_sites)
         return pos, n_sites, sel_ids
 
+    def _region_axis(self, dim, start, end):
+        """Reference axis for the window ``[start, end)`` only, decoding just
+        the reference blocks that cover it (bisect on the per-block
+        ``first_coords``) instead of the whole chromosome -- turns the
+        ~1-2 s fixed cost per :meth:`load_region` on a human chromosome into
+        a few ms. Returns ``(abs0, abs1, pos, sel_local, n_sites)`` with the
+        same meaning as the whole-chromosome path, or ``None`` when the
+        reference has no ``first_coords`` (caller falls back)."""
+        r = self._ref
+        if not r._load_chunk(r.chunk_key2offset[dim], jump=False):
+            return None
+        fc = r._chunk_block_first_coords
+        if not fc:
+            return None
+        unit = self._ref_dt.itemsize
+        n_sites = r._chunk_data_len // unit
+        b0 = max(bisect.bisect_right(fc, start) - 1, 0)
+        b1 = max(bisect.bisect_left(fc, end) - 1, b0)
+        parts = r._load_blocks_span(b0, b1)
+        buf = parts[0] if len(parts) == 1 else b"".join(parts)
+        if getattr(r, "_delta_cols", ()):
+            row_first = b0 * (_BLOCK_MAX_LEN // unit)      # record-aligned blocks
+            arr = np.frombuffer(buf, dtype=self._ref_dt, count=len(buf) // unit)
+        else:
+            base = b0 * _BLOCK_MAX_LEN
+            lead = (-base) % unit                           # record spilt from b0-1
+            row_first = (base + lead) // unit
+            arr = np.frombuffer(buf, dtype=self._ref_dt, offset=lead,
+                                count=(len(buf) - lead) // unit)
+        pos_col = arr[self._ref_pos_name]
+        lo = int(np.searchsorted(pos_col, start, side="left"))
+        hi = int(np.searchsorted(pos_col, end, side="left"))
+        abs0, abs1 = row_first + lo, row_first + hi
+        sel_ids = self._sel_ids(dim)
+        if sel_ids is None:
+            return abs0, abs1, pos_col[lo:hi].astype(np.int64), None, n_sites
+        i0 = int(np.searchsorted(sel_ids, abs0, side="left"))
+        i1 = int(np.searchsorted(sel_ids, abs1, side="left"))
+        sel = sel_ids[i0:i1]
+        if sel.size == 0:
+            return abs0, abs0, np.empty(0, np.int64), np.empty(0, np.int64), n_sites
+        pos = pos_col[sel - row_first].astype(np.int64)
+        a0, a1 = int(sel[0]), int(sel[-1]) + 1
+        return a0, a1, pos, (sel - a0).astype(np.int64, copy=False), n_sites
+
     def _read_one_cell_range(self, spec, dim, abs0, abs1, sel_local, width,
                              n_sites):
         """Return one cell's ``(mc_row, cov_row)`` for the reference row range
@@ -679,6 +862,7 @@ class CzWindowLoader:
                 return zero()
             np_dt = _reader_np_dtype(r)
             unit = np_dt.itemsize
+            self._inject_tail(r, path, key)
             if not r._load_chunk(r.chunk_key2offset[key], jump=False):
                 return zero()
             if r._chunk_data_len // unit != n_sites:
@@ -704,20 +888,11 @@ class CzWindowLoader:
                 byte1 = abs1 * unit
                 blk0 = byte0 // _BLOCK_MAX_LEN
                 blk1 = (byte1 - 1) // _BLOCK_MAX_LEN
-                vos = r._chunk_block_1st_record_virtual_offsets
-                # cache=False: a streaming sweep never revisits a block, so
-                # the Reader's decoded-block LRU would only add churn.
-                if blk1 == blk0:
-                    r._load_block(start_offset=vos[blk0] >> _VO_OFFSET_BITS,
-                                  cache=False)
-                    buf = r._buffer
-                else:
-                    parts = []
-                    for b in range(blk0, blk1 + 1):
-                        r._load_block(start_offset=vos[b] >> _VO_OFFSET_BITS,
-                                      cache=False)
-                        parts.append(r._buffer)
-                    buf = b"".join(parts)
+                # One read for the whole covering block range (instead of
+                # 4 reads per block); decoded buffers are not LRU-cached: a
+                # streaming sweep never revisits a block.
+                parts = r._load_blocks_span(blk0, blk1)
+                buf = parts[0] if len(parts) == 1 else b"".join(parts)
                 local0 = byte0 - blk0 * _BLOCK_MAX_LEN
                 local1 = byte1 - blk0 * _BLOCK_MAX_LEN
                 arr = np.frombuffer(buf[local0:local1], dtype=np_dt)
@@ -774,10 +949,22 @@ class CzWindowLoader:
         dim = (chrom,)
         if dim not in self._ref.chunk_key2offset:
             raise ValueError(f"chromosome {chrom!r} not in reference")
+        n_cells = len(self._specs)
+        if dim not in self._ref_cache:
+            # Whole-chromosome axis not loaded yet: decode only the reference
+            # blocks covering the window (a few ms instead of ~1-2 s).
+            res = self._region_axis(dim, start, end)
+            if res is not None:
+                abs0, abs1, pos, sel_local, n_sites = res
+                if abs1 <= abs0 or pos.size == 0:
+                    return (pos, np.zeros((n_cells, 0), self.dtype),
+                            np.zeros((n_cells, 0), self.dtype))
+                mc, cov = self._read_all_cells_range(
+                    dim, abs0, abs1, sel_local, pos.size, n_sites)
+                return pos, mc, cov
         pos, n_sites, sel_ids = self._chrom_axis(dim)
         lo = int(np.searchsorted(pos, start, side="left"))
         hi = int(np.searchsorted(pos, end, side="left"))
-        n_cells = len(self._specs)
         if hi <= lo:
             return (pos[lo:hi], np.zeros((n_cells, 0), self.dtype),
                     np.zeros((n_cells, 0), self.dtype))

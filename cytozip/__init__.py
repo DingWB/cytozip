@@ -39,8 +39,11 @@ _LAZY_EXPORTS = {
     'parse_gtf': 'features', 'make_genome_bins': 'features',
     'cz_to_anndata_multiref': 'features',
     'cz_to_anndata_sites': 'features',
+    'cz_to_anndata_array': 'features',
     'covered_mask': 'features', 'to_dense_nan': 'features',
     'to_dense': 'features',
+    # array.py — methylation-array (450K / EPIC) beta -> .cz
+    'array2cz': 'array', 'dequantize_cz': 'array', 'read_manifest': 'array',
     # merge.py — per-cell merging pipeline
     'merge_cz': 'merge', 'merge_cell_type': 'merge',
     'merge_cz_multiref': 'merge', 'merge_cell_type_multiref': 'merge',
@@ -228,6 +231,18 @@ def _build_parser():
                    help="name of an extra chunk_dim derived from each input's basename "
                         "(default: 'cell_id'); pass empty string to disable")
     p.add_argument('-m', '--message', default='', help='message stored in header')
+    p.add_argument('--no-czi', action='store_true',
+                   help="do not write the <output>.czi cohort index (written by default "
+                        "when the output has more than one chunk-key dimension)")
+
+    # ---- czi -----------------------------------------------------------------
+    p = sub.add_parser('czi', help='Build a cohort index (.czi) for a catcz file or a directory of per-cell .cz',
+                       formatter_class=_fmt)
+    p.add_argument('-I', '--input', required=True,
+                   help='a catcz\'d .cz file, a directory of per-cell .cz, or a comma-separated list of .cz')
+    p.add_argument('-O', '--output', default=None,
+                   help='output .czi (default: <file>.czi or <dir>/cohort.czi)')
+    p.add_argument('-j', '--jobs', type=int, default=16, help='threads used to read chunk tails')
 
     # ---- view ----------------------------------------------------------------
     p = sub.add_parser('view', help='View .cz file contents', formatter_class=_fmt)
@@ -994,11 +1009,11 @@ def _build_parser():
                         "(default) caps cov and scales mc by cap/cov; 'clip'")
 
     # ---- cz_to_anndata -------------------------------------------------------
-    p = sub.add_parser('cz_to_anndata', help='Aggregate many single-cell .cz files over a feature BED into AnnData h5ad', formatter_class=_fmt)
+    p = sub.add_parser('cz_to_anndata', help='Aggregate many single-cell .cz files over a feature BED into AnnData h5ad (methylation-array .cz inputs -> samples x probes beta matrix)', formatter_class=_fmt)
     p.add_argument('-I', '--input', required=True, nargs='+',
                    help='input .cz file(s) or a directory; may also be one catcz-merged .cz with cell dim')
-    p.add_argument('-f', '--features', required=True, type=_int_or_str,
-                   help='BED / BED.gz / BED.bgz path, GTF / GTF.gz path, or an int bin size in bp (e.g. 5000) for genome-wide tiling (then --chrom_size is required)')
+    p.add_argument('-f', '--features', default=None, type=_int_or_str,
+                   help='BED / BED.gz / BED.bgz path, GTF / GTF.gz path, or an int bin size in bp (e.g. 5000) for genome-wide tiling (then --chrom_size is required). Required for mc/cov inputs; omit for methylation-array inputs (probe-level beta matrix)')
     p.add_argument('-O', '--output', required=True, help='output .h5ad path (the matrix is streamed to it)')
     p.add_argument('--use_samples', type=_csv_str, default=None,
                    help='comma-separated whitelist of sample names to '
@@ -1009,9 +1024,14 @@ def _build_parser():
     p.add_argument('--pos_col', default='pos', help="name of position column (in .cz header['columns'])")
     p.add_argument('--mc_col', default='mc', help="name of mc column (in .cz header['columns'])")
     p.add_argument('--cov_col', default='cov', help="name of cov column (in .cz header['columns'])")
+    p.add_argument('--beta_col', default='beta',
+                   help='methylation-array inputs only: per-sample column '
+                        'stored in .X (default: beta)')
     p.add_argument('--obs', default=None, help='optional TSV with cell metadata (index column = cell id)')
     p.add_argument('-r', '--reference', default=None,
-                   help='reference .cz supplying pos coords for mc_cov-only cells')
+                   help='reference .cz supplying pos coords for mc_cov-only cells '
+                        '(or the array2cz reference for methylation-array inputs; '
+                        'default: the path recorded in the sample header)')
     p.add_argument('-s', '--index', default=None,
                    help='1-D context index built by `czip index context` '
                         '(e.g. mm10.allc.cz.CGN.index / .CHN.index); when '
@@ -1294,7 +1314,18 @@ def main():
         if isinstance(inp, str) and '*' not in inp:
             inp = [p for p in inp.split(',') if p]
         w.catcz(input=inp, chunk_order=args.chunk_order,
-                key_added=(args.key_added or None))
+                key_added=(args.key_added or None),
+                czi=False if args.no_czi else None)
+
+    elif cmd == 'czi':
+        from .cohort import CohortIndex
+        inp = args.input
+        if ',' in inp:
+            inp = [p for p in inp.split(',') if p]
+            if args.output is None:
+                raise SystemExit("czi: --output is required for a list of files")
+        idx = CohortIndex.build(inp, args.output, threads=args.jobs)
+        print(f"wrote {idx.path}: {idx.n_chunks} chunks from {len(idx.sources)} file(s)")
 
     elif cmd == 'view':
         from .cz import Reader
@@ -1702,7 +1733,7 @@ def main():
                       score_cutoff=args.score_cutoff,
                       nan_policy=args.nan_policy,
                       jobs=args.jobs, max_mem=args.max_mem,
-                      verbose=args.verbose)
+                      verbose=args.verbose, beta_col=args.beta_col)
 
     elif cmd == 'cz_to_anndata_multiref':
         from .features import cz_to_anndata_multiref

@@ -613,6 +613,83 @@ def test_array2cz_missing_probes_become_nan(tmp_path):
                  str(tmp_path / "o2"), value_cols=("beta",), overwrite=True)
 
 
+def test_array2cz_reference_probe_id_and_manifest_message(tmp_path):
+    from cytozip.array import array2cz
+    # unsorted pos within c1 -> sorted by pos by default
+    man = pd.DataFrame({"probe_id": [f"cg{i}" for i in range(5)],
+                        "chrom": ["c1"] * 3 + ["c2"] * 2, "pos": [30, 10, 20, 6, 5],
+                        "strand": list("+-+-+")})
+    man_path = tmp_path / "EPIC_demo.csv"
+    man.to_csv(man_path, index=False)
+    df = pd.DataFrame({"sample_id": ["s1"] * 5, "probe_id": man.probe_id,
+                       "beta": np.linspace(0, 1, 5)})
+    ref = str(tmp_path / "ref.cz")
+    paths = array2cz(df, str(man_path), str(tmp_path / "o"), output_reference=ref,
+                     quantize_bits=8, overwrite=True)
+    r = Reader(ref)
+    assert r.header["columns"] == ["pos", "probe_id", "strand"]
+    assert r.header["message"] == "EPIC_demo.csv"
+    assert r.header["sort_col"] == 0 and r.header["delta_cols"] == [0]
+    got = r.chunk2df(("c1",))
+    assert got["pos"].tolist() == [10, 20, 30]
+    assert got["probe_id"].tolist() == ["cg1", "cg2", "cg0"]
+    assert r.chunk2df(("c2",))["probe_id"].tolist() == ["cg4", "cg3"]
+    r.close()
+    r = Reader(paths[0])
+    msg = json.loads(r.header["message"])
+    # per-sample rows follow the same pos-sorted order
+    beta = np.frombuffer(r.fetch_chunk_bytes(("c1",)), dtype="u1")
+    r.close()
+    assert msg["reference"] == ref and msg["quant"] == {"beta": ["B", 0.0, 1.0]}
+    assert np.allclose(beta / 255, [0.25, 0.5, 0.0], atol=0.01)
+    # explicit layout / no index / no delta
+    ref2 = str(tmp_path / "ref2.cz")
+    array2cz(df, man, str(tmp_path / "o2"), output_reference=ref2, sort_col=False,
+             ref_cols=["probe_id", "pos"], delta_cols=False, overwrite=True)
+    r = Reader(ref2)
+    assert r.header["columns"] == ["probe_id", "pos"]
+    assert r.header["sort_col"] is None and r.header["delta_cols"] == []
+    assert r.chunk2df(("c1",))["pos"].tolist() == [30, 10, 20]
+    r.close()
+    with pytest.raises(ValueError, match="integer column"):
+        array2cz(df, man.assign(pos=man.pos.astype(float)), str(tmp_path / "o3"),
+                 output_reference=str(tmp_path / "ref3.cz"), overwrite=True)
+
+
+def test_cz_to_anndata_array_inputs(tmp_path):
+    from cytozip.array import array2cz
+    from cytozip.features import cz_to_anndata
+    man = pd.DataFrame({"probe_id": [f"cg{i}" for i in range(6)],
+                        "chrom": ["c1"] * 4 + ["c2"] * 2, "pos": np.arange(1, 7) * 10})
+    rng = np.random.default_rng(3)
+    df = pd.concat([pd.DataFrame({"sample_id": s, "probe_id": man.probe_id,
+                                  "beta": rng.random(6), "n": rng.integers(0, 9, 6)})
+                    for s in ("sA", "sB", "sC")], ignore_index=True)
+    df = df.drop(index=df.index[(df.sample_id == "sB") & (df.probe_id == "cg2")])
+    outdir = tmp_path / "arr"
+    # reference inside the input directory; found via the sample header
+    array2cz(df, man, str(outdir), output_reference=str(outdir / "ref.cz"),
+             value_cols=("beta", "n"), quantize_bits=16, overwrite=True)
+    with pytest.raises(ValueError, match="not supported for arrays"):
+        cz_to_anndata(str(outdir), 5000, output=str(tmp_path / "bad.h5ad"))
+    ad = cz_to_anndata(str(outdir), output=str(tmp_path / "beta.h5ad"),
+                       return_adata=True)
+    assert ad.shape == (3, 6) and list(ad.obs_names) == ["sA", "sB", "sC"]
+    assert list(ad.var_names) == man.probe_id.tolist()
+    assert ad.var["chrom"].tolist() == man.chrom.tolist()
+    assert ad.var["pos"].tolist() == man.pos.tolist()
+    exp = df.pivot(index="sample_id", columns="probe_id", values="beta")
+    exp = exp.loc[ad.obs_names, ad.var_names].to_numpy()
+    assert np.allclose(np.nan_to_num(exp), ad.X, atol=1e-4)  # missing -> lo (0)
+    exp_n = df.pivot(index="sample_id", columns="probe_id", values="n")
+    assert np.array_equal(np.nan_to_num(exp_n.loc[ad.obs_names, ad.var_names]),
+                          ad.layers["n"])
+    assert ad.uns["cytozip_array"]["beta_col"] == "beta"
+    ad2 = cz_to_anndata(str(outdir), output=str(tmp_path / "sub.h5ad"),
+                        use_samples=["sC"], return_adata=True)
+    assert list(ad2.obs_names) == ["sC"] and np.allclose(ad2.X[0], ad.X[2])
+
+
 def test_index_regions_drops_inverted(dataset, tmp_path):
     from cytozip.index import index_regions
     bed = tmp_path / "r.bed"

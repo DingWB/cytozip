@@ -207,9 +207,10 @@ OpenMP), `dmr_accel` (OpenMP permutation test) and the optional `_bam_pileup`
   (or `CYTOZIP_FORCE_HTSLIB=1`). Build inside the activated conda env that has
   htslib (`CONDA_PREFIX` must point at it), otherwise `bam_to_cz` silently
   falls back to the `samtools mpileup` subprocess backend.
-- Windows: `Reader` uses `mmap(..., prot=PROT_READ)` / `madvise`, `merge` uses
-  `os.fork`, `model._RowReader` uses `os.pread`, and `pysam` / `htslib` /
-  `samtools` have no Windows builds — use WSL2.
+- Windows: `Reader` uses `os.pread` / `posix_fadvise` (or `mmap` / `madvise`
+  with `io="mmap"`), `merge` uses `os.fork`, `model._RowReader` uses
+  `os.pread`, and `pysam` / `htslib` / `samtools` have no Windows builds —
+  use WSL2.
 - CI (`.github/workflows/test.yml`) builds and runs the unit tests on
   ubuntu, macos-15-intel (x86_64) and macos-latest (arm64) with the conda-forge
   toolchain, plus a stock-Apple-clang + Homebrew job for the serial build.
@@ -389,6 +390,31 @@ print("cell order:", ds.cell_ids)    # lazy property — available without itera
   worker process.
 * Call `loader.close()` (or use a `with CzWindowLoader(...) as loader:` block)
   to release the open file handles when done.
+* **Local I/O back-end.** `Reader(path)` reads local files through a raw fd
+  with `os.pread` (`io="pread"`, the default; mmap was the back-end up to 0.4.6); `mmap_advise`
+  becomes the matching `posix_fadvise` hint and `advise_sequential()` /
+  `release_chunk()` use `fadvise` too. `Reader(path, io="mmap")` restores the
+  memory-mapped back-end. Rationale (`tests/bench_local_io.py`, Anvil GPFS,
+  12k per-cell `.cz`, open + header + CZIX + chunk tail + 2 blocks per cell,
+  16 threads): **13-25 cells/s with mmap** (hot or cold -- GPFS mmap faults
+  are slow and happen inside GIL-holding copies, so threads serialise) versus
+  **50-140 cells/s with `pread`** (the syscall releases the GIL).
+  Whole-chunk sequential reads (`fetch_chunk_bytes`) and local-XFS open
+  overhead are equal across back-ends (mmap `random` is even the worst
+  sequential reader: no read-ahead). `CzWindowLoader`, `cz_to_anndata`,
+  merges etc. pick the default up automatically.
+* **`catcz` vs per-cell files for window queries (GPFS).**
+  `tests/bench_catcz_query.py` (UCI5224, 12,279 cells, 194 GB; `catcz` of
+  all cells took 118 s at 1.76 GB/s): opening the one catcz'd file is ~20x
+  faster than opening 12k files (1.3 s vs 23-32 s), but `load_region` on it
+  is **~2x slower** (55 s vs 25 s per gene, CGN, 16 threads), net 0.6x. The
+  cause is the file system, not the format: with an identical read pattern
+  (2 `pread` per cell) 16 threads get ~200 cells/s from the single 194 GB
+  file versus ~610 cells/s from the per-cell files (single-threaded they
+  are equal) -- GPFS throttles concurrent random reads on one inode. On
+  such file systems keep per-cell files (or several catcz shards) for
+  threaded sparse queries; use catcz when fd limits or sequential whole-
+  cohort scans dominate. Results of both layouts are bit-identical.
 
 See `tests/test_dataloader.py` for a runnable correctness + timing check
 (prints the cell count and per-bin time; auto-skips if the example data is
@@ -450,6 +476,136 @@ Init (2-3 HTTP requests):
 
 Per-chunk fetch (1+ requests):
   GET Range bytes=chunk_start-(chunk_start+2MB) → decompress blocks → yield records
+```
+
+### Read-count discipline (local and remote)
+Every `read()` is a syscall (or, for remote files, a Range request); on
+network / parallel file systems (GPFS, Lustre) and over HTTP each one costs
+~1 ms-100 ms, so the Reader keeps the count minimal and parses from memory:
+
+| operation | reads | how |
+|---|---|---|
+| open | 2 | header slurped with one 8 KB read (`_HEADER_READ`); CZIX with one 64 KB tail read (`_CZIX_TAIL_READ`), a second read only for huge indexes |
+| `_load_chunk(jump=False)` | 1 | `_load_chunk_from_czix`: size / nblocks come from the CZIX entry, so the 10-byte chunk head is skipped and the whole tail (counts, block offsets, `first_coords`, keys) is one read; the parsed keys are verified against the index, mismatch falls back to the verifying slow path |
+| one block | 1 | `_load_block` reads the exact compressed span (`_block_end_offset` from the block table) and inflates from memory; 4 reads only when no table is loaded |
+| consecutive blocks | 1 | `_load_blocks_span(blk0, blk1)`: used by `gather_rows` / `_gather_loaded_rows` (`_block_buffers` picks span-vs-single by density) and the dataloader's `_read_one_cell_range` |
+| `load_region` reference axis | 1 + 1 | `CzWindowLoader._region_axis` bisects the per-block `first_coords` and decodes only the covering reference blocks instead of the whole chromosome (3 genes on 20 cells: 2.8 s → 0.33 s cold / 0.06 s hot) |
+
+So a gene window across a cohort costs **2 reads per cell at open + 2 per
+cell per chromosome** (was ~2 + 5 + 4/block).
+
+### Cohort index (`.czi`)
+A sidecar (`cytozip/cohort.py`, which also hosts `catcz` and the Reader's
+cohort hooks) that caches, for one `catcz`'d file or a whole directory of
+per-cell `.cz`, every source's **header bytes + CZIX entries** and every
+chunk's **block table** (block offsets + `first_coords`). The tables are 98%
+of the index (112 M blocks x 8 B = 0.9 GB raw for 12k cells), so they are
+stored *per chromosome*, **delta-coded** (offset minus previous block's, 0 at
+each chunk start; the chunk's first offset lives in an array) and
+**deflated**: ~2 B/block, 12k cells -> **250 MB**; a chromosome is one read +
+inflate + vectorised `cumsum`. The `.cz` files are never modified; a stale
+index (source size / mtime changed) is ignored. (Why not a `.cz` itself: cz
+records are fixed-size and one format per file, and the 64 KB header message
+cannot hold 12k variable-length headers -- the `.czi` borrows cz's per-chrom
+chunking, delta coding and deflate instead.)
+
+* `czip catcz` writes `<out>.cz.czi` automatically when the output has more
+  than one chunk-key dimension (the tables are captured while copying, so it
+  is free: 12k cells / 194 GB -> 84 s total, 250 MB index); `--no-czi` /
+  `catcz(czi=False)` opt out. Single-dimension merges (per-chrom shards of
+  one cell) get none.
+* `czip czi -I <catcz.cz | dir | a,b.cz> [-O out] [-j 32]` builds one
+  explicitly (12,279 per-cell files -> `dir/cohort.czi` in 70 s; indexing an
+  existing 194 GB catcz file reads 319k tails: 3.5 min).
+* `Reader(path)` uses `<path>.czi`, or the directory's `cohort.czi` when it
+  lists the file: the Reader is constructed with **zero I/O** and opens the
+  data fd lazily on the first block read. A `catcz`'d file without an index
+  gets one built on first open (lock-file guarded; `CYTOZIP_AUTO_CZI=0`
+  disables building, `czi=False` ignores indexes).
+* `Reader.prefetch_chunk_tails(dims)` / `CzWindowLoader` (automatic): the
+  block tables of **all cells for one chromosome are one read** of the
+  `.czi` (12k x 4 KB = 48 MB) instead of 12k tail reads. For a cell
+  *directory* `CzWindowLoader(cohort_index="auto")` only uses an existing
+  `dir/cohort.czi` -- build it with `czip czi -I <dir>` or pass
+  `cohort_index="build"`; cytozip never writes into a data directory on its
+  own (the only automatic sidecar is `<file>.cz.czi` next to a `catcz`
+  output). Cell enumeration then needs no file opens (`open_threads=` sizes
+  the open pool when there is no index).
+* Pooled per-thread readers of one big file share the parsed CZIX, tail
+  cache and index (`Reader.share_metadata_from`); the tail cache is a
+  bounded LRU of numpy arrays (`_TAIL_CACHE_MAX`).
+
+12k cells, FOXP2/DRD1/DRD2 CGN, 16 threads, Anvil GPFS (`tests/bench_catcz_query.py`):
+
+| layout | before | pread + read-count work | + `.czi` |
+|---|---|---|---|
+| per-cell directory | 100 s (open 23 s) | 78 s (open 21 s) | **55 s cold / 48 s hot (open 6 s / 0.3 s)** |
+| one catcz file | 181 s | 243 s (GPFS noise) | **100 s** |
+
+What remains is one cold data-block read per cell per gene (~6 ms on GPFS,
+~650/s with any thread count) -- the floor of a cell-major layout; results
+of all variants are bit-identical.
+
+### Other read-path details
+* Region queries (`Reader.query` with a `first_coords` index, i.e. the
+  Cython kernel) prefetch the covering block span with one read and serve
+  the kernel from memory (`_SpanHandle`); over HTTP a region query is 2
+  requests (tail + span).
+* `RemoteFile.prefetch_multi(spans)` issues ONE multi-range request
+  (`Range: bytes=a-b,c-d`, no spaces) and parses `multipart/byteranges`;
+  a server answering `200` (no multi-range support) is detected from the
+  status before any body is read and the spans are fetched one by one.
+  `prefetch_chunk_tails` uses it for remote files without an index: the
+  tails of 3 chromosomes are 1 request.
+* Reading one huge file from many threads is ~3x slower than reading many
+  files on GPFS (per-inode throttling, see the catcz note): keep per-cell
+  files or several catcz shards for threaded sparse queries. On Anvil GPFS the 12k-cell
+FOXP2/DRD1/DRD2 CGN query dropped from 100 s to 78 s (gene reads 75 → 54 s;
+the remaining 21 s is 12k `open()` calls); over HTTP a per-cell open + chunk
++ 3-block read is 3 + 1 + 1 requests (was ~3 + 5 + 12). The optimisation is
+neutral on cold GPFS data for a *single huge file* (cost there is per touched
+region, see the catcz note above).
+
+### Remote gene-level benchmark (many cells, few regions)
+`tests/bench_remote_genes.py` measures time **and traffic** (requests, bytes
+down/up, per phase) for a *cells x genes* mC query over a cohort of
+reference-aligned per-cell `.cz` (shared reference + `CGN`/`CHN` index),
+remote (HTTP) or local. It avoids the 2MB read-ahead: a file is opened with
+one suffix-range request (size + CZIX), the header is read once and shared
+across cells, the chunk head is synthesised from the CZIX entry, and the
+chunk tails / covering blocks of all target chromosomes are fetched with
+multi-range requests (`--merge multi`, 3 requests / ~40 KB per cell; Apache
+needs `bytes=a-b,c-d` **without spaces**). Reference positions come from the
+per-block `first_coords` bisect and index IDs from an interpolated block
+search (reference + index ~1.3 MB once). `--verify N` re-computes N cells
+from whole-chunk downloads and asserts equality.
+
+Measured (3 genes +/- 2 kb, mCG + mCH, 500 random cells):
+
+* `neomorph.salk.edu`, 12k cells x 19 MB: **~7-9 cells/s whatever the
+  request batching** (8 req / 50 KB, 3 req / 40 KB or 2 req / 780 KB per
+  cell all land there) -- the server is bound by **cold random reads
+  (~70/s, ~250 ms each)**, not by request count, bytes or client
+  concurrency (16/32/64 threads identical; hot bytes scale to 500 req/s).
+  Even one request per cell tops out at ~20 cells/s cold vs ~400 hot. For
+  "one gene across all cells" the fix is server-side: warm/faster storage
+  or a region-major (pivoted, cells x sites per window) layout so a query
+  touches a few contiguous ranges instead of one file per cell.
+* Anvil, local GPFS, same layout: **~80-140 cells/s** with the Reader's
+  `pread` back-end (`--local-io pread`, default) or buffered `read()`, but
+  only **~10-35 cells/s with mmap** (`--local-io mmap`), hot or cold -- mmap
+  page faults happen inside GIL-holding copies, so threads serialise and the
+  per-file mmap set-up dominates sparse access on a parallel FS.
+
+```bash
+python tests/bench_remote_genes.py \
+    --cell-dir https://neomorph.salk.edu/ftp/test_cz/ --cells cells.txt --n-cells 500 --sample \
+    --reference https://neomorph.salk.edu/ftp/UCI4723.hg38.allc.cz \
+    --index-cgn https://neomorph.salk.edu/ftp/UCI4723.hg38.allc.cz.CGN.index \
+    --index-chn https://neomorph.salk.edu/ftp/UCI4723.hg38.allc.cz.CHN.index \
+    --genes FOXP2,DRD1,DRD2 --context CGN,CHN --flank 2000 --threads 16 --out out/run
+# local: --cells /path/to/cz_dir --reference ref.allc.cz --index-cgn ref.CGN.index ...
+# -> out/run.{frac,mc,cov,nsites,cells}.tsv + out/run.summary.json
 ```
 
 ### Figshare example
@@ -674,6 +830,16 @@ Behavioural notes (performance / bug-fix rounds):
   are bgzip/tabix'ed via pysam (no ``bgzip``/``tabix`` binaries needed).
 * ``_solve_fractions`` ``r2`` is the weighted R^2 around the weighted mean.
 * ``array2cz``: probes missing from a sample become NaN (float) / 0 (int).
+  The reference ``.cz`` stores ``pos`` first (sorted within chrom, Writer
+  ``sort_col`` index + delta-encoded by default; ``sort_col`` /
+  ``delta_cols`` / ``ref_cols`` / ``pos_col`` override), then ``probe_id``
+  and the other manifest columns, with the manifest file name as header
+  ``message``; each
+  per-sample header ``message`` is JSON (``source`` / ``quant`` /
+  ``reference``). ``cz_to_anndata`` detects array inputs (no ``mc``/``cov``
+  columns) and routes to ``cz_to_anndata_array`` (``features`` must be
+  ``None``): dense float32 ``(n_samples, n_probes)`` beta, dequantized,
+  ``var`` = reference columns, extra value columns as layers.
 * ``Reader(max_cache=N)`` is a bounded LRU of decoded blocks used by the
   Python random-access paths (``_load_block``); bulk sweeps pass
   ``cache=False``. ``Reader.gather_rows(dim, rows)`` gathers sparse rows

@@ -12,11 +12,14 @@ DataFrame:
 * ``df`` (long): one row per (sample, probe). Required columns:
   ``sample_id``, ``probe_id``, plus one or more value columns
   (e.g. ``beta``, ``detection_p``).
-* ``manifest``: probe-level metadata, one row per probe. Required
-  columns: ``probe_id`` and ``chrom`` (used as the chunk key). Any
-  additional columns (``pos``, ``strand``, ``context``, ...) are written
-  to a single per-array reference ``.cz`` whose rows align 1:1 with
-  every per-sample data ``.cz``.
+* ``manifest``: probe-level metadata, one row per probe (a DataFrame or
+  a CSV / TSV path). Required columns: ``probe_id`` and ``chrom`` (used
+  as the chunk key). ``pos`` (first), ``probe_id`` and every additional
+  column (``strand``, ``context``, ...) are written to a single per-array
+  reference ``.cz`` whose rows align 1:1 with every per-sample data
+  ``.cz``; probes are sorted by ``pos`` within each chrom, ``pos`` is the
+  reference's positional block index and is delta-encoded, and the
+  manifest file name is stored in its header ``message``.
 
 Output layout
 -------------
@@ -25,7 +28,9 @@ For each sample, a per-sample ``<sample_id><ext>`` is written under
 within each ``chrom`` chunk according to ``manifest`` order, so all
 per-sample files share the exact same row order and can be merged via
 :func:`cytozip.merge.merge_cz` (typically with ``agg='mean'``) and
-read back via :func:`cytozip.features.cz_to_anndata`.
+read back as a ``(n_samples, n_probes)`` beta matrix via
+:func:`cytozip.features.cz_to_anndata` (which auto-detects array
+inputs and dequantizes; see :func:`cytozip.features.cz_to_anndata_array`).
 
 Optionally, ``output_reference`` writes the manifest as a row-aligned
 reference ``.cz``, equivalent to the ``mm10_with_chrL.allc.cz`` used
@@ -40,7 +45,9 @@ it compresses poorly. Set ``quantize_bits=8`` (or ``16``) to losslessly
 ``min``/``max``; the round-trip error is bounded by ``(max-min)/2^bits``
 (≈0.2% for 8 bits, ≈0.0008% for 16 bits over [0,1]). The scale
 parameters are recorded in the .cz header ``message`` field as a small
-JSON blob, e.g. ``{"quant":{"beta":["B",0.0,1.0]}}``.
+JSON blob, e.g. ``{"source":"array2cz","quant":{"beta":["B",0.0,1.0]},
+"reference":"/abs/path/EPIC.cz"}`` (``reference`` is present when
+``output_reference`` was written).
 
 Use :func:`dequantize_cz` to read a quantized .cz back to floats.
 """
@@ -105,17 +112,23 @@ def dequantize_uniform(values, lo, hi, bits=8):
     return out
 
 
-def _parse_quant_message(message):
-    """Extract ``{col: (storage_fmt, lo, hi)}`` from a Reader's header
-    ``message`` field, or ``{}`` if no quant metadata is present.
-    """
+def _parse_array_message(message):
+    """Parse the JSON header ``message`` written by :func:`array2cz` into
+    a dict (``{}`` for a non-JSON / legacy message)."""
     if not message:
         return {}
     try:
         meta = json.loads(message)
     except (ValueError, TypeError):
         return {}
-    quant = meta.get('quant') if isinstance(meta, dict) else None
+    return meta if isinstance(meta, dict) else {}
+
+
+def _parse_quant_message(message):
+    """Extract ``{col: (storage_fmt, lo, hi)}`` from a Reader's header
+    ``message`` field, or ``{}`` if no quant metadata is present.
+    """
+    quant = _parse_array_message(message).get('quant')
     if not isinstance(quant, dict):
         return {}
     out = {}
@@ -187,6 +200,23 @@ def _iter_struct_records(df, fmts, rows=_PACK_ROWS):
         yield arr.tobytes()
 
 
+def read_manifest(path, probe_col='probe_id', **read_kwargs):
+    """Read a probe manifest CSV / TSV (optionally gzipped) into a DataFrame.
+
+    The separator is inferred from the extension (``.csv`` → comma,
+    anything else → tab) unless ``sep=`` is given. Rows whose
+    ``probe_col`` is missing (e.g. Illumina ``[Controls]`` trailer lines)
+    are dropped.
+    """
+    path = os.path.abspath(os.path.expanduser(path))
+    base = path[:-3] if path.endswith('.gz') else path
+    read_kwargs.setdefault('sep', ',' if base.endswith('.csv') else '\t')
+    man = pd.read_csv(path, **read_kwargs)
+    if probe_col in man.columns:
+        man = man.loc[man[probe_col].notna()].reset_index(drop=True)
+    return man
+
+
 def array2cz(
     df,
     manifest,
@@ -201,6 +231,10 @@ def array2cz(
     ext='.cz',
     sort_col=None,
     overwrite=False,
+    manifest_name=None,
+    pos_col='pos',
+    ref_cols=None,
+    delta_cols=None,
 ):
     """Convert a per-sample methylation-array matrix to .cz files.
 
@@ -209,19 +243,25 @@ def array2cz(
     df : pandas.DataFrame
         Long-format data with columns ``sample_col``, ``probe_col``,
         and every name in ``value_cols``.
-    manifest : pandas.DataFrame
-        Probe metadata with at least ``probe_col`` and ``chrom_col``.
-        All other columns are written to the per-array reference .cz
-        (when ``output_reference`` is given) and may include ``pos``,
+    manifest : pandas.DataFrame or str
+        Probe metadata with at least ``probe_col`` and ``chrom_col``, or
+        the path of a CSV / TSV holding it (read with
+        :func:`read_manifest`). ``probe_col`` and all other columns are
+        written to the per-array reference .cz (when
+        ``output_reference`` is given) and may include ``pos``,
         ``strand``, ``context``, etc.
     output_dir : str
         Directory in which per-sample ``<sample_id><ext>`` files are
         written. Created if it does not exist.
     output_reference : str, optional
         Path to a per-array reference ``.cz`` (probe → chrom + extra
-        manifest columns). When set, all extra manifest columns
-        (everything except ``probe_col`` and ``chrom_col``) are written
-        here, row-aligned with every per-sample output.
+        manifest columns). When set, the manifest columns (``ref_cols``;
+        by default ``pos_col`` first, then ``probe_col``, then everything
+        else except ``chrom_col``) are written here, row-aligned with
+        every per-sample output, and the manifest file name is recorded
+        in its header ``message``. Each per-sample .cz also records this
+        path in its ``message`` so :func:`cytozip.features.cz_to_anndata`
+        can find it.
     sample_col, probe_col, chrom_col : str
         Column names in ``df`` / ``manifest``.
     value_cols : tuple of str
@@ -237,12 +277,33 @@ def array2cz(
         for beta. Ignored when ``quantize_bits=None``.
     ext : str
         Output extension (default ``'.cz'``).
-    sort_col : str or None
-        Optional manifest column to sort probes within each chrom by
-        (typically ``'pos'``). When set, both per-sample and reference
-        outputs use this order.
+    sort_col : str, None or False
+        Manifest column probes are sorted by within each chrom (both
+        per-sample and reference outputs use this order) **and** the
+        reference's positional block index (``Writer(sort_col=...)``,
+        enabling O(log N) coordinate queries on the reference).
+        ``None`` (default): use ``pos_col`` when the manifest has it,
+        else keep the manifest order. ``False``: keep the manifest order
+        and write no positional index.
     overwrite : bool
         If True, existing per-sample files are overwritten.
+    manifest_name : str, optional
+        Name stored as the reference .cz header ``message`` (e.g.
+        ``'EPIC-8v2-0_A1.csv'``). Defaults to the manifest file's
+        basename when ``manifest`` is a path, else ``'array2cz_ref'``.
+    pos_col : str, default ``'pos'``
+        Manifest column holding the genomic position. Placed first in the
+        reference .cz and used as the default ``sort_col`` /
+        ``delta_cols``. Ignored when absent from the manifest.
+    ref_cols : list of str, optional
+        Explicit manifest columns (and order) for the reference .cz.
+        Default: ``[pos_col, probe_col] + <remaining manifest columns>``
+        (``chrom_col`` is the chunk key and never a column).
+    delta_cols : str, list of str, None or False
+        Reference columns stored with in-block delta encoding
+        (``Writer(delta_cols=...)``). ``None`` (default): the resolved
+        ``sort_col`` when it is an integer column (sorted → small
+        deltas → much better compression); ``False`` / ``[]``: none.
 
     Returns
     -------
@@ -252,6 +313,11 @@ def array2cz(
     # ---- Validate inputs --------------------------------------------------
     if quantize_bits is not None and quantize_bits not in _QUANT_FMT:
         raise ValueError(f"quantize_bits must be 8 or 16, got {quantize_bits}")
+    if isinstance(manifest, (str, os.PathLike)):
+        manifest_path = os.fspath(manifest)
+        if manifest_name is None:
+            manifest_name = os.path.basename(manifest_path)
+        manifest = read_manifest(manifest_path, probe_col=probe_col)
     for col in (sample_col, probe_col):
         if col not in df.columns:
             raise ValueError(f"df missing required column {col!r}")
@@ -261,8 +327,32 @@ def array2cz(
     for col in (probe_col, chrom_col):
         if col not in manifest.columns:
             raise ValueError(f"manifest missing required column {col!r}")
-    if sort_col is not None and sort_col not in manifest.columns:
+    if sort_col is None:
+        sort_col = pos_col if pos_col in manifest.columns else False
+    if sort_col is not False and sort_col not in manifest.columns:
         raise ValueError(f"manifest missing sort column {sort_col!r}")
+    if ref_cols is None:
+        ref_cols = [c for c in (pos_col, probe_col) if c in manifest.columns]
+        ref_cols += [c for c in manifest.columns
+                     if c not in ref_cols and c != chrom_col]
+    else:
+        ref_cols = list(ref_cols)
+        missing = [c for c in ref_cols if c not in manifest.columns]
+        if missing or chrom_col in ref_cols:
+            raise ValueError(
+                f"ref_cols must be manifest columns other than {chrom_col!r}; "
+                f"missing={missing}")
+    if delta_cols is None:
+        delta_cols = [sort_col] if sort_col is not False and sort_col in ref_cols else []
+    elif delta_cols is False:
+        delta_cols = []
+    elif isinstance(delta_cols, str):
+        delta_cols = [delta_cols]
+    else:
+        delta_cols = list(delta_cols)
+    bad = [c for c in delta_cols if c not in ref_cols]
+    if bad:
+        raise ValueError(f"delta_cols {bad} not among reference columns {ref_cols}")
 
     output_dir = os.path.abspath(os.path.expanduser(output_dir))
     os.makedirs(output_dir, exist_ok=True)
@@ -271,7 +361,7 @@ def array2cz(
     # All per-sample outputs and the optional reference share this order
     # so chunk-aligned operations (catcz, merge_cz, fetch_chunk_bytes) work.
     sort_keys = [chrom_col]
-    if sort_col is not None:
+    if sort_col is not False:
         sort_keys.append(sort_col)
     manifest = manifest.sort_values(sort_keys, kind='stable').reset_index(drop=True)
     chrom_groups = list(manifest.groupby(chrom_col, sort=False))
@@ -293,15 +383,21 @@ def array2cz(
             formats.append(fmt)
         else:
             formats.append(_pick_storage_format(df[col]))
-    msg_obj = {'quant': {c: list(v) for c, v in quant_meta.items()}} if quant_meta else {}
-    msg_str = json.dumps(msg_obj) if msg_obj else 'array2cz'
 
     # ---- Optional reference .cz (row-aligned probe metadata) -------------
-    ref_extra_cols = [c for c in manifest.columns
-                      if c not in (probe_col, chrom_col)]
-    if output_reference is not None and ref_extra_cols:
+    # pos first, then probe id and the remaining manifest columns (chrom
+    # is the chunk key). The manifest file name goes into the header message.
+    msg_obj = {'source': 'array2cz'}
+    if quant_meta:
+        msg_obj['quant'] = {c: list(v) for c, v in quant_meta.items()}
+    if output_reference is not None:
+        output_reference = os.path.abspath(os.path.expanduser(output_reference))
         _write_reference_cz(output_reference, manifest, chrom_col,
-                            ref_extra_cols, chrom_groups)
+                            ref_cols, chrom_groups,
+                            message=manifest_name or 'array2cz_ref',
+                            sort_col=sort_col, delta_cols=delta_cols)
+        msg_obj['reference'] = output_reference
+    msg_str = json.dumps(msg_obj)
 
     # ---- One pass per sample → per-sample .cz ----------------------------
     out_paths = []
@@ -355,8 +451,17 @@ def array2cz(
     return out_paths
 
 
-def _write_reference_cz(output, manifest, chrom_col, extra_cols, chrom_groups):
-    """Write the manifest as a row-aligned reference .cz."""
+def _write_reference_cz(output, manifest, chrom_col, extra_cols, chrom_groups,
+                        message='array2cz_ref', sort_col=False, delta_cols=()):
+    """Write the manifest as a row-aligned reference .cz.
+
+    ``message`` (typically the manifest file name) is stored in the
+    header ``message`` field. ``sort_col`` (a column name, or ``False``)
+    and ``delta_cols`` (column names) are forwarded to
+    :class:`cytozip.cz.Writer`; both must be integer-format columns and
+    ``sort_col`` must be sorted within every chunk.
+    """
+    from .cz import _INTEGER_FMTS, _NP_FMT_MAP
     output = os.path.abspath(os.path.expanduser(output))
     # Pick a struct format per extra column. Strings → '<N>s' with the
     # column-wide max byte length so we can pack with numpy structured.
@@ -367,12 +472,21 @@ def _write_reference_cz(output, manifest, chrom_col, extra_cols, chrom_groups):
             formats.append(_pick_storage_format(s))
         else:
             # Treat as bytes; max length sets fixed width.
-            max_len = int(s.astype(str).map(len).max() or 1)
+            max_len = int(s.astype(str).str.encode('utf-8').map(len).max() or 1)
             formats.append(f"{max_len}s")
+    fmt_of = dict(zip(extra_cols, formats))
+    for col in [sort_col] * (sort_col is not False) + list(delta_cols):
+        if col not in fmt_of or fmt_of[col][-1] not in _INTEGER_FMTS:
+            raise ValueError(
+                f"reference column {col!r} must be an integer column to be "
+                f"used as sort_col / delta_cols (got format "
+                f"{fmt_of.get(col)!r}; a float 'pos' usually means missing "
+                f"positions in the manifest)")
 
     writer = Writer(output, formats=formats, columns=list(extra_cols),
-                    chunk_dims=[chrom_col], message='array2cz_ref')
-    from .cz import _NP_FMT_MAP
+                    chunk_dims=[chrom_col], message=str(message),
+                    sort_col=sort_col if sort_col is not False else False,
+                    delta_cols=list(delta_cols) or None)
     # Packed (unaligned) structured dtype == struct '<' + formats layout;
     # 'Ns' fields are NUL-padded fixed-width bytes, like struct.pack.
     np_dt = np.dtype([
