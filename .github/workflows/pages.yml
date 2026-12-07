@@ -19,10 +19,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Upload and deploy in separate jobs (GitHub's recommended layout): the
+  # artifact is fully registered before deploy-pages looks it up, which
+  # avoids the race "No artifacts named github-pages were found" seen when
+  # both steps run back-to-back in one job.
+  upload:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -32,5 +33,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
+
+  deploy:
+    needs: upload
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
