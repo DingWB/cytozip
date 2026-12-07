@@ -70,8 +70,10 @@ cytozip merge_cz -i cz -n 96 -f fisher -o matrix/major_type.fisher.bed -P ~/Ref/
 ### Call DMRs (MajorType)
 
 For BS-seq DMRs use `czip call_dmr` (or `call_dmr_ch` for CH context); for
-methylation-array `.cz` use `czip call_dmr_array`. See `4.call_dmr.ipynb`
-and `dev.ipynb` for end-to-end examples.
+methylation-array `.cz` (built with `cytozip.array2cz`) use
+`czip call_dmr_array`, and `czip cz_to_anndata -I <array_dir> -O beta.h5ad`
+for a samples × probes β AnnData. See `4.call_dmr.ipynb` and
+`advance.ipynb` for end-to-end examples.
 
 ### convert  MajorType .cz to allc.tsv.gz
 

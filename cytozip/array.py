@@ -2,54 +2,73 @@
 
 This module provides :func:`array2cz` for converting a per-sample
 methylation-array beta (and optionally detection p-value / intensity)
-matrix into the cytozip ``.cz`` columnar format.
+matrix into the cytozip ``.cz`` columnar format, :func:`read_manifest`
+for loading a probe manifest, and :func:`dequantize_cz` for reading
+quantized values back. The matching reader is
+:func:`cytozip.features.cz_to_anndata` (samples × probes AnnData).
 
 Input shape conventions
 -----------------------
-The function accepts a *long-format* DataFrame plus a probe *manifest*
-DataFrame:
+The function accepts a *long-format* DataFrame plus a probe *manifest*:
 
 * ``df`` (long): one row per (sample, probe). Required columns:
   ``sample_id``, ``probe_id``, plus one or more value columns
   (e.g. ``beta``, ``detection_p``).
 * ``manifest``: probe-level metadata, one row per probe (a DataFrame or
   a CSV / TSV path). Required columns: ``probe_id`` and ``chrom`` (used
-  as the chunk key). ``pos`` (first), ``probe_id`` and every additional
-  column (``strand``, ``context``, ...) are written to a single per-array
-  reference ``.cz`` whose rows align 1:1 with every per-sample data
-  ``.cz``; probes are sorted by ``pos`` within each chrom, ``pos`` is the
-  reference's positional block index and is delta-encoded, and the
-  manifest file name is stored in its header ``message``.
+  as the chunk key); ``pos`` is strongly recommended. Illumina manifests
+  (``IlmnID`` / ``CHR`` / ``MAPINFO`` / ``Strand_FR``) must be renamed to
+  these names first.
 
 Output layout
 -------------
-For each sample, a per-sample ``<sample_id><ext>`` is written under
-``output_dir`` containing only the value columns. Probes are sorted
-within each ``chrom`` chunk according to ``manifest`` order, so all
-per-sample files share the exact same row order and can be merged via
-:func:`cytozip.merge.merge_cz` (typically with ``agg='mean'``) and
-read back as a ``(n_samples, n_probes)`` beta matrix via
-:func:`cytozip.features.cz_to_anndata` (which auto-detects array
-inputs and dequantizes; see :func:`cytozip.features.cz_to_anndata_array`).
+``output_reference`` (recommended) writes the manifest as a per-array
+**reference** ``.cz`` -- the array analogue of the ``mm10_with_chrL.allc.cz``
+reference used by BS-seq pipelines:
 
-Optionally, ``output_reference`` writes the manifest as a row-aligned
-reference ``.cz``, equivalent to the ``mm10_with_chrL.allc.cz`` used
-by BS-seq pipelines, so :meth:`cytozip.cz.Reader.to_bgzip` can splice
-chrom/pos columns at export time.
+* columns ``ref_cols``: by default ``pos`` first, then ``probe_id``, then
+  every remaining manifest column (``strand``, ``context``, ...);
+  ``chrom`` is the chunk key;
+* probes sorted by ``sort_col`` (default ``pos``) within each chrom; that
+  column is also the reference's positional block index
+  (``Writer(sort_col=)``, O(log N) coordinate queries); ``pos`` is
+  delta-encoded (``delta_cols``, default ``pos_col``) for compression;
+* header ``message`` = the manifest file name (``manifest_name``).
+
+For each sample a per-sample ``<sample_id><ext>`` is written under
+``output_dir`` containing only the value columns, in exactly the
+reference's row order, so :meth:`cytozip.cz.Reader.chunk2df` with
+``reference=``, :func:`cytozip.merge.merge_cz` (typically with
+``agg='mean'``), :meth:`cytozip.cz.Writer.catcz`,
+:func:`cytozip.dmr.call_dmr_array` and
+:func:`cytozip.features.cz_to_anndata` treat them like reference-aligned
+BS-seq cells. Each per-sample header ``message`` is a JSON blob such as
+``{"source":"array2cz","quant":{"beta":["B",0.0,1.0]},"reference":"/abs/EPIC.cz"}``
+(``reference`` lets ``cz_to_anndata`` find the reference automatically).
 
 Float quantization
 ------------------
 Methylation-array beta is a float in ``[0, 1]``. Stored as raw float32
-it compresses poorly. Set ``quantize_bits=8`` (or ``16``) to losslessly
-*linearly* quantize each value column to an integer with a stored
+it compresses poorly. Set ``quantize_bits=8`` (or ``16``) to
+*linearly* quantize each float value column to an integer with a stored
 ``min``/``max``; the round-trip error is bounded by ``(max-min)/2^bits``
-(≈0.2% for 8 bits, ≈0.0008% for 16 bits over [0,1]). The scale
-parameters are recorded in the .cz header ``message`` field as a small
-JSON blob, e.g. ``{"source":"array2cz","quant":{"beta":["B",0.0,1.0]},
-"reference":"/abs/path/EPIC.cz"}`` (``reference`` is present when
-``output_reference`` was written).
+(≈0.4% for 8 bits, ≈0.0015% for 16 bits over [0,1]). The scale
+parameters are recorded under ``"quant"`` in the header ``message``
+(see above). Probes missing from a sample are ``NaN`` in float32
+columns, ``lo`` (= 0) in quantized columns and ``0`` in integer columns.
 
-Use :func:`dequantize_cz` to read a quantized .cz back to floats.
+Use :func:`dequantize_cz` to read a quantized chunk back to floats;
+:func:`cytozip.features.cz_to_anndata` dequantizes automatically.
+
+Example
+-------
+::
+
+    import cytozip as czip
+    paths = czip.array2cz(df, "EPIC-8v2-0_A1.csv", output_dir="arr",
+                          output_reference="arr/EPIC-8v2.cz", quantize_bits=8)
+    ad = czip.cz_to_anndata("arr", output="beta.h5ad", return_adata=True)
+    # ad.X: (n_samples, n_probes) float32 beta; ad.var: probe_id / chrom / pos / ...
 """
 from __future__ import annotations
 
@@ -301,9 +320,10 @@ def array2cz(
         (``chrom_col`` is the chunk key and never a column).
     delta_cols : str, list of str, None or False
         Reference columns stored with in-block delta encoding
-        (``Writer(delta_cols=...)``). ``None`` (default): the resolved
-        ``sort_col`` when it is an integer column (sorted → small
-        deltas → much better compression); ``False`` / ``[]``: none.
+        (``Writer(delta_cols=...)``). ``None`` (default): ``pos_col``
+        when it is among the reference columns (positions are
+        monotonic within a chrom once sorted → small deltas → much
+        better compression); ``False`` / ``[]``: none.
 
     Returns
     -------
@@ -343,7 +363,7 @@ def array2cz(
                 f"ref_cols must be manifest columns other than {chrom_col!r}; "
                 f"missing={missing}")
     if delta_cols is None:
-        delta_cols = [sort_col] if sort_col is not False and sort_col in ref_cols else []
+        delta_cols = [pos_col] if pos_col in ref_cols else []
     elif delta_cols is False:
         delta_cols = []
     elif isinstance(delta_cols, str):

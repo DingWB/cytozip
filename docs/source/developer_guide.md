@@ -47,12 +47,12 @@ delta column per block.
 | `cytozip/index.py` | ~570 | Context (CGN / CHN) and region indexes over a reference; IDs are **1-based** (`Reader.get_index_rows` → 0-based) |
 | `cytozip/merge.py` | ~1500 | Sum many `.cz` into pseudobulks (`merge_cz`, multi-reference variant, per-cell-type merging) |
 | `cytozip/pivot.py` | ~480 | Wide per-cell fraction / one-vs-rest Fisher TSV matrices |
-| `cytozip/features.py` | ~2280 | Aggregation over features → AnnData (`cz_to_anndata`, `_multiref`) and the single-cytosine sparse matrix (`cz_to_anndata_sites`); Beta-Binomial prior / posterior fraction |
+| `cytozip/features.py` | ~2500 | Aggregation over features → AnnData (`cz_to_anndata`, `_multiref`), the single-cytosine sparse matrix (`cz_to_anndata_sites`) and the methylation-array β matrix (`cz_to_anndata_array`); Beta-Binomial prior / posterior fraction |
 | `cytozip/dmr.py` + `dmr_accel.pyx` | ~2900 | DMR calling: permutation RMS test (OpenMP), 1-vs-1 Fisher, CH binned variant, one-vs-rest, DMS→DMR merging, annotation, array DMRs |
 | `cytozip/peaks.py` | ~1220 | Peak calling from unmethylated counts (MACS3 pseudo-reads route and native Poisson/bedGraph route) |
 | `cytozip/dataloader.py` | ~1150 | `CzWindowLoader` / `CzWindowDataset`: streaming `(n_cells, sites)` windows for deep learning |
 | `cytozip/model.py` | ~3500 | Cell-type classifier (site-likelihood naive Bayes) and reference-based bulk deconvolution |
-| `cytozip/array.py` | ~360 | Methylation-array (beta) matrices → `.cz` with optional quantisation |
+| `cytozip/array.py` | ~500 | Methylation-array (beta) matrices → `.cz` (`array2cz`): per-array reference from the manifest (`pos`, `probe_id`, … ; pos-sorted, indexed, delta-encoded; manifest name in the header) + row-aligned per-sample files with optional 8/16-bit quantisation |
 | `cytozip/__init__.py` | ~1720 | CLI entry point (`czip ...`) with lazy imports |
 
 See `dev.md` (repo root) for the format specification, tutorials and
@@ -223,6 +223,37 @@ context index, and only covered sites are streamed to the `.h5ad`
 (`_StreamingH5Writer.append_sparse`). Only the site axis (`var`) lives in
 memory, so genome-wide CH matrices are built per chromosome (`chroms=`).
 `.X` is the raw or per-cell posterior fraction (see `docs/Methods.md` §8).
+
+`cz_to_anndata_array(...)` is the methylation-array counterpart:
+`cz_to_anndata` routes to it when the first input has no `mc` / `cov`
+columns (`features` must then be `None`). The probe axis comes from the
+`array2cz` reference (found via the `"reference"` key of the per-sample
+JSON header message, or `reference=`); each sample's chunks are inflated,
+dequantised from the header `quant` table and appended as one dense
+`float32` row (`_DenseH5Rows`), `beta_col` to `.X` and every other value
+column to a layer. `var` is the reference table (`probe_id` index +
+`chrom`, `pos`, …) and `uns['cytozip_array']` keeps the quant table and
+the manifest name (the reference header message).
+
+### `array.py` — methylation arrays
+
+`array2cz(df, manifest, output_dir, output_reference=...)` sorts the
+manifest by `(chrom, sort_col)` (default `sort_col = pos`) and writes:
+
+* the **reference** `.cz` (`_write_reference_cz`): columns `ref_cols`
+  (default `[pos, probe_id] + remaining manifest columns`, chunk key
+  `chrom`), numeric columns via `_pick_storage_format`, strings as
+  fixed-width `Ns`; `Writer(sort_col=pos, delta_cols=[pos])` by default
+  so the reference carries a first-coord block index and compresses well;
+  header `message` = manifest file name.
+* one **per-sample** `.cz` per `sample_id`: `value_cols` only, scattered
+  into manifest order with `reindex` (missing probes → NaN / `lo` / 0),
+  optionally quantised (`quantize_uniform`); header `message` is JSON
+  (`source`, `quant`, `reference`).
+
+Both share the row order, so `Reader.chunk2df(dim, reference=ref)`,
+`merge_cz`, `catcz`, `call_dmr_array` and `cz_to_anndata` treat them like
+reference-aligned BS-seq cells.
 
 ### `merge.py` — merge `.cz` files
 

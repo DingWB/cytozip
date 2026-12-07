@@ -2710,10 +2710,12 @@ def call_dmr_array(group_a, group_b, reference, output,
     ----------
     group_a, group_b : str | list of str
         Per-sample array .cz paths (comma-separated string, list, or a
-        text file with one path per line). Each .cz must be aligned to
+        text file with one path per line), as written by
+        :func:`cytozip.array.array2cz`. Each .cz must be aligned to
         ``reference`` (same chunks, same ordering).
     reference : str
-        Reference .cz holding probe coordinates. Must contain a ``pos``
+        Reference .cz holding probe coordinates (the
+        ``array2cz(output_reference=...)`` file). Must contain a ``pos``
         column. Per-sample .cz files inherit this primary-id ordering.
     output : str
         Output DMR TSV path.

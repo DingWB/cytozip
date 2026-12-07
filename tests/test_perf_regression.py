@@ -645,15 +645,22 @@ def test_array2cz_reference_probe_id_and_manifest_message(tmp_path):
     # explicit layout / no index / no delta
     ref2 = str(tmp_path / "ref2.cz")
     array2cz(df, man, str(tmp_path / "o2"), output_reference=ref2, sort_col=False,
-             ref_cols=["probe_id", "pos"], delta_cols=False, overwrite=True)
+             ref_cols=["probe_id", "pos"], overwrite=True)
     r = Reader(ref2)
     assert r.header["columns"] == ["probe_id", "pos"]
-    assert r.header["sort_col"] is None and r.header["delta_cols"] == []
+    # no sort index, but pos is still delta-encoded by default
+    assert r.header["sort_col"] is None and r.header["delta_cols"] == [1]
     assert r.chunk2df(("c1",))["pos"].tolist() == [30, 10, 20]
     r.close()
+    ref3 = str(tmp_path / "ref3.cz")
+    array2cz(df, man, str(tmp_path / "o3"), output_reference=ref3,
+             delta_cols=False, overwrite=True)
+    r = Reader(ref3)
+    assert r.header["sort_col"] == 0 and r.header["delta_cols"] == []
+    r.close()
     with pytest.raises(ValueError, match="integer column"):
-        array2cz(df, man.assign(pos=man.pos.astype(float)), str(tmp_path / "o3"),
-                 output_reference=str(tmp_path / "ref3.cz"), overwrite=True)
+        array2cz(df, man.assign(pos=man.pos.astype(float)), str(tmp_path / "o4"),
+                 output_reference=str(tmp_path / "ref4.cz"), overwrite=True)
 
 
 def test_cz_to_anndata_array_inputs(tmp_path):
