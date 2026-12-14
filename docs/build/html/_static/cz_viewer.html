@@ -832,6 +832,8 @@ globalThis.fetch = async function (input, init) {
   try {
     return await _origFetch(input, init);              // try the server directly
   } catch (err) {
+    // A caller-cancelled request is not a CORS failure: don't blacklist the host.
+    if (err && err.name === 'AbortError') throw err;
     // Direct request blocked (almost always CORS). Remember host + retry proxied.
     _proxyBadHosts.add(u.host);
     try {
@@ -972,8 +974,8 @@ async function onGenomeChange() {
   state.genome = g;
   const dl = $('geneSetList');
   dl.innerHTML = '';
-  // Drop any sequence/gene tracks belonging to the previous assembly.
-  for (const t of state.tracks) { if (t.reader) t.reader.close(); }
+  // Drop any sequence/gene tracks belonging to the previous assembly (data
+  // tracks and their readers are kept untouched).
   state.tracks = state.tracks.filter(t => t.kind !== 'seq' && t.kind !== 'gene');
   state.twoBit = null;
 
@@ -1095,8 +1097,19 @@ function removeTrackByUrl(url) {
   const t = state.tracks.find(x => x.url === url);
   if (t) removeTrack(t.id);
 }
-// Re-add a previously saved track from its stored config.
-async function addSavedEntry(e) {
+// Remove a batch of tracks (matched by URL) with a single row rebuild.
+function removeTracksByUrls(urls) {
+  const set = new Set(urls);
+  const gone = state.tracks.filter(t => set.has(t.url));
+  if (!gone.length) return;
+  for (const t of gone) { if (t.reader) t.reader.close(); state.selected.delete(t.id); }
+  state.tracks = state.tracks.filter(t => !set.has(t.url));
+  buildTrackRows();
+  render();
+}
+// Re-add a previously saved track from its stored config. `defer` skips the
+// row rebuild/render so batch callers can do it once at the end.
+async function addSavedEntry(e, defer = false) {
   const name = e.name, url = e.url, group = e.group || '', category = e.category || '', color = e.color || '';
   try {
     if (e.fmt === 'hic' || isHicUrl(url)) await openHicTrack({ name, url, group, category, color, modality: e.modality || '' });
@@ -1109,7 +1122,7 @@ async function addSavedEntry(e) {
       if (!state.CzReader) { const mod = await loadModule(MODULE_URL); state.CzReader = mod.CzReader; }
       await openCzTrack({ name, url, ctx: e.ctx || 'CG', valType: e.valType || 'meth', group, category, color, modality: e.modality || '' });
     }
-    buildTrackRows(); render();
+    if (!defer) { buildTrackRows(); render(); }
     return true;
   } catch (err) {
     setStatus(corsHint(`Failed to add “${name}”: ` + err.message, url), true);
@@ -1170,10 +1183,11 @@ function renderSavedList() {
       .filter(d => d === 'modality' || d === 'category' || d === 'group');
     const dims = order.filter(d => list.some(e => (e[d] || '') !== ''));
     const toggleEntries = async (entries, show) => {
-      for (const e of entries) {
-        if (show) { if (!isSavedShown(e.url)) await addSavedEntry(e); }
-        else removeTrackByUrl(e.url);
-      }
+      if (show) {
+        let added = 0;
+        for (const e of entries) if (!isSavedShown(e.url) && await addSavedEntry(e, true)) added++;
+        if (added) { buildTrackRows(); render(); }
+      } else removeTracksByUrls(entries.map(e => e.url));
       renderSavedList();
     };
     const headerEl = (dim, val, entries, depth) => {
@@ -1228,14 +1242,16 @@ function renderSavedList() {
   const total = all.length, shownN = all.filter(e => isSavedShown(e.url)).length;
   $('savedCount').textContent = `${shownN}/${total} shown`;
 }
-// Show every saved track that isn't already displayed.
+// Show every saved track that isn't already displayed (one rebuild at the end).
 async function savedSelectAll() {
-  for (const e of loadSavedTracks()) if (!isSavedShown(e.url)) await addSavedEntry(e);
+  let added = 0;
+  for (const e of loadSavedTracks()) if (!isSavedShown(e.url) && await addSavedEntry(e, true)) added++;
+  if (added) { buildTrackRows(); render(); }
   renderSavedList();
 }
 // Remove every displayed track that came from the saved list.
 function savedSelectNone() {
-  for (const e of loadSavedTracks()) removeTrackByUrl(e.url);
+  removeTracksByUrls(loadSavedTracks().map(e => e.url));
   renderSavedList();
 }
 
@@ -2304,8 +2320,12 @@ function moveSelected(dir) {
   if (!state.selected.size) return;
   const sel = state.selected;
   const anchored = state.tracks.filter(t => t.kind === 'seq' || t.kind === 'gene');
-  const dims = activeSortKeys().filter(d => d !== 'name');   // 'name' is not a move/nesting unit
+  // Units must follow the ORDERING keys (sortOrderKeys), not just the header
+  // keys: modality is always an ordering level when present, so a move that
+  // ignored it would be undone by the re-sort in orderedTracksForDisplay().
+  const dims = sortOrderKeys().filter(d => d !== 'name');   // 'name' is not a move/nesting unit
   const data = sortTrackItems(state.tracks.filter(t => t.kind !== 'seq' && t.kind !== 'gene'), sortOrderKeys());
+  const before = data.map(t => t.id).join(',');
   const selData = data.filter(t => sel.has(t.id));
   if (!selData.length) return;
   const prefix = (t, L) => dims.slice(0, L + 1).map(k => t[k] || '').join('\u0000');
@@ -2336,9 +2356,43 @@ function moveSelected(dir) {
     for (let i = units.length - 2; i >= 0; i--) if (isSel(units[i]) && !isSel(units[i + 1])) { const tmp = units[i]; units[i] = units[i + 1]; units[i + 1] = tmp; }
   }
   state.tracks = [...anchored, ...units.flat()];
+  syncModalityOrderAfterMove(sel);
+  const after = orderedTracksForDisplay().filter(t => t.kind !== 'seq' && t.kind !== 'gene').map(t => t.id).join(',');
+  if (after === before) {
+    const unit = level < dims.length ? dims[level] : 'track';
+    setStatus(`Cannot move ${dir < 0 ? 'up' : 'down'}: the selected ${unit}${unit === 'track' ? '' : ' block'} is already at the edge of its ${level > 0 ? dims[level - 1] : 'list'}.`);
+    return;
+  }
   // Reordering needs no network or repaint: just move the existing row nodes.
   reorderRowsDom();
   syncUrlState();
+}
+// sortTrackItems ranks `modality` by the global state.modalityOrder (the chips),
+// not by first appearance like the other keys — so after a reorder of
+// state.tracks that moved whole modality block(s), update modalityOrder to the
+// new block order or the re-sort in orderedTracksForDisplay() silently undoes
+// the move. `movingIds` = the tracks that were moved; partial-block moves (a
+// single track dragged into another modality) leave the order untouched and
+// snap back, like crossing a category/group boundary does.
+function syncModalityOrderAfterMove(movingIds) {
+  const keys = sortOrderKeys();
+  const mi = keys.indexOf('modality');
+  if (mi < 0 || !(state.modalityOrder && state.modalityOrder.length)) return false;
+  const data = state.tracks.filter(t => t.kind !== 'seq' && t.kind !== 'gene');
+  const parent = (t) => keys.slice(0, mi).map(k => t[k] || '').join('\u0000');
+  const first = data.find(t => movingIds.has(t.id));
+  if (!first) return false;
+  const pk = parent(first);
+  const sibs = data.filter(t => parent(t) === pk);
+  const movedMods = new Set(sibs.filter(t => movingIds.has(t.id)).map(t => t.modality || ''));
+  if (!sibs.every(t => !movedMods.has(t.modality || '') || movingIds.has(t.id))) return false;
+  const order = [];
+  for (const t of sibs) { const m = t.modality || ''; if (m && !order.includes(m)) order.push(m); }
+  for (const m of state.modalityOrder) if (!order.includes(m)) order.push(m);
+  if (order.join('\u0000') === state.modalityOrder.join('\u0000')) return false;
+  state.modalityOrder = order;
+  refreshModOrderUI();
+  return true;
 }
 
 // ── Drag-to-reorder (grip handle; moves the whole selection if grabbed track
@@ -2381,6 +2435,7 @@ function processRowDrag() {
     if (r && clientY < r.top + r.height / 2) { idx = i; break; }
   }
   state.tracks = [...statics.slice(0, idx), ...moving, ...statics.slice(idx)];
+  syncModalityOrderAfterMove(_rowDrag.movingIds);
   const key = orderedTracksForDisplay().map(x => x.id).join(',');
   if (key === _rowDrag.lastKey) return;          // no visible change → skip reorder
   _rowDrag.lastKey = key;
@@ -2390,7 +2445,8 @@ function processRowDrag() {
 // dragging stays smooth even with many tracks. Grouped layouts need header
 // bookkeeping, so fall back to a full rebuild there.
 function reorderRowsDom() {
-  if (state.tracks.some(t => t.kind !== 'seq' && t.kind !== 'gene' && (t.group || t.category))) { buildTrackRows(); quickRedraw(); applyDragFloating(); return; }
+  // Any active header dimension (modality / category / group) needs a rebuild.
+  if (activeSortKeys().some(d => d !== 'name')) { buildTrackRows(); quickRedraw(); applyDragFloating(); return; }
   const host = $('tracks');
   for (const t of orderedTracksForDisplay()) if (t.row) host.appendChild(t.row);
   applyDragFloating();
@@ -2426,8 +2482,12 @@ function deleteSelected() {
   render();
 }
 function setSelectedColor(color) {
-  for (const t of selectedTracks()) t.color = color;
-  buildTrackRows();
+  // Color is draw-only: update the swatch in place and repaint from cache.
+  for (const t of selectedTracks()) {
+    t.color = color;
+    const sw = t.labelEl && t.labelEl.querySelector('.swatch');
+    if (sw) sw.value = toHexColor(color);
+  }
   quickRedraw();
 }
 function setSelectedHeight(h) {
@@ -2444,9 +2504,14 @@ function setSelectedHeight(h) {
 
 // ── Y-axis limit editor (single track via its button, or many via the bar) ───
 function applyYlim(tracks, ylim) {
-  for (const t of tracks) if (t.kind === 'mc' || t.kind === 'bw' || t.kind === 'hic') t.ylim = ylim;
-  // ylim only rescales existing data — rebuild rows then repaint from cache.
-  buildTrackRows();
+  const label = Array.isArray(ylim) ? `y:${ylim[0]}–${ylim[1]}` : 'y:auto';
+  for (const t of tracks) {
+    if (t.kind !== 'mc' && t.kind !== 'bw' && t.kind !== 'hic') continue;
+    t.ylim = ylim;
+    const b = t.labelEl && t.labelEl.querySelector('.ylimbtn');
+    if (b) b.textContent = label;
+  }
+  // ylim only rescales existing data: repaint from cache, no row rebuild.
   quickRedraw();
 }
 function openYlimEditor(tracks, anchorEl) {
@@ -2560,7 +2625,11 @@ function renderInteractive() {
 function quickRedraw() {
   if (!state.locus || state.tracks.length === 0) return;
   drawRuler();
+  const io = trackIO();
   for (const t of state.tracks) {
+    // Off-screen rows: skip the repaint and let the observer draw them (from
+    // cache) when they scroll into view — keeps pan/zoom smooth with big tables.
+    if (io && !isRowNear(t)) { t._pending = true; continue; }
     try {
       if (t.kind === 'seq') drawSeqCore(t);
       else if (t.kind === 'gene') { if (t._genes) drawGenesCore(t, t._genes); }
@@ -2603,6 +2672,7 @@ function trackIO() {
           if (c && c.gen === state.gen && t._pending) { t._pending = false; drawOneTrackCtx(t, c); }
         } else if (state.tracks.length >= EVICT_MIN_TRACKS && !isRowNear(t)) {
           evictTrackCache(t);
+          t._pending = true;   // refetch + redraw when it scrolls back into view
         }
       }
     }, { root: null, rootMargin: '400px 0px' });
@@ -2728,6 +2798,7 @@ async function drawOneTrackCtx(t, c) {
       if (t._bedData && rangeCovers(t._bedRange)) { (t.kind === 'bedpe' ? drawBedpeTrack : drawBedTrack)(t, t._bedData); return; }
       const feats = await bedGetFeatures(t, chrom, fStart, fEnd);
       if (gen !== state.gen) return;
+      if (t.kind === 'bed') feats.sort((a, b) => a.start - b.start);   // sort once at fetch (row packing needs it)
       t._bedData = feats; t._bedRange = fr;
       if (t.kind === 'bedpe') drawBedpeTrack(t, feats); else drawBedTrack(t, feats);
     } else if (t.kind === 'hic') {
@@ -2977,7 +3048,16 @@ function drawTrack(track, qi, vals, dst) {
   }
 }
 
-function hexToRgb(hex) {
+// Accepts any CSS color (track tables may carry names, 3-digit hex or rgb());
+// non-#rrggbb inputs are normalized through the canvas parser once and cached.
+const _rgbCache = new Map();
+function hexToRgb(color) {
+  let hex = String(color || '');
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) {
+    let v = _rgbCache.get(hex);
+    if (!v) { v = toHexColor(hex); _rgbCache.set(hex, v); }
+    hex = v;
+  }
   const n = parseInt(hex.slice(1), 16);
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
@@ -3088,7 +3168,7 @@ function drawBedTrack(track, feats, dst) {
   const toX = (bp) => (bp - start) / span * wCss;
   const rowH = 12, topPad = 4, CHAR_W = 6;
   const maxRows = Math.max(1, Math.floor((H - topPad * 2) / rowH));
-  const sorted = feats.slice().sort((a, b) => a.start - b.start);
+  const sorted = feats;   // pre-sorted by start when fetched
   const rowFree = [], placed = [];
   for (const f of sorted) {
     const x0 = toX(f.start), x1 = toX(f.end);
@@ -3539,25 +3619,30 @@ async function composeExportSvg() {
   if (!state.locus || state.tracks.length === 0) throw new Error('Load a view with tracks first.');
   await ensureTracksForExport();   // include off-screen (lazy) tracks in the export
   const ordered = orderedTracksForDisplay();
-  const gColors = groupColorMap(ordered);
-  const cColors = categoryColorMap(ordered);
+  const colorFor = { modality: modalityColorMap(ordered), category: categoryColorMap(ordered), group: groupColorMap(ordered) };
   const viewW = Math.round((state.rulerView && state.rulerView.clientWidth) || 800);
   const labelW = 190, rulerH = 30, hdrH = 18;
   const modW = ordered.some(t => t.modality) ? 20 : 0;   // width of the vertical modality strip (0 = none)
 
-  let total = rulerH, prevGroup = null, prevCat = null;
+  // Same nesting headers as buildTrackRows (active sort dims, 'name' excluded).
+  const dims = activeSortKeys(ordered.filter(t => t.kind !== 'seq' && t.kind !== 'gene')).filter(d => d !== 'name');
+  let total = rulerH;
+  const prev = {};
   const rows = [];
   for (const t of ordered) {
     const isData = t.kind !== 'seq' && t.kind !== 'gene';
-    const cat = isData ? (t.category || '') : '';
-    const grp = isData ? (t.group || '') : '';
-    const catHdr = cat && cat !== prevCat ? cat : null;
-    if (catHdr) total += hdrH;
-    const grpHdr = grp && (grp !== prevGroup || cat !== prevCat) ? grp : null;
-    if (grpHdr) total += hdrH;
-    prevCat = cat; prevGroup = grp;
+    const hdrs = [];
+    if (isData) {
+      let force = false;
+      for (let li = 0; li < dims.length; li++) {
+        const key = dims[li], val = t[key] || '';
+        if (force || val !== prev[key]) { force = true; if (val) hdrs.push({ key, val, level: li }); }
+      }
+    }
+    for (let li = 0; li < dims.length; li++) prev[dims[li]] = isData ? (t[dims[li]] || '') : '';
+    total += hdrs.length * hdrH;
     const h = trackHeight(t);
-    rows.push({ t, h, catHdr, grpHdr });
+    rows.push({ t, h, hdrs });
     total += h;
   }
   const totalW = labelW + viewW;
@@ -3580,19 +3665,13 @@ async function composeExportSvg() {
 
   let y = rulerH;
   for (const ri of rows) {
-    if (ri.catHdr) {
-      rec.fillStyle = '#dfe3ec'; rec.fillRect(0, y, totalW, hdrH);
-      rec.fillStyle = cColors[ri.catHdr] || '#334155'; rec.fillRect(0, y, 5, hdrH);
-      rec.fillStyle = '#232635'; rec.font = 'bold 12px sans-serif'; rec.textAlign = 'left'; rec.textBaseline = 'middle';
-      rec.fillText(ri.catHdr, 10, y + hdrH / 2);
-      y += hdrH;
-    }
-    if (ri.grpHdr) {
-      const gx = ri.t.category ? 22 : 0;
-      rec.fillStyle = ri.t.category ? '#f2f4f8' : '#eef1f6'; rec.fillRect(0, y, totalW, hdrH);
-      rec.fillStyle = gColors[ri.grpHdr] || '#4a90d9'; rec.fillRect(gx, y, 4, hdrH);
-      rec.fillStyle = '#3a3f57'; rec.font = 'bold 11px sans-serif'; rec.textAlign = 'left'; rec.textBaseline = 'middle';
-      rec.fillText(ri.grpHdr, gx + 6, y + hdrH / 2);
+    for (const hd of ri.hdrs) {
+      const gx = hd.level * 12;
+      rec.fillStyle = hd.level === 0 ? '#dfe3ec' : (hd.level === 1 ? '#eef1f6' : '#f2f4f8'); rec.fillRect(0, y, totalW, hdrH);
+      rec.fillStyle = colorFor[hd.key][hd.val] || '#4a90d9'; rec.fillRect(gx, y, hd.key === 'group' ? 4 : 5, hdrH);
+      rec.fillStyle = hd.level === 0 ? '#232635' : '#3a3f57';
+      rec.font = `bold ${hd.level === 0 ? 12 : 11}px sans-serif`; rec.textAlign = 'left'; rec.textBaseline = 'middle';
+      rec.fillText(hd.val, gx + 10, y + hdrH / 2);
       y += hdrH;
     }
     const t = ri.t, h = ri.h;
@@ -3688,6 +3767,18 @@ async function exportDataTsv() {
   const qi = mcTracks[0]._data.qi;
   const pos = qi.positions, recs = qi.records;
   const n = pos.length;
+  // Each track's values are aligned to ITS OWN cached reference index, which can
+  // differ from `qi` (a lazily-drawn row may still hold an older read-ahead
+  // range). Map row i of `qi` onto each track's own index so columns never
+  // misalign; null = same index object, use i directly.
+  const trackIdx = mcTracks.map(t => {
+    const tq = t._data.qi;
+    if (tq === qi) return null;
+    const m = new Map(), tp = tq.positions;
+    for (let j = 0; j < tp.length; j++) m.set(tp[j], j);
+    return m;
+  });
+  const rowOf = (k, i) => { const m = trackIdx[k]; if (!m) return i; const j = m.get(pos[i]); return j == null ? -1 : j; };
   const base = exportBaseName();
   const colName = (t) => `${t.name} (${t.ctx}, ${state.valType === 'unmeth' ? '1-mC' : 'mC'})`;
   const lvlOf = (t, mc, cov) => { let v = mc / cov; if (state.valType === 'unmeth') v = 1 - v; return v.toFixed(4); };
@@ -3709,9 +3800,9 @@ async function exportDataTsv() {
       const context = recs[i] && recs[i][2];
       for (let k = 0; k < mcTracks.length; k++) {
         if (!ctxMatch(context, mcTracks[k].ctx)) continue;
-        const vv = mcTracks[k]._data.vals; if (i >= vv.n) continue;
-        const cov = vv.columns[1][i]; if (!cov) continue;
-        sumMc[k][b] += vv.columns[0][i]; sumCov[k][b] += cov;
+        const vv = mcTracks[k]._data.vals, j = rowOf(k, i); if (j < 0 || j >= vv.n) continue;
+        const cov = vv.columns[1][j]; if (!cov) continue;
+        sumMc[k][b] += vv.columns[0][j]; sumCov[k][b] += cov;
       }
     }
     lines = [['chrom', 'start', 'end', ...mcTracks.map(colName)].join('\t')];
@@ -3736,12 +3827,13 @@ async function exportDataTsv() {
       if (!strandOk(i)) continue;
       const context = (recs[i] && recs[i][2]) || '';
       const row = [chrom, Math.round(p), context];
-      for (const t of mcTracks) {
+      for (let k = 0; k < mcTracks.length; k++) {
+        const t = mcTracks[k];
         if (!ctxMatch(context, t.ctx)) { row.push(''); continue; }
-        const vv = t._data.vals;
-        const cov = i < vv.n ? vv.columns[1][i] : 0;
+        const vv = t._data.vals, j = rowOf(k, i);
+        const cov = (j >= 0 && j < vv.n) ? vv.columns[1][j] : 0;
         if (!cov) { row.push(''); continue; }
-        row.push(lvlOf(t, vv.columns[0][i], cov));
+        row.push(lvlOf(t, vv.columns[0][j], cov));
       }
       lines.push(row.join('\t')); rowCount++;
     }
@@ -3805,10 +3897,14 @@ function currentStateObject() {
     sd: state.strand !== 'both' ? state.strand : undefined,
     y: state.yScale !== '1' ? state.yScale : undefined,
     colors: Object.keys(state.colorMap).length ? state.colorMap : undefined,
+    mo: (state.modalityOrder && state.modalityOrder.length) ? state.modalityOrder : undefined,
+    sk: JSON.stringify(state.sortKeys || []) !== JSON.stringify(['modality', 'category', 'group']) ? (state.sortKeys || []) : undefined,
+    fs: state.nameFontSize !== 12 ? state.nameFontSize : undefined,
+    mk: state.marks.length ? state.marks.map(m => ({ c: m.chrom, s: Math.round(m.start), e: Math.round(m.end), col: m.color })) : undefined,
     t: state.tracks.filter(t => ['mc', 'bw', 'bed', 'bedpe', 'hic'].includes(t.kind))
       .map(t => (t.kind === 'mc'
-        ? { n: t.name, u: t.url, c: t.ctx, v: (t.valType && t.valType !== 'meth') ? t.valType : undefined, grp: t.group || undefined, cat: t.category || undefined, md: t.modality || undefined, col: t.color || undefined, yl: Array.isArray(t.ylim) ? t.ylim : undefined }
-        : { k: t.bedgraph ? 'bedgraph' : t.kind, n: t.name, u: t.url, grp: t.group || undefined, cat: t.category || undefined, md: t.modality || undefined, col: t.color || undefined, yl: ((t.kind === 'bw' || t.kind === 'hic') && Array.isArray(t.ylim)) ? t.ylim : undefined })),
+        ? { n: t.name, u: t.url, c: t.ctx, v: (t.valType && t.valType !== 'meth') ? t.valType : undefined, grp: t.group || undefined, cat: t.category || undefined, md: t.modality || undefined, col: t.color || undefined, yl: Array.isArray(t.ylim) ? t.ylim : undefined, h: t.height || undefined }
+        : { k: t.bedgraph ? 'bedgraph' : t.kind, n: t.name, u: t.url, grp: t.group || undefined, cat: t.category || undefined, md: t.modality || undefined, col: t.color || undefined, yl: ((t.kind === 'bw' || t.kind === 'hic') && Array.isArray(t.ylim)) ? t.ylim : undefined, h: t.height || undefined })),
   };
 }
 let _urlTimer = null, _restoring = false, _sessionImported = false;
@@ -3850,18 +3946,28 @@ async function applyStateObject(st) {
     if (st.y) { state.yScale = st.y; if ($('yScaleSel')) $('yScaleSel').value = st.y; }
     if (st.ref) { $('refUrl').value = st.ref; await loadReference(); }
     if (st.l) { const lo = parseLocus(st.l); if (lo) { state.locus = lo; syncLocusInput(); } }
+    // Layout prefs: set AFTER the genome/reference steps above (their row
+    // rebuilds reset modalityOrder while no modality tracks exist yet).
+    if (Array.isArray(st.sk)) state.sortKeys = st.sk.filter(k => ['modality', 'category', 'group', 'name'].includes(k));
+    if (Array.isArray(st.mo)) state.modalityOrder = st.mo.map(String);
+    if (Number.isFinite(st.fs)) $('nameFontSize').value = applyNameFontSize(st.fs);
+    if (Array.isArray(st.mk)) {
+      state.marks = st.mk.filter(m => m && m.c != null && Number.isFinite(+m.s) && Number.isFinite(+m.e))
+        .map(m => ({ chrom: String(m.c), start: +m.s, end: +m.e, color: m.col || state.markColor }));
+    }
     if (Array.isArray(st.t) && st.t.length) {
       const needsCz = st.t.some(r => !r.k && !isHicUrl(r.u) && !isBedpeUrl(r.u) && !isBigWigUrl(r.u) && !isBedGraphUrl(r.u) && !isBedUrl(r.u));
       if (needsCz && !state.CzReader) { const mod = await loadModule(MODULE_URL); state.CzReader = mod.CzReader; }
       for (const r of st.t) {
         try {
-          let fmt = 'mc';
-          if (r.k === 'hic' || isHicUrl(r.u)) { await openHicTrack({ name: r.n, url: r.u, group: r.grp || '', category: r.cat || '', color: r.col || '', modality: r.md || '', ylim: Array.isArray(r.yl) ? r.yl : 'auto' }); fmt = 'hic'; }
-          else if (r.k === 'bedpe' || isBedpeUrl(r.u)) { await openBedTrack({ name: r.n, url: r.u, group: r.grp || '', category: r.cat || '', color: r.col || '', kind: 'bedpe', modality: r.md || '' }); fmt = 'bedpe'; }
-          else if (r.k === 'bedgraph' || isBedGraphUrl(r.u)) { await openBedGraphTrack({ name: r.n, url: r.u, group: r.grp || '', category: r.cat || '', color: r.col || '', modality: r.md || '', ylim: Array.isArray(r.yl) ? r.yl : 'auto' }); fmt = 'bedgraph'; }
-          else if (r.k === 'bw' || isBigWigUrl(r.u)) { await openBigWigTrack({ name: r.n, url: r.u, group: r.grp || '', category: r.cat || '', color: r.col || '', modality: r.md || '', ylim: Array.isArray(r.yl) ? r.yl : 'auto' }); fmt = 'bw'; }
-          else if (r.k === 'bed' || isBedUrl(r.u)) { await openBedTrack({ name: r.n, url: r.u, group: r.grp || '', category: r.cat || '', color: r.col || '', kind: 'bed', modality: r.md || '' }); fmt = 'bed'; }
-          else { await openCzTrack({ name: r.n, url: r.u, ctx: r.c, valType: r.v || 'meth', group: r.grp || '', category: r.cat || '', color: r.col || '', modality: r.md || '', ylim: Array.isArray(r.yl) ? r.yl : 'auto' }); fmt = 'mc'; }
+          let fmt = 'mc', tr;
+          if (r.k === 'hic' || isHicUrl(r.u)) { tr = await openHicTrack({ name: r.n, url: r.u, group: r.grp || '', category: r.cat || '', color: r.col || '', modality: r.md || '', ylim: Array.isArray(r.yl) ? r.yl : 'auto' }); fmt = 'hic'; }
+          else if (r.k === 'bedpe' || isBedpeUrl(r.u)) { tr = await openBedTrack({ name: r.n, url: r.u, group: r.grp || '', category: r.cat || '', color: r.col || '', kind: 'bedpe', modality: r.md || '' }); fmt = 'bedpe'; }
+          else if (r.k === 'bedgraph' || isBedGraphUrl(r.u)) { tr = await openBedGraphTrack({ name: r.n, url: r.u, group: r.grp || '', category: r.cat || '', color: r.col || '', modality: r.md || '', ylim: Array.isArray(r.yl) ? r.yl : 'auto' }); fmt = 'bedgraph'; }
+          else if (r.k === 'bw' || isBigWigUrl(r.u)) { tr = await openBigWigTrack({ name: r.n, url: r.u, group: r.grp || '', category: r.cat || '', color: r.col || '', modality: r.md || '', ylim: Array.isArray(r.yl) ? r.yl : 'auto' }); fmt = 'bw'; }
+          else if (r.k === 'bed' || isBedUrl(r.u)) { tr = await openBedTrack({ name: r.n, url: r.u, group: r.grp || '', category: r.cat || '', color: r.col || '', kind: 'bed', modality: r.md || '' }); fmt = 'bed'; }
+          else { tr = await openCzTrack({ name: r.n, url: r.u, ctx: r.c, valType: r.v || 'meth', group: r.grp || '', category: r.cat || '', color: r.col || '', modality: r.md || '', ylim: Array.isArray(r.yl) ? r.yl : 'auto' }); fmt = 'mc'; }
+          if (tr && Number.isFinite(r.h) && r.h >= MIN_HEIGHT) tr.height = Math.round(r.h);
           // Register the track in the saved-tracks manager so a removed one is re-addable.
           saveTrack(fmt === 'mc'
             ? { name: r.n, url: r.u, ctx: r.c, valType: r.v || 'meth', group: r.grp || '', category: r.cat || '', color: r.col || '', modality: r.md || '' }
