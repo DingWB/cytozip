@@ -40,18 +40,19 @@ delta column per block.
 | Module | Lines | Purpose |
 | --- | --- | --- |
 | `cytozip/cz.py` | ~6000 | Core `Reader` / `Writer`, the on-disk format, `catcz` / `extract` / `aggregate` / `align_cz`, remote (HTTP range) reading |
+| `cytozip/_mem.py` | ~220 | Shared memory budget / pool helpers: `cap_workers`, `memory_budget` (cgroup-aware), `make_pool` (fork), `bounded_map` / `bounded_unordered` |
 | `cytozip/cz_accel.pyx` | ~2650 | Cython accelerators (libdeflate block (de)compression with OpenMP, delta encode/decode, record packing, region queries, chunk index parser, integer text ingestion) |
 | `cytozip/bam.py` | ~1370 | Pileup-based BAM → `.cz` methylation extraction (htslib Cython backend in `_bam_pileup.pyx`, `samtools mpileup` fallback) |
 | `cytozip/allc.py` | ~1320 | `allc.tsv(.gz)` → `.cz`, reference building (`AllC` / `build_ref`), `extractCG`, `compare_allc` |
 | `cytozip/index.py` | ~570 | Context (CGN / CHN) and region indexes over a reference; IDs are **1-based** (`Reader.get_index_rows` → 0-based) |
 | `cytozip/merge.py` | ~1500 | Sum many `.cz` into pseudobulks (`merge_cz`, multi-reference variant, per-cell-type merging) |
 | `cytozip/pivot.py` | ~480 | Wide per-cell fraction / one-vs-rest Fisher TSV matrices |
-| `cytozip/features.py` | ~2280 | Aggregation over features → AnnData (`cz_to_anndata`, `_multiref`) and the single-cytosine sparse matrix (`cz_to_anndata_sites`); Beta-Binomial prior / posterior fraction |
+| `cytozip/features.py` | ~2500 | Aggregation over features → AnnData (`cz_to_anndata`, `_multiref`), the single-cytosine sparse matrix (`cz_to_anndata_sites`) and the methylation-array β matrix (`cz_to_anndata_array`); Beta-Binomial prior / posterior fraction |
 | `cytozip/dmr.py` + `dmr_accel.pyx` | ~2900 | DMR calling: permutation RMS test (OpenMP), 1-vs-1 Fisher, CH binned variant, one-vs-rest, DMS→DMR merging, annotation, array DMRs |
 | `cytozip/peaks.py` | ~1220 | Peak calling from unmethylated counts (MACS3 pseudo-reads route and native Poisson/bedGraph route) |
 | `cytozip/dataloader.py` | ~1150 | `CzWindowLoader` / `CzWindowDataset`: streaming `(n_cells, sites)` windows for deep learning |
 | `cytozip/model.py` | ~3500 | Cell-type classifier (site-likelihood naive Bayes) and reference-based bulk deconvolution |
-| `cytozip/array.py` | ~360 | Methylation-array (beta) matrices → `.cz` with optional quantisation |
+| `cytozip/array.py` | ~500 | Methylation-array (beta) matrices → `.cz` (`array2cz`): per-array reference from the manifest (`pos`, `probe_id`, … ; pos-sorted, indexed, delta-encoded; manifest name in the header) + row-aligned per-sample files with optional 8/16-bit quantisation |
 | `cytozip/__init__.py` | ~1720 | CLI entry point (`czip ...`) with lazy imports |
 
 See `dev.md` (repo root) for the format specification, tutorials and
@@ -154,11 +155,12 @@ Pseudo-reads / bedGraph export now live in `peaks.py`
 ### `features.py` — AnnData aggregation
 
 `cz_to_anndata(...)` aggregates one or many `.cz` files over a feature
-table (genes, fixed-width bins, peaks, …). Outputs an AnnData with
-`mc` and `cov` layers. The chrom axis of the feature index is auto-
-detected. For multi-file runs the aggregation is parallelised through
-a multiprocessing pool whose workers share the feature index via
-`_pool_init`.
+table (genes, fixed-width bins, peaks, …) and **streams** the result into
+the mandatory `output=` `.h5ad` (`mc` and `cov` layers + `.X`); it returns
+the path (or the AnnData read back with `return_adata=True`). The chrom
+axis of the feature index is auto-detected. For multi-file runs the
+aggregation is parallelised through a multiprocessing pool whose workers
+share the feature index via `_pool_init`.
 
 Memory model (per worker ≈ one decompressed cell chunk, independent of
 the genome / cohort size):
@@ -193,13 +195,20 @@ the genome / cohort size):
   threads. `dmr.py`'s main pools use the `spawn` context and are
   unaffected either way.
 * Workers return only the covered `(col, mc, cov)` triplets
-  (`_StreamingSparseBuilder.append_sparse`).
-* The finalize stage (`_compute_beta_params_sparse`,
+  (`_StreamingH5Writer.append_sparse`).
+* The parent never assembles the matrix: `_StreamingH5Writer` buffers
+  cells until ~`_STREAM_BATCH_NNZ` stored entries / `_STREAM_BATCH_CELLS`
+  cells, turns the batch into a small CSR, runs the per-cell Beta prior /
+  score / HVF accumulators on it (`_compute_beta_params_sparse`,
   `_compute_score_matrix_sparse`, `_compute_hvf_var_stats_sparse`,
-  `_apply_nan_policy`) iterates over row blocks of ~`_BLOCK_NNZ` stored
-  entries, so float64 temporaries do not scale with `nnz`; under
-  `nan_policy='auto'` the dense fill is skipped when `n_cells × n_feat × 4 B`
-  exceeds the budget.
+  `_apply_nan_policy` — all per-cell or additive, so batching is exact)
+  and appends `X` / `layers/mc` / `layers/cov` rows to resizable h5
+  datasets (`_CsrH5Group`, `_DenseH5Rows`). `_finalize_cz_anndata` then
+  writes `obs` / `var` / `uns` with `anndata.io.write_elem` and renames
+  `<output>.tmp` into place. Peak memory is therefore independent of
+  `n_cells` and `nnz`; under `nan_policy='auto'` the dense `.X` is skipped
+  when `n_cells × n_feat × 4 B` exceeds the budget (it is streamed in row
+  blocks, but reading it back would need that much RAM).
 * `verbose=True` (`--verbose`) shows progress bars (tqdm when installed)
   and logs wall time plus the sampled peak memory (process tree PSS +
   cgroup usage).
@@ -210,9 +219,41 @@ the genome / cohort size):
 `cz_to_anndata_sites(...)` builds the **single-cytosine** `(n_cells,
 n_sites)` matrix: each cell's chunk is inflated once (or block-gathered
 via `Reader.gather_rows` for very sparse indexes), restricted to the
-context index, and only covered sites are appended to the streaming CSR
-builder (`_StreamingSparseBuilder.append_sparse`). `.X` is the raw or
-per-cell posterior fraction (see `docs/Methods.md` §8).
+context index, and only covered sites are streamed to the `.h5ad`
+(`_StreamingH5Writer.append_sparse`). Only the site axis (`var`) lives in
+memory, so genome-wide CH matrices are built per chromosome (`chroms=`).
+`.X` is the raw or per-cell posterior fraction (see `docs/Methods.md` §8).
+
+`cz_to_anndata_array(...)` is the methylation-array counterpart:
+`cz_to_anndata` routes to it when the first input has no `mc` / `cov`
+columns (`features` must then be `None`). The probe axis comes from the
+`array2cz` reference (found via the `"reference"` key of the per-sample
+JSON header message, or `reference=`); each sample's chunks are inflated,
+dequantised from the header `quant` table and appended as one dense
+`float32` row (`_DenseH5Rows`), `beta_col` to `.X` and every other value
+column to a layer. `var` is the reference table (`probe_id` index +
+`chrom`, `pos`, …) and `uns['cytozip_array']` keeps the quant table and
+the manifest name (the reference header message).
+
+### `array.py` — methylation arrays
+
+`array2cz(df, manifest, output_dir, output_reference=...)` sorts the
+manifest by `(chrom, sort_col)` (default `sort_col = pos`) and writes:
+
+* the **reference** `.cz` (`_write_reference_cz`): columns `ref_cols`
+  (default `[pos, probe_id] + remaining manifest columns`, chunk key
+  `chrom`), numeric columns via `_pick_storage_format`, strings as
+  fixed-width `Ns`; `Writer(sort_col=pos, delta_cols=[pos])` by default
+  so the reference carries a first-coord block index and compresses well;
+  header `message` = manifest file name.
+* one **per-sample** `.cz` per `sample_id`: `value_cols` only, scattered
+  into manifest order with `reindex` (missing probes → NaN / `lo` / 0),
+  optionally quantised (`quantize_uniform`); header `message` is JSON
+  (`source`, `quant`, `reference`).
+
+Both share the row order, so `Reader.chunk2df(dim, reference=ref)`,
+`merge_cz`, `catcz`, `call_dmr_array` and `cz_to_anndata` treat them like
+reference-aligned BS-seq cells.
 
 ### `merge.py` — merge `.cz` files
 
@@ -224,7 +265,7 @@ keys and column layout. Used to combine per-cell or per-chunk outputs.
 `czip <subcommand>` is implemented here. Each subcommand is a thin
 argparse wrapper around one of the modules above
 (`bam_to_cz`, `allc2cz`, `build_ref`, `index`, `merge_cz`, `pivot_*`,
-`cz_to_anndata`, `cz_to_anndata_sites`, `call_dmr*`, `call_peaks*`,
+`cz_to_anndata`, `cz_to_anndata_sites`, `cz_to_anndata_array`, `call_dmr*`, `call_peaks*`,
 `predict_cell_type`, `deconvolve_bulk`, …); heavy modules are imported
 inside the branch that needs them so `czip --help` stays fast.
 
@@ -232,6 +273,42 @@ inside the branch that needs them so `czip --help` stays fast.
 
 A few patterns appear repeatedly in the codebase; following them keeps
 RSS predictable on whole-genome runs.
+
+0. **Every parallel entry point sizes itself from the memory budget**
+   (`cytozip/_mem.py`). `cap_workers(jobs, est_per_worker, max_mem=)`
+   clamps the worker count so `jobs x (estimated per-worker peak)` fits
+   `max_mem` (default 80% of free RAM, further limited by the tightest
+   memory cgroup — e.g. a SLURM job limit, which sits on an *ancestor*
+   of the task cgroup); every `--jobs` CLI subcommand also takes
+   `--max_mem`. Pools use the `fork` context (`make_pool`) so large
+   read-only state is inherited copy-on-write, and tasks are fed through
+   a bounded window (`bounded_map` / `bounded_unordered`) so
+   finished-but-unconsumed results never pile up. Module-specific
+   per-worker estimates:
+   * `merge_cz` / `pivot_*`: ~10x (resp. ~40-70 B x n_cells per site) one
+     decompressed batch; the parent parses the catcz'd input's CZIX index
+     **once** and workers open it with `Reader(chunk_index=...)` (the
+     chrom's `{dims: offset}` only, fork-shared) — a plain `Reader()` on a
+     100k-cell catcz file costs ~1 GB of index dicts per process. `pivot`
+     additionally shrinks the batch to fit.
+   * `mc_summary`: the reference context is factorised to `uint8` codes
+     once in the parent (`_ref_context_codes`, fork-shared); workers only
+     hold one cell chromosome + a covered mask.
+   * `call_dmr*`: `_dmr_plan` splits `jobs` into processes x OpenMP
+     threads under the budget; a chunk whose `(n_cells, n_sites)` matrices
+     exceed the per-worker budget is processed in **site windows**
+     (`_iter_dmr_windows`, block-gathered from the compressed chunks, cut
+     on bin boundaries for CH) — statistically identical, memory bounded
+     by `n_cells x window x 48 B`.
+   * `allc2cz`: ALLC rows are streamed in `_TABIX_BATCH_LINES` batches
+     (never a whole chromosome of text); the fork-shared reference
+     positions are `uint32`.
+   * `index_context` / `index_regions` / `call_peaks*`: per-chromosome
+     workers, capped by the largest chunk's size.
+   * `cz_to_anndata*`: see `features.py` above (streamed `.h5ad`).
+   * `model.deconvolve*`: the `(covered sites x types)` design is folded
+     into `k x k` normal equations chunk by chunk (`_DeconvStats`);
+     `site_importance(top=)` keeps a running top-k.
 
 1. **Slim copies from structured arrays.** Slicing a column from a
    numpy structured-array view (`arr[blk]['pos']`) returns a *view*

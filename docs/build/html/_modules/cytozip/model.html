@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cytozip.model &mdash; cytozip 0.4.3.dev1 documentation</title>
+  <title>cytozip.model &mdash; cytozip 0.4.7.dev7 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=1c1e9534"></script>
+      <script src="../../_static/documentation_options.js?v=6376d94b"></script>
       <script src="../../_static/doctools.js?v=9a2dae69"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -145,6 +145,31 @@
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/call_dmr.html#6.-Per-cell-methylation-over-DMRs-—-cz_to_anndata">6. Per-cell methylation over DMRs — <code class="docutils literal notranslate"><span class="pre">cz_to_anndata</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html">Batch conversion of methylation array samples with <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> [Python]</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#setup">1. Setup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#convert-the-data">2. Convert the data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#load-the-beta-values">2.1 Load the beta values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#save-the-sample-information">2.2 Save the sample information</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#prepare-the-manifest">2.3 Prepare the manifest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#match-the-probes">2.4 Match the probes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#optional-get-the-detection-p-values">2.5 Optional: get the detection p-values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#build-the-data-table-for-one-sample">2.6 Build the data table for one sample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#run-array2cz-for-a-single-sample">2.7 Run <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> for a single sample</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#the-arguments">The arguments:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-header-of-the-reference-file">Look at the header of the reference file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-first-rows-of-the-reference-file">Look at the first rows of the reference file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-header-of-the-sample-file">Look at the header of the sample file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-first-rows-of-the-sample-file">Look at the first rows of the sample file:</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#run-array2cz-for-all-samples">2.8 Run <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> for all samples</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#see-the-sample-files">See the sample files:</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Advanced Topics</span></p>
 <ul>
@@ -175,6 +200,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../notebooks/advance.html">Advanced Features</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#Build-a-region-based-subset-index-(BED-→-.cz-index)">Build a region-based subset index (BED → <code class="docutils literal notranslate"><span class="pre">.cz</span></code> index)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#Aggregate-genomic-regions">Aggregate genomic regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#Methylation-arrays-(450K-/-EPIC-/-MSA):-array2cz-→-.cz-→-AnnData">Methylation arrays (450K / EPIC / MSA): <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> → <code class="docutils literal notranslate"><span class="pre">.cz</span></code> → AnnData</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#Inputs">Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#array2cz"><code class="docutils literal notranslate"><span class="pre">array2cz</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#Array-.cz-→-AnnData-(cz_to_anndata_array)">Array <code class="docutils literal notranslate"><span class="pre">.cz</span></code> → AnnData (<code class="docutils literal notranslate"><span class="pre">cz_to_anndata_array</span></code>)</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#DMR-calling">DMR calling</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#Calling-DMRs-on-methylation-array-.cz">Calling DMRs on methylation-array <code class="docutils literal notranslate"><span class="pre">.cz</span></code></a></li>
 </ul>
@@ -231,6 +262,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.dequantize_cz"><code class="docutils literal notranslate"><span class="pre">dequantize_cz()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.dequantize_uniform"><code class="docutils literal notranslate"><span class="pre">dequantize_uniform()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.quantize_uniform"><code class="docutils literal notranslate"><span class="pre">quantize_uniform()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.read_manifest"><code class="docutils literal notranslate"><span class="pre">read_manifest()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="../../cytozip.bam.html">cytozip.bam module</a><ul>
@@ -239,13 +271,46 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.bam.html#cytozip.bam.name_sort_bam_to_deduped"><code class="docutils literal notranslate"><span class="pre">name_sort_bam_to_deduped()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l4"><a class="reference internal" href="../../cytozip.cohort.html">cytozip.cohort module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#why">Why</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex"><code class="docutils literal notranslate"><span class="pre">CohortIndex</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.build"><code class="docutils literal notranslate"><span class="pre">CohortIndex.build()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.build_from_entries"><code class="docutils literal notranslate"><span class="pre">CohortIndex.build_from_entries()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.close"><code class="docutils literal notranslate"><span class="pre">CohortIndex.close()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.dims_of"><code class="docutils literal notranslate"><span class="pre">CohortIndex.dims_of()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.is_fresh"><code class="docutils literal notranslate"><span class="pre">CohortIndex.is_fresh()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.load"><code class="docutils literal notranslate"><span class="pre">CohortIndex.load()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.raw_index_for_source"><code class="docutils literal notranslate"><span class="pre">CohortIndex.raw_index_for_source()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.rows_of_source"><code class="docutils literal notranslate"><span class="pre">CohortIndex.rows_of_source()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.source_index"><code class="docutils literal notranslate"><span class="pre">CohortIndex.source_index()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.specs"><code class="docutils literal notranslate"><span class="pre">CohortIndex.specs()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.tail_len"><code class="docutils literal notranslate"><span class="pre">CohortIndex.tail_len()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.tails_for_dim0"><code class="docutils literal notranslate"><span class="pre">CohortIndex.tails_for_dim0()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.auto_czi_enabled"><code class="docutils literal notranslate"><span class="pre">auto_czi_enabled()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.catcz"><code class="docutils literal notranslate"><span class="pre">catcz()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.create_new_dim"><code class="docutils literal notranslate"><span class="pre">create_new_dim()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.czi_path_for"><code class="docutils literal notranslate"><span class="pre">czi_path_for()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.ensure_for_file"><code class="docutils literal notranslate"><span class="pre">ensure_for_file()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.forget_dir"><code class="docutils literal notranslate"><span class="pre">forget_dir()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.init_reader_from_index"><code class="docutils literal notranslate"><span class="pre">init_reader_from_index()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.load_file_chunks"><code class="docutils literal notranslate"><span class="pre">load_file_chunks()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.load_for"><code class="docutils literal notranslate"><span class="pre">load_for()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.prefetch_chunk_tails"><code class="docutils literal notranslate"><span class="pre">prefetch_chunk_tails()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.resolve_for_reader"><code class="docutils literal notranslate"><span class="pre">resolve_for_reader()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.write_czi_for"><code class="docutils literal notranslate"><span class="pre">write_czi_for()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../cytozip.cz.html">cytozip.cz module</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#virtual-offsets">Virtual offsets</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader"><code class="docutils literal notranslate"><span class="pre">Reader</span></code></a><ul>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.advise_sequential"><code class="docutils literal notranslate"><span class="pre">Reader.advise_sequential()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk2df"><code class="docutils literal notranslate"><span class="pre">Reader.chunk2df()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk2numpy"><code class="docutils literal notranslate"><span class="pre">Reader.chunk2numpy()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk_block_table"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_block_table()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk_info"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_info</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk_offsets"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_offsets()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.close"><code class="docutils literal notranslate"><span class="pre">Reader.close()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.detach"><code class="docutils literal notranslate"><span class="pre">Reader.detach()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.fetch"><code class="docutils literal notranslate"><span class="pre">Reader.fetch()</span></code></a></li>
@@ -256,6 +321,8 @@
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.get_ids_from_index"><code class="docutils literal notranslate"><span class="pre">Reader.get_ids_from_index()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.get_index_rows"><code class="docutils literal notranslate"><span class="pre">Reader.get_index_rows()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.get_records_by_ids_bytes"><code class="docutils literal notranslate"><span class="pre">Reader.get_records_by_ids_bytes()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.header_bytes"><code class="docutils literal notranslate"><span class="pre">Reader.header_bytes()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.prefetch_chunk_tails"><code class="docutils literal notranslate"><span class="pre">Reader.prefetch_chunk_tails()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.print_header"><code class="docutils literal notranslate"><span class="pre">Reader.print_header()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.query"><code class="docutils literal notranslate"><span class="pre">Reader.query()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.query_numpy"><code class="docutils literal notranslate"><span class="pre">Reader.query_numpy()</span></code></a></li>
@@ -267,6 +334,7 @@
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.reattach"><code class="docutils literal notranslate"><span class="pre">Reader.reattach()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.release_chunk"><code class="docutils literal notranslate"><span class="pre">Reader.release_chunk()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.seek"><code class="docutils literal notranslate"><span class="pre">Reader.seek()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.share_metadata_from"><code class="docutils literal notranslate"><span class="pre">Reader.share_metadata_from()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.summary_blocks"><code class="docutils literal notranslate"><span class="pre">Reader.summary_blocks()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.summary_chunks"><code class="docutils literal notranslate"><span class="pre">Reader.summary_chunks()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.tell"><code class="docutils literal notranslate"><span class="pre">Reader.tell()</span></code></a></li>
@@ -277,6 +345,7 @@
 </li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile"><code class="docutils literal notranslate"><span class="pre">RemoteFile</span></code></a><ul>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.close"><code class="docutils literal notranslate"><span class="pre">RemoteFile.close()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.prefetch_multi"><code class="docutils literal notranslate"><span class="pre">RemoteFile.prefetch_multi()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.read"><code class="docutils literal notranslate"><span class="pre">RemoteFile.read()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.seek"><code class="docutils literal notranslate"><span class="pre">RemoteFile.seek()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.size"><code class="docutils literal notranslate"><span class="pre">RemoteFile.size</span></code></a></li>
@@ -304,7 +373,6 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.make_virtual_offset"><code class="docutils literal notranslate"><span class="pre">make_virtual_offset()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.open"><code class="docutils literal notranslate"><span class="pre">open()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.open1"><code class="docutils literal notranslate"><span class="pre">open1()</span></code></a></li>
-<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.split_virtual_offset"><code class="docutils literal notranslate"><span class="pre">split_virtual_offset()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="../../cytozip.cz_accel.html">cytozip.cz_accel module</a><ul>
@@ -394,6 +462,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#design-notes">Design notes</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.covered_mask"><code class="docutils literal notranslate"><span class="pre">covered_mask()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata_array"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_array()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata_multiref"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_multiref()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata_sites"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_sites()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.load_blacklist"><code class="docutils literal notranslate"><span class="pre">load_blacklist()</span></code></a></li>
@@ -751,73 +820,6 @@
 
 
 <span class="c1"># ==========================================================</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_read_mc_cov</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mc_col</span><span class="o">=</span><span class="s1">&#39;mc&#39;</span><span class="p">,</span> <span class="n">cov_col</span><span class="o">=</span><span class="s1">&#39;cov&#39;</span><span class="p">,</span> <span class="n">chunk_keys</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                 <span class="n">chunk_lens</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Read (mc, cov) as 1-D arrays concatenated over ``chunk_keys``.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    path : str</span>
-<span class="sd">        Path to a ``.cz`` file with ``mc_col`` / ``cov_col`` columns.</span>
-<span class="sd">    mc_col, cov_col : str</span>
-<span class="sd">        Column names (in the .cz ``header[&#39;columns&#39;]``) holding the</span>
-<span class="sd">        methylated count and coverage.</span>
-<span class="sd">    chunk_keys : list of tuple or None</span>
-<span class="sd">        Chunk keys (e.g. ``[(&#39;chr1&#39;,), (&#39;chr2&#39;,), ...]``) in the desired</span>
-<span class="sd">        concatenation order. ``None`` uses ``sorted(chunk_key2offset)``.</span>
-<span class="sd">    chunk_lens : dict {chunk_key: int} or None</span>
-<span class="sd">        Per-chunk row counts from the reference axis. When given, a chunk</span>
-<span class="sd">        that is *absent* from this ``.cz`` (e.g. ``chrL`` present in the</span>
-<span class="sd">        reference but empty in a single cell) is zero-filled to that length</span>
-<span class="sd">        instead of raising, so all files stay aligned to the reference axis.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    (chunk_keys, mc, cov) : (list, np.ndarray float64, np.ndarray float64)</span>
-<span class="sd">        The keys actually used and the concatenated arrays.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">path</span> <span class="o">=</span> <span class="n">_abspath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-    <span class="c1"># Concatenates the whole reference axis (all chunks) -&gt; sequential.</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">Reader</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mmap_advise</span><span class="o">=</span><span class="s2">&quot;sequential&quot;</span><span class="p">)</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">cols</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;columns&#39;</span><span class="p">])</span>
-        <span class="k">if</span> <span class="n">mc_col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">cols</span> <span class="ow">or</span> <span class="n">cov_col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">cols</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: expected columns </span><span class="si">{</span><span class="n">mc_col</span><span class="si">!r}</span><span class="s2"> and </span><span class="si">{</span><span class="n">cov_col</span><span class="si">!r}</span><span class="s2">, &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;got </span><span class="si">{</span><span class="n">cols</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
-        <span class="n">mi</span><span class="p">,</span> <span class="n">ci</span> <span class="o">=</span> <span class="n">cols</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">mc_col</span><span class="p">),</span> <span class="n">cols</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">cov_col</span><span class="p">)</span>
-        <span class="n">mc_dt</span> <span class="o">=</span> <span class="n">_np_dtype_for</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;formats&#39;</span><span class="p">][</span><span class="n">mi</span><span class="p">])</span>
-        <span class="n">cov_dt</span> <span class="o">=</span> <span class="n">_np_dtype_for</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;formats&#39;</span><span class="p">][</span><span class="n">ci</span><span class="p">])</span>
-        <span class="k">if</span> <span class="n">chunk_keys</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">chunk_keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">chunk_key2offset</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
-        <span class="n">mc_parts</span><span class="p">,</span> <span class="n">cov_parts</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">chunk_keys</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">chunk_key2offset</span><span class="p">:</span>
-                <span class="c1"># Missing chunk: zero-fill to the reference length if known,</span>
-                <span class="c1"># otherwise it is a genuine misalignment -&gt; error. Zero-fill in</span>
-                <span class="c1"># the native dtype so the concatenation stays compact.</span>
-                <span class="k">if</span> <span class="n">chunk_lens</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">chunk_lens</span><span class="p">:</span>
-                    <span class="n">nrow</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">chunk_lens</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
-                    <span class="n">mc_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">nrow</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">mc_dt</span><span class="p">))</span>
-                    <span class="n">cov_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">nrow</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">cov_dt</span><span class="p">))</span>
-                    <span class="k">continue</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: missing chunk </span><span class="si">{</span><span class="n">k</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
-            <span class="n">arr</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">chunk2numpy</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
-            <span class="n">mc_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">arr</span><span class="p">[</span><span class="sa">f</span><span class="s1">&#39;f</span><span class="si">{</span><span class="n">mi</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">]))</span>
-            <span class="n">cov_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">arr</span><span class="p">[</span><span class="sa">f</span><span class="s1">&#39;f</span><span class="si">{</span><span class="n">ci</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">]))</span>
-    <span class="k">finally</span><span class="p">:</span>
-        <span class="n">r</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-    <span class="c1"># Keep the native (small-int) dtype — do NOT upcast to float64. The theta /</span>
-    <span class="c1"># prior math converts only the small masked/selected subsets it touches.</span>
-    <span class="k">if</span> <span class="n">mc_parts</span><span class="p">:</span>
-        <span class="n">mc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">mc_parts</span><span class="p">)</span>
-        <span class="n">cov</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">cov_parts</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">mc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">mc_dt</span><span class="p">)</span>
-        <span class="n">cov</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">cov_dt</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">chunk_keys</span><span class="p">,</span> <span class="n">mc</span><span class="p">,</span> <span class="n">cov</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_read_context</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">context_col</span><span class="o">=</span><span class="s1">&#39;context&#39;</span><span class="p">,</span> <span class="n">chunk_keys</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Read the per-row ``context`` bytes concatenated over ``chunk_keys``.</span>
 
@@ -1173,50 +1175,92 @@
 <span class="sd">        with both sums weighted by ``weight`` and ``SS_tot`` taken around the</span>
 <span class="sd">        weight-weighted mean of ``beta`` (plain R^2 when ``weight`` is None).</span>
 <span class="sd">    &quot;&quot;&quot;</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">nnls</span><span class="p">,</span> <span class="n">minimize</span>
-
     <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">theta</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">!=</span> <span class="s1">&#39;f&#39;</span><span class="p">:</span>
-        <span class="n">theta</span> <span class="o">=</span> <span class="n">theta</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-    <span class="n">beta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">beta</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">theta</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;theta must be a 2-D (n_sites, n_types) matrix.&quot;</span><span class="p">)</span>
-    <span class="n">n_sites</span><span class="p">,</span> <span class="n">n_types</span> <span class="o">=</span> <span class="n">theta</span><span class="o">.</span><span class="n">shape</span>
-    <span class="k">if</span> <span class="n">beta</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">n_sites</span><span class="p">:</span>
+    <span class="n">beta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">beta</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">beta</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">theta</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;theta and beta must share the site axis length.&quot;</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">n_sites</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;no sites to deconvolve.&quot;</span><span class="p">)</span>
-    <span class="n">sw</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="n">weight</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">sw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">weight</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
-    <span class="n">b</span> <span class="o">=</span> <span class="n">beta</span> <span class="k">if</span> <span class="n">sw</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">sw</span>
+    <span class="n">st</span> <span class="o">=</span> <span class="n">_DeconvStats</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">st</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_solve_fractions_stats</span><span class="p">(</span><span class="n">st</span><span class="p">,</span> <span class="n">sum_to_one</span><span class="o">=</span><span class="n">sum_to_one</span><span class="p">,</span>
+                                  <span class="n">allow_unknown</span><span class="o">=</span><span class="n">allow_unknown</span><span class="p">)</span>
 
-    <span class="c1"># Normal equations, accumulated in row blocks: the weighted design</span>
-    <span class="c1"># A = theta * sqrt(w) is never materialised as one (n_sites, n_types)</span>
-    <span class="c1"># float64 copy, and every solve below only touches k x k matrices.</span>
-    <span class="n">AtA</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_types</span><span class="p">,</span> <span class="n">n_types</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-    <span class="n">Atb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_types</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">s0</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n_sites</span><span class="p">,</span> <span class="n">_GRAM_BLOCK</span><span class="p">):</span>
-        <span class="n">Ab</span> <span class="o">=</span> <span class="n">theta</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">_GRAM_BLOCK</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">sw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">Ab</span> <span class="o">*=</span> <span class="n">sw</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">_GRAM_BLOCK</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
-        <span class="n">AtA</span> <span class="o">+=</span> <span class="n">Ab</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">Ab</span>
-        <span class="n">Atb</span> <span class="o">+=</span> <span class="n">Ab</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">b</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">_GRAM_BLOCK</span><span class="p">]</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_DeconvStats</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Sufficient statistics of the weighted least-squares deconvolution.</span>
+
+<span class="sd">    Accumulated block by block (:meth:`add`) so the weighted design</span>
+<span class="sd">    ``A = theta * sqrt(w)`` of shape ``(n_sites, n_types)`` is never held</span>
+<span class="sd">    whole -- a bulk WGBS query over a whole-genome model has 1e8-1e9 covered</span>
+<span class="sd">    sites. Everything :func:`_solve_fractions_stats` needs is ``k x k``:</span>
+<span class="sd">    ``AtA = A&#39;A``, ``Atb = A&#39;b``, ``btb = b&#39;b`` (with ``b = beta * sqrt(w)``)</span>
+<span class="sd">    plus ``w_sum`` / ``wb_sum`` for the weighted R^2 and ``n_sites``.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s1">&#39;AtA&#39;</span><span class="p">,</span> <span class="s1">&#39;Atb&#39;</span><span class="p">,</span> <span class="s1">&#39;btb&#39;</span><span class="p">,</span> <span class="s1">&#39;w_sum&#39;</span><span class="p">,</span> <span class="s1">&#39;wb_sum&#39;</span><span class="p">,</span> <span class="s1">&#39;n_sites&#39;</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_types</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">AtA</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_types</span><span class="p">,</span> <span class="n">n_types</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Atb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_types</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">btb</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">w_sum</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">wb_sum</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_sites</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+        <span class="n">beta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">beta</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">sw</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">weight</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">sw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">weight</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">s0</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">_GRAM_BLOCK</span><span class="p">):</span>
+            <span class="n">Ab</span> <span class="o">=</span> <span class="n">theta</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">_GRAM_BLOCK</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+            <span class="n">bb</span> <span class="o">=</span> <span class="n">beta</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">_GRAM_BLOCK</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">sw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">swb</span> <span class="o">=</span> <span class="n">sw</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">_GRAM_BLOCK</span><span class="p">]</span>
+                <span class="n">Ab</span> <span class="o">*=</span> <span class="n">swb</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span>
+                <span class="n">bb</span> <span class="o">=</span> <span class="n">bb</span> <span class="o">*</span> <span class="n">swb</span>
+                <span class="n">w</span> <span class="o">=</span> <span class="n">swb</span> <span class="o">*</span> <span class="n">swb</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">w_sum</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">wb_sum</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="n">w</span> <span class="o">@</span> <span class="n">beta</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">_GRAM_BLOCK</span><span class="p">])</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">w_sum</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bb</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">wb_sum</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bb</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">AtA</span> <span class="o">+=</span> <span class="n">Ab</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">Ab</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">Atb</span> <span class="o">+=</span> <span class="n">Ab</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">bb</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">btb</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bb</span> <span class="o">@</span> <span class="n">bb</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_sites</span> <span class="o">+=</span> <span class="n">n</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_solve_fractions_stats</span><span class="p">(</span><span class="n">st</span><span class="p">,</span> <span class="n">sum_to_one</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">allow_unknown</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;:func:`_solve_fractions` on accumulated :class:`_DeconvStats`.&quot;&quot;&quot;</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">nnls</span><span class="p">,</span> <span class="n">minimize</span>
+    <span class="n">AtA</span><span class="p">,</span> <span class="n">Atb</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">AtA</span><span class="p">,</span> <span class="n">st</span><span class="o">.</span><span class="n">Atb</span>
+    <span class="n">n_types</span> <span class="o">=</span> <span class="n">AtA</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">st</span><span class="o">.</span><span class="n">n_sites</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;no sites to deconvolve.&quot;</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_nnls</span><span class="p">():</span>
         <span class="c1"># min ||A f - b|| s.t. f &gt;= 0  ==  min ||R f - d|| with AtA = R&#39;R,</span>
-        <span class="c1"># R&#39; d = Atb (same minimiser, k x k instead of n_sites x k). Falls</span>
-        <span class="c1"># back to the tall problem if AtA is not positive definite.</span>
+        <span class="c1"># R&#39; d = Atb (same minimiser, k x k instead of n_sites x k). A</span>
+        <span class="c1"># rank-deficient Gram matrix gets a tiny ridge instead of the tall</span>
+        <span class="c1"># problem (which would need the whole design in memory).</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">cholesky</span><span class="p">,</span> <span class="n">solve_triangular</span><span class="p">,</span> <span class="n">LinAlgError</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">R</span> <span class="o">=</span> <span class="n">cholesky</span><span class="p">(</span><span class="n">AtA</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-            <span class="n">d</span> <span class="o">=</span> <span class="n">solve_triangular</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">Atb</span><span class="p">,</span> <span class="n">trans</span><span class="o">=</span><span class="s1">&#39;T&#39;</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">nnls</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">d</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="k">except</span> <span class="p">(</span><span class="n">LinAlgError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
-            <span class="n">A</span> <span class="o">=</span> <span class="n">theta</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">sw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">A</span> <span class="o">=</span> <span class="n">A</span> <span class="o">*</span> <span class="n">sw</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span>
-            <span class="k">return</span> <span class="n">nnls</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">b</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">AtA</span>
+        <span class="k">for</span> <span class="n">ridge</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1e-10</span><span class="p">,</span> <span class="mf">1e-8</span><span class="p">,</span> <span class="mf">1e-6</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">ridge</span><span class="p">:</span>
+                    <span class="n">G</span> <span class="o">=</span> <span class="n">AtA</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">n_types</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">ridge</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">AtA</span><span class="p">),</span> <span class="mf">1e-300</span><span class="p">))</span>
+                <span class="n">R</span> <span class="o">=</span> <span class="n">cholesky</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <span class="n">d</span> <span class="o">=</span> <span class="n">solve_triangular</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">Atb</span><span class="p">,</span> <span class="n">trans</span><span class="o">=</span><span class="s1">&#39;T&#39;</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <span class="k">return</span> <span class="n">nnls</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">d</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">except</span> <span class="p">(</span><span class="n">LinAlgError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+                <span class="k">continue</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n_types</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">n_types</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">n_types</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
         <span class="n">frac</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">]</span> <span class="k">if</span> <span class="n">sum_to_one</span> <span class="k">else</span>
@@ -1248,19 +1292,13 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="n">allow_unknown</span> <span class="ow">and</span> <span class="n">frac</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">frac</span> <span class="o">=</span> <span class="n">frac</span> <span class="o">/</span> <span class="n">frac</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 
-    <span class="n">resid</span> <span class="o">=</span> <span class="n">theta</span> <span class="o">@</span> <span class="n">frac</span> <span class="o">-</span> <span class="n">beta</span>
-    <span class="k">if</span> <span class="n">sw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">resid</span> <span class="o">*=</span> <span class="n">sw</span>
-    <span class="n">ss_res</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">resid</span> <span class="o">@</span> <span class="n">resid</span><span class="p">)</span>
+    <span class="c1"># ||A f - b||^2 = f&#39;AtA f - 2 f&#39;Atb + b&#39;b (exact, from the statistics).</span>
+    <span class="n">ss_res</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">frac</span> <span class="o">@</span> <span class="p">(</span><span class="n">AtA</span> <span class="o">@</span> <span class="n">frac</span><span class="p">)</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">Atb</span> <span class="o">@</span> <span class="n">frac</span><span class="p">)</span> <span class="o">+</span> <span class="n">st</span><span class="o">.</span><span class="n">btb</span><span class="p">))</span>
     <span class="c1"># Weighted R^2: total variance around the *weighted* mean of beta,</span>
-    <span class="c1"># sum_c w_c (beta_c - mean_w)^2 (= plain R^2 when weight is None).</span>
-    <span class="k">if</span> <span class="n">sw</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">ss_tot</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(((</span><span class="n">beta</span> <span class="o">-</span> <span class="n">beta</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">w</span> <span class="o">=</span> <span class="n">sw</span> <span class="o">*</span> <span class="n">sw</span>
-        <span class="n">wsum</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
-        <span class="n">mean_w</span> <span class="o">=</span> <span class="nb">float</span><span class="p">((</span><span class="n">w</span> <span class="o">@</span> <span class="n">beta</span><span class="p">)</span> <span class="o">/</span> <span class="n">wsum</span><span class="p">)</span> <span class="k">if</span> <span class="n">wsum</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
-        <span class="n">ss_tot</span> <span class="o">=</span> <span class="nb">float</span><span class="p">((</span><span class="n">w</span> <span class="o">@</span> <span class="p">((</span><span class="n">beta</span> <span class="o">-</span> <span class="n">mean_w</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)))</span>
+    <span class="c1"># sum_c w_c (beta_c - mean_w)^2 = sum w beta^2 - (sum w beta)^2 / sum w</span>
+    <span class="c1"># (= plain R^2 when weight is None).</span>
+    <span class="n">ss_tot</span> <span class="o">=</span> <span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">btb</span> <span class="o">-</span> <span class="n">st</span><span class="o">.</span><span class="n">wb_sum</span> <span class="o">*</span> <span class="n">st</span><span class="o">.</span><span class="n">wb_sum</span> <span class="o">/</span> <span class="n">st</span><span class="o">.</span><span class="n">w_sum</span>
+              <span class="k">if</span> <span class="n">st</span><span class="o">.</span><span class="n">w_sum</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">)</span>
     <span class="n">r2</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">ss_res</span> <span class="o">/</span> <span class="n">ss_tot</span> <span class="k">if</span> <span class="n">ss_tot</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s1">&#39;nan&#39;</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">frac</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span> <span class="n">r2</span>
 
@@ -3098,6 +3136,18 @@
                 <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">types</span><span class="p">)</span><span class="si">}</span><span class="s2"> theta columns; pass top= to bound memory.&quot;</span><span class="p">)</span>
         <span class="n">ref_reader</span> <span class="o">=</span> <span class="n">Reader</span><span class="p">(</span><span class="n">_abspath</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="n">mmap_advise</span><span class="o">=</span><span class="s2">&quot;sequential&quot;</span><span class="p">)</span> <span class="k">if</span> <span class="n">reference</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">top_n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">top</span><span class="p">)</span> <span class="k">if</span> <span class="n">top</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">_fold</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+            <span class="c1"># Streaming top-k: with ``top`` only the current best ``top`` rows</span>
+            <span class="c1"># are retained across chunks, so memory is O(top + one chunk)</span>
+            <span class="c1"># instead of O(all kept sites).</span>
+            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">top_n</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">top_n</span><span class="p">):</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="n">best</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s1">&#39;importance&#39;</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                                        <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s1">&#39;stable&#39;</span><span class="p">)</span>
+                <span class="n">parts</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[</span><span class="n">best</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">top_n</span><span class="p">)]</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">cname</span><span class="p">,</span> <span class="n">chan</span> <span class="ow">in</span> <span class="p">((</span><span class="s1">&#39;CG&#39;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cg</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;CH&#39;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ch</span><span class="p">)):</span>
                 <span class="k">if</span> <span class="n">chan</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -3122,13 +3172,16 @@
                                          <span class="p">(</span><span class="s1">&#39;context&#39;</span><span class="p">,</span> <span class="s1">&#39;ref_context&#39;</span><span class="p">)):</span>
                             <span class="k">if</span> <span class="n">src</span> <span class="ow">in</span> <span class="n">arr</span><span class="p">:</span>
                                 <span class="n">cols</span><span class="p">[</span><span class="n">dst</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">arr</span><span class="p">[</span><span class="n">src</span><span class="p">])[</span><span class="n">rows</span><span class="p">]</span>
+                        <span class="k">del</span> <span class="n">arr</span>
+                        <span class="n">ref_reader</span><span class="o">.</span><span class="n">release_chunk</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
                     <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">cols</span><span class="p">)</span>
                     <span class="k">if</span> <span class="n">include_theta</span><span class="p">:</span>
                         <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
                             <span class="p">[</span><span class="n">df</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
                                               <span class="n">columns</span><span class="o">=</span><span class="n">types</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="p">)],</span>
                             <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-                    <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+                    <span class="k">del</span> <span class="n">theta</span>
+                    <span class="n">_fold</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
         <span class="k">finally</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">ref_reader</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">ref_reader</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
@@ -3195,18 +3248,22 @@
         <span class="k">return</span> <span class="n">th</span><span class="p">[</span><span class="n">gidx</span> <span class="o">-</span> <span class="n">lo</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_deconv_design</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hits</span><span class="p">,</span> <span class="n">contexts</span><span class="p">,</span> <span class="n">weight_by_cov</span><span class="p">,</span> <span class="n">min_cov</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Assemble the deconvolution design ``(theta, beta, weight)``.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Accumulate the deconvolution statistics (:class:`_DeconvStats`).</span>
 
 <span class="sd">        Gathers, over the requested ``contexts`` (``&#39;cg&#39;``/``&#39;ch&#39;``), the</span>
 <span class="sd">        reference frequencies ``theta`` at the model&#39;s selected sites together</span>
 <span class="sd">        with the bulk query&#39;s per-site methylation level ``beta = mc / cov``</span>
-<span class="sd">        and weight (``cov`` when ``weight_by_cov`` else 1). ``hits`` is the</span>
+<span class="sd">        and weight (``cov`` when ``weight_by_cov`` else 1), folding them into</span>
+<span class="sd">        the ``k x k`` normal equations block by block. ``hits`` is the</span>
 <span class="sd">        :meth:`_collect_hits` output (covered model sites per channel); only</span>
 <span class="sd">        sites with ``cov &gt;= min_cov`` are kept, and a chunk absent from the</span>
 <span class="sd">        query is skipped.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">chan_map</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;cg&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cg</span><span class="p">,</span> <span class="s1">&#39;ch&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ch</span><span class="p">}</span>
-        <span class="n">thetas</span><span class="p">,</span> <span class="n">betas</span><span class="p">,</span> <span class="n">weights</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
+        <span class="c1"># Accumulate the k x k normal equations chunk by chunk: the design</span>
+        <span class="c1"># (covered sites x types) is never concatenated, so a whole-genome</span>
+        <span class="c1"># bulk query costs O(n_types^2) memory instead of O(n_sites x n_types).</span>
+        <span class="n">st</span> <span class="o">=</span> <span class="n">_DeconvStats</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cell_types</span><span class="p">))</span>
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">contexts</span><span class="p">:</span>
             <span class="n">chan</span> <span class="o">=</span> <span class="n">chan_map</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
             <span class="k">if</span> <span class="n">chan</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -3221,17 +3278,17 @@
                     <span class="n">mc_k</span> <span class="o">=</span> <span class="n">mc_k</span><span class="p">[</span><span class="n">obs</span><span class="p">]</span>
                     <span class="n">cov</span> <span class="o">=</span> <span class="n">cov</span><span class="p">[</span><span class="n">obs</span><span class="p">]</span>
                 <span class="n">mc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">mc_k</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-                <span class="n">thetas</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_chunk_theta</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">chan</span><span class="p">,</span> <span class="n">gidx</span><span class="p">))</span>
-                <span class="n">betas</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">mc</span> <span class="o">/</span> <span class="n">cov</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
-                <span class="n">weights</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cov</span> <span class="k">if</span> <span class="n">weight_by_cov</span>
-                               <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">cov</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">))</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">thetas</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">s0</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">gidx</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">_GRAM_BLOCK</span><span class="p">):</span>
+                    <span class="n">sl</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">s0</span><span class="p">,</span> <span class="n">s0</span> <span class="o">+</span> <span class="n">_GRAM_BLOCK</span><span class="p">)</span>
+                    <span class="n">st</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_chunk_theta</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">chan</span><span class="p">,</span> <span class="n">gidx</span><span class="p">[</span><span class="n">sl</span><span class="p">]),</span>
+                           <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">mc</span><span class="p">[</span><span class="n">sl</span><span class="p">]</span> <span class="o">/</span> <span class="n">cov</span><span class="p">[</span><span class="n">sl</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+                           <span class="n">cov</span><span class="p">[</span><span class="n">sl</span><span class="p">]</span> <span class="k">if</span> <span class="n">weight_by_cov</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">st</span><span class="o">.</span><span class="n">n_sites</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">&quot;no covered sites overlap the model&#39;s markers; is the query &quot;</span>
                 <span class="s2">&quot;aligned to the same reference axis and covered at the &quot;</span>
                 <span class="s2">&quot;selected sites?&quot;</span><span class="p">)</span>
-        <span class="k">return</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">thetas</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">betas</span><span class="p">),</span>
-                <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">weights</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">st</span>
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_is_beta_query</span><span class="p">(</span><span class="n">query</span><span class="p">):</span>
@@ -3301,17 +3358,16 @@
         <span class="n">contexts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_contexts</span><span class="p">(</span><span class="n">contexts</span><span class="p">)</span>
         <span class="n">is_beta</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_beta_query</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
         <span class="n">hits</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_deconv_hits</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">contexts</span><span class="p">)</span>
-        <span class="n">theta</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">weight</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_deconv_design</span><span class="p">(</span>
+        <span class="n">st</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_deconv_design</span><span class="p">(</span>
             <span class="n">hits</span><span class="p">,</span> <span class="n">contexts</span><span class="p">,</span>
             <span class="n">weight_by_cov</span><span class="o">=</span><span class="n">weight_by_cov</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">is_beta</span><span class="p">,</span> <span class="n">min_cov</span><span class="o">=</span><span class="n">min_cov</span><span class="p">)</span>
-        <span class="n">frac</span><span class="p">,</span> <span class="n">r2</span> <span class="o">=</span> <span class="n">_solve_fractions</span><span class="p">(</span>
-            <span class="n">theta</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">weight</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">is_beta</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="n">sum_to_one</span><span class="o">=</span><span class="n">sum_to_one</span><span class="p">,</span> <span class="n">allow_unknown</span><span class="o">=</span><span class="n">allow_unknown</span><span class="p">)</span>
+        <span class="n">frac</span><span class="p">,</span> <span class="n">r2</span> <span class="o">=</span> <span class="n">_solve_fractions_stats</span><span class="p">(</span>
+            <span class="n">st</span><span class="p">,</span> <span class="n">sum_to_one</span><span class="o">=</span><span class="n">sum_to_one</span><span class="p">,</span> <span class="n">allow_unknown</span><span class="o">=</span><span class="n">allow_unknown</span><span class="p">)</span>
         <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">frac</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cell_types</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">allow_unknown</span><span class="p">:</span>
             <span class="n">out</span><span class="p">[</span><span class="s1">&#39;unknown&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">frac</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
         <span class="n">out</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s1">&#39;r2&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">r2</span>
-        <span class="n">out</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s1">&#39;n_sites&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s1">&#39;n_sites&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">n_sites</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">out</span></div>
 
 
@@ -3392,18 +3448,17 @@
                 <span class="n">hits</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_collect_hits_multicell</span><span class="p">(</span><span class="n">rr</span><span class="p">,</span> <span class="n">keymap</span><span class="p">,</span> <span class="n">mc_i</span><span class="p">,</span> <span class="n">cov_i</span><span class="p">,</span> <span class="n">use</span><span class="p">)</span>
             <span class="k">finally</span><span class="p">:</span>
                 <span class="n">rr</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-            <span class="n">theta</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">weight</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_deconv_design</span><span class="p">(</span>
+            <span class="n">st</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_deconv_design</span><span class="p">(</span>
                 <span class="n">hits</span><span class="p">,</span> <span class="n">use</span><span class="p">,</span> <span class="n">weight_by_cov</span><span class="o">=</span><span class="n">weight_by_cov</span><span class="p">,</span> <span class="n">min_cov</span><span class="o">=</span><span class="n">min_cov</span><span class="p">)</span>
-            <span class="n">frac</span><span class="p">,</span> <span class="n">r2</span> <span class="o">=</span> <span class="n">_solve_fractions</span><span class="p">(</span>
-                <span class="n">theta</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">sum_to_one</span><span class="o">=</span><span class="n">sum_to_one</span><span class="p">,</span>
-                <span class="n">allow_unknown</span><span class="o">=</span><span class="n">allow_unknown</span><span class="p">)</span>
+            <span class="n">frac</span><span class="p">,</span> <span class="n">r2</span> <span class="o">=</span> <span class="n">_solve_fractions_stats</span><span class="p">(</span>
+                <span class="n">st</span><span class="p">,</span> <span class="n">sum_to_one</span><span class="o">=</span><span class="n">sum_to_one</span><span class="p">,</span> <span class="n">allow_unknown</span><span class="o">=</span><span class="n">allow_unknown</span><span class="p">)</span>
             <span class="n">sid</span> <span class="o">=</span> <span class="p">(</span><span class="s1">&#39;_&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">cell</span><span class="p">)</span>
                    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">cell</span><span class="p">))</span>
             <span class="n">row</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">frac</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cell_types</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">allow_unknown</span><span class="p">:</span>
                 <span class="n">row</span><span class="p">[</span><span class="s1">&#39;unknown&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">frac</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
             <span class="n">row</span><span class="p">[</span><span class="s1">&#39;r2&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">r2</span>
-            <span class="n">row</span><span class="p">[</span><span class="s1">&#39;n_sites&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="n">row</span><span class="p">[</span><span class="s1">&#39;n_sites&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">n_sites</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">row</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span>
 
         <span class="n">n_workers</span> <span class="o">=</span> <span class="n">_resolve_n_jobs</span><span class="p">(</span><span class="n">n_jobs</span><span class="p">)</span>

@@ -42,7 +42,11 @@
     letter-spacing: .3px;
     margin-right: 6px;
     white-space: nowrap;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
   }
+  .toolbar .brand:hover { text-decoration: underline; text-decoration-color: var(--accent); }
   .toolbar .brand span { color: var(--accent); }
   .toolbar input[type=text] {
     background: #1a1c28;
@@ -466,7 +470,7 @@
 <body>
 
 <div class="toolbar">
-  <div class="brand">cytozip<span>·</span>browser</div>
+  <a class="brand" id="brandHome" href="#" title="Back to the start page (clears all parameters and tracks)">cytozip<span>·</span>browser</a>
   <label style="display:flex;align-items:center;gap:5px;white-space:nowrap;">
     <span style="font-size:11px;color:#9aa0b2;">Genome</span>
     <select id="genomeSel" title="Reference genome assembly">
@@ -726,9 +730,17 @@ function trackHeight(t) { return t.height || DEFAULT_HEIGHT[t.kind] || 100; }
 // Data read-ahead: fetch ±50% beyond the view so pans stay cached longer
 // (fewer network round-trips at the cost of a bit more data per fetch).
 const READAHEAD = 0.5;
-// Per-reader HTTP range read-ahead: prefetch ~1 MB around a random block so
-// adjacent methylation blocks come along in one request instead of many.
-const READ_AHEAD_BYTES = 1024 * 1024;
+// Per-reader HTTP range read-ahead: every random read (header, chunk index,
+// data blocks) fetches at least this many bytes so adjacent methylation blocks
+// come along in one request. 256 KB (the reader's default) already covers a
+// typical 50 kb window in one request; 1 MB only helped pans on fast servers
+// but quadrupled the bytes per request on throttled ones (a .cz track then
+// needs ≥3 MB before it can draw, while BigWig/Hi-C libraries read a few tens
+// of KB). Override per page with ?readahead=<KB> when tuning.
+const READ_AHEAD_BYTES = (() => {
+  const kb = parseInt(new URLSearchParams(location.search).get('readahead') || '', 10);
+  return (Number.isFinite(kb) && kb >= 16 && kb <= 8192) ? kb * 1024 : 256 * 1024;
+})();
 // Concurrent track loads: cap at 8, but never exceed the client's CPU count.
 const MAX_TRACK_WORKERS = Math.max(1, Math.min(8, navigator.hardwareConcurrency || 8));
 
@@ -801,6 +813,11 @@ function scheduleHover(e) {
 // the reader's HEAD + Range requests flow through here, so nothing else changes.
 const DEFAULT_PROXY = 'https://corsproxy.io/?url=';
 const _proxyBadHosts = new Set();
+// Set once the proxy rejects US (corsproxy.io now answers 401 "A valid API key
+// is required" to every request). From then on the proxy is skipped and the
+// real browser error (CORS / mixed content / unreachable host) is surfaced
+// instead of the proxy's misleading status code.
+let _proxyDead = false;
 
 function _proxyPrefix() {
   const el = document.getElementById('proxy');
@@ -811,6 +828,29 @@ function _applyProxy(url, prefix) {
   // "?url=" / "?"-terminated prefixes expect a URL-encoded target; a bare
   // prefix is simply concatenated in front of the raw URL.
   return /[?&=]$/.test(prefix) ? prefix + encodeURIComponent(url) : prefix + url;
+}
+// Why a direct cross-origin request failed before any response arrived: the
+// browser's own TypeError ("Failed to fetch") carries no detail, so add it.
+function _blockedReason(u) {
+  if (location.protocol === 'https:' && u.protocol === 'http:') {
+    return `blocked as mixed content: this page is HTTPS but ${u.host} is plain HTTP (browsers refuse that before sending the request) — use an https:// URL for the data, or open the viewer itself over http://`;
+  }
+  return `the browser blocked or could not reach ${u.host}: no Access-Control-Allow-Origin header (CORS), the host is on a private network / VPN, or it is down`;
+}
+async function _viaProxy(rawUrl, prefix, init, host, origErr) {
+  let resp;
+  try { resp = await _origFetch(_applyProxy(rawUrl, prefix), init); }
+  catch (_) { throw origErr; }
+  if (resp.status === 401 || resp.status === 403) {
+    // Is it the proxy refusing us (API key) rather than the target server?
+    let body = ''; try { body = await resp.clone().text(); } catch (_) {}
+    if (resp.status === 401 || /api key|corsproxy/i.test(body)) {
+      _proxyDead = true; _proxyBadHosts.delete(host);
+      dbg('CORS proxy unavailable:', resp.status, body.slice(0, 120));
+      throw origErr;
+    }
+  }
+  return resp;
 }
 const _origFetch = globalThis.fetch.bind(globalThis);
 globalThis.fetch = async function (input, init) {
@@ -823,11 +863,18 @@ globalThis.fetch = async function (input, init) {
   const proxyBase = prefix ? prefix.split('?')[0] : '';
   const alreadyProxied = rawUrl && proxyBase && rawUrl.startsWith(proxyBase);
 
-  // Same-origin, no proxy available, or already going through a proxy: passthru.
-  if (!isCross || !prefix || alreadyProxied) return _origFetch(input, init);
+  // Same-origin, no (working) proxy, or already going through a proxy: direct,
+  // with the browser's bare "Failed to fetch" annotated with the likely cause.
+  if (!isCross || !prefix || alreadyProxied || _proxyDead) {
+    try { return await _origFetch(input, init); }
+    catch (err) {
+      if (!isCross || (err && err.name === 'AbortError')) throw err;
+      throw new TypeError(`${err.message} — ${_blockedReason(u)}`);
+    }
+  }
 
   // Host already known to require a proxy → skip the (doomed) direct attempt.
-  if (_proxyBadHosts.has(u.host)) return _origFetch(_applyProxy(rawUrl, prefix), init);
+  if (_proxyBadHosts.has(u.host)) return _viaProxy(rawUrl, prefix, init, u.host, new TypeError(`Failed to fetch — ${_blockedReason(u)}`));
 
   try {
     return await _origFetch(input, init);              // try the server directly
@@ -836,11 +883,7 @@ globalThis.fetch = async function (input, init) {
     if (err && err.name === 'AbortError') throw err;
     // Direct request blocked (almost always CORS). Remember host + retry proxied.
     _proxyBadHosts.add(u.host);
-    try {
-      return await _origFetch(_applyProxy(rawUrl, prefix), init);
-    } catch (_err2) {
-      throw err;                                        // surface the clearer error
-    }
+    return _viaProxy(rawUrl, prefix, init, u.host, new TypeError(`${err.message} — ${_blockedReason(u)}`));
   }
 };
 
@@ -932,12 +975,20 @@ async function loadReference() {
   }
 }
 
+// Append the cross-origin remedy only when the failure looks like a blocked
+// request (TypeError / mixed content); a real HTTP status (404, 401, …) came
+// from the server and is not a CORS problem.
 function corsHint(msg, url) {
-  return msg +
-    '\nCross-origin/CORS error: the browser blocked reading this URL because the ' +
-    'server sent no `Access-Control-Allow-Origin` header (this cannot be fixed by ' +
-    'adding request headers).\nRemedies: (1) enable CORS + HTTP Range on the data ' +
-    'server, or (2) host this page on the same origin as the .cz files.';
+  if (!/failed to fetch|networkerror|load failed|blocked|cors/i.test(msg)) return msg;
+  let u = null; try { u = new URL(url, location.href); } catch (_) {}
+  const mixed = u && location.protocol === 'https:' && u.protocol === 'http:';
+  return msg + (mixed
+    ? '\nMixed content: an HTTPS page cannot load plain-HTTP data. Serve the files over HTTPS ' +
+      '(see the Apache notes in dev.md), or open this viewer over http:// / from a local file.'
+    : '\nCross-origin/CORS error: the browser blocked reading this URL (no `Access-Control-Allow-Origin` ' +
+      'header, or the host is unreachable from your network — this cannot be fixed from the page).' +
+      '\nRemedies: (1) enable CORS + HTTP Range on the data server, (2) host this page on the same ' +
+      'origin as the data files, (3) make sure you are on the network / VPN that can reach the host.');
 }
 
 // ── Genome: .2bit sequence via @gmod/twobit ──────────────────────────────────
@@ -1837,7 +1888,7 @@ async function onTrackTableUrl() {
   try {
     const resp = await fetch(url); if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     await ingestTrackRows(tableToTrackRows(await readTable(ext, respIO(resp))), url.split('/').pop() || url);
-  } catch (e) { setStatus('Failed to load track table URL: ' + e.message, true); }
+  } catch (e) { setStatus(corsHint('Failed to load track table URL: ' + e.message, url), true); }
 }
 
 function removeTrack(id) {
@@ -4355,6 +4406,18 @@ function showGeneDetail(gd, genome, x, y) {
 }
 
 // ── Wire up controls ─────────────────────────────────────────────────────────
+// Brand link = "home": drop ?session= / #state and hard-reload the bare page so
+// every parameter, track and in-memory setting is reset. The href is set to the
+// clean path too, so middle-click / "open in new tab" also start fresh.
+$('brandHome').href = location.pathname;
+$('brandHome').addEventListener('click', (e) => {
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;   // let modified clicks open a new tab
+  e.preventDefault();
+  _restoring = true;                      // stop the debounced syncUrlState from re-writing the hash
+  clearTimeout(_urlTimer);
+  try { history.replaceState(null, '', location.pathname); } catch (_) {}
+  location.reload();
+});
 $('btnLoad').onclick = loadReference;
 $('btnAddTrack').onclick = () => addTrack();
 $('trackTable').onchange = onTrackTableFile;

@@ -3,10 +3,10 @@
 <!DOCTYPE html>
 <html class="writer-html5" lang="en" data-content_root="./">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Developer Guide &mdash; cytozip 0.4.3.dev1 documentation</title>
+  <title>Developer Guide &mdash; cytozip 0.4.7.dev7 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=1c1e9534"></script>
+      <script src="_static/documentation_options.js?v=6376d94b"></script>
       <script src="_static/doctools.js?v=9a2dae69"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -146,6 +146,31 @@
 <li class="toctree-l2"><a class="reference internal" href="notebooks/call_dmr.html#6.-Per-cell-methylation-over-DMRs-—-cz_to_anndata">6. Per-cell methylation over DMRs — <code class="docutils literal notranslate"><span class="pre">cz_to_anndata</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="notebooks/array2cz_User_Guide.html">Batch conversion of methylation array samples with <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> [Python]</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#setup">1. Setup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#convert-the-data">2. Convert the data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#load-the-beta-values">2.1 Load the beta values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#save-the-sample-information">2.2 Save the sample information</a></li>
+<li class="toctree-l3"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#prepare-the-manifest">2.3 Prepare the manifest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#match-the-probes">2.4 Match the probes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#optional-get-the-detection-p-values">2.5 Optional: get the detection p-values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#build-the-data-table-for-one-sample">2.6 Build the data table for one sample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#run-array2cz-for-a-single-sample">2.7 Run <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> for a single sample</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#the-arguments">The arguments:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#look-at-the-header-of-the-reference-file">Look at the header of the reference file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#look-at-the-first-rows-of-the-reference-file">Look at the first rows of the reference file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#look-at-the-header-of-the-sample-file">Look at the header of the sample file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#look-at-the-first-rows-of-the-sample-file">Look at the first rows of the sample file:</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#run-array2cz-for-all-samples">2.8 Run <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> for all samples</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="notebooks/array2cz_User_Guide.html#see-the-sample-files">See the sample files:</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Advanced Topics</span></p>
 <ul>
@@ -176,6 +201,12 @@
 <li class="toctree-l1"><a class="reference internal" href="notebooks/advance.html">Advanced Features</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="notebooks/advance.html#Build-a-region-based-subset-index-(BED-→-.cz-index)">Build a region-based subset index (BED → <code class="docutils literal notranslate"><span class="pre">.cz</span></code> index)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="notebooks/advance.html#Aggregate-genomic-regions">Aggregate genomic regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/advance.html#Methylation-arrays-(450K-/-EPIC-/-MSA):-array2cz-→-.cz-→-AnnData">Methylation arrays (450K / EPIC / MSA): <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> → <code class="docutils literal notranslate"><span class="pre">.cz</span></code> → AnnData</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="notebooks/advance.html#Inputs">Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="notebooks/advance.html#array2cz"><code class="docutils literal notranslate"><span class="pre">array2cz</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="notebooks/advance.html#Array-.cz-→-AnnData-(cz_to_anndata_array)">Array <code class="docutils literal notranslate"><span class="pre">.cz</span></code> → AnnData (<code class="docutils literal notranslate"><span class="pre">cz_to_anndata_array</span></code>)</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="notebooks/advance.html#DMR-calling">DMR calling</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="notebooks/advance.html#Calling-DMRs-on-methylation-array-.cz">Calling DMRs on methylation-array <code class="docutils literal notranslate"><span class="pre">.cz</span></code></a></li>
 </ul>
@@ -232,6 +263,7 @@
 <li class="toctree-l5"><a class="reference internal" href="cytozip.array.html#cytozip.array.dequantize_cz"><code class="docutils literal notranslate"><span class="pre">dequantize_cz()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.array.html#cytozip.array.dequantize_uniform"><code class="docutils literal notranslate"><span class="pre">dequantize_uniform()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.array.html#cytozip.array.quantize_uniform"><code class="docutils literal notranslate"><span class="pre">quantize_uniform()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.array.html#cytozip.array.read_manifest"><code class="docutils literal notranslate"><span class="pre">read_manifest()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="cytozip.bam.html">cytozip.bam module</a><ul>
@@ -240,13 +272,46 @@
 <li class="toctree-l5"><a class="reference internal" href="cytozip.bam.html#cytozip.bam.name_sort_bam_to_deduped"><code class="docutils literal notranslate"><span class="pre">name_sort_bam_to_deduped()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l4"><a class="reference internal" href="cytozip.cohort.html">cytozip.cohort module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#why">Why</a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex"><code class="docutils literal notranslate"><span class="pre">CohortIndex</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.build"><code class="docutils literal notranslate"><span class="pre">CohortIndex.build()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.build_from_entries"><code class="docutils literal notranslate"><span class="pre">CohortIndex.build_from_entries()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.close"><code class="docutils literal notranslate"><span class="pre">CohortIndex.close()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.dims_of"><code class="docutils literal notranslate"><span class="pre">CohortIndex.dims_of()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.is_fresh"><code class="docutils literal notranslate"><span class="pre">CohortIndex.is_fresh()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.load"><code class="docutils literal notranslate"><span class="pre">CohortIndex.load()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.raw_index_for_source"><code class="docutils literal notranslate"><span class="pre">CohortIndex.raw_index_for_source()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.rows_of_source"><code class="docutils literal notranslate"><span class="pre">CohortIndex.rows_of_source()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.source_index"><code class="docutils literal notranslate"><span class="pre">CohortIndex.source_index()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.specs"><code class="docutils literal notranslate"><span class="pre">CohortIndex.specs()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.tail_len"><code class="docutils literal notranslate"><span class="pre">CohortIndex.tail_len()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.CohortIndex.tails_for_dim0"><code class="docutils literal notranslate"><span class="pre">CohortIndex.tails_for_dim0()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.auto_czi_enabled"><code class="docutils literal notranslate"><span class="pre">auto_czi_enabled()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.catcz"><code class="docutils literal notranslate"><span class="pre">catcz()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.create_new_dim"><code class="docutils literal notranslate"><span class="pre">create_new_dim()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.czi_path_for"><code class="docutils literal notranslate"><span class="pre">czi_path_for()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.ensure_for_file"><code class="docutils literal notranslate"><span class="pre">ensure_for_file()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.forget_dir"><code class="docutils literal notranslate"><span class="pre">forget_dir()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.init_reader_from_index"><code class="docutils literal notranslate"><span class="pre">init_reader_from_index()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.load_file_chunks"><code class="docutils literal notranslate"><span class="pre">load_file_chunks()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.load_for"><code class="docutils literal notranslate"><span class="pre">load_for()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.prefetch_chunk_tails"><code class="docutils literal notranslate"><span class="pre">prefetch_chunk_tails()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.resolve_for_reader"><code class="docutils literal notranslate"><span class="pre">resolve_for_reader()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.cohort.html#cytozip.cohort.write_czi_for"><code class="docutils literal notranslate"><span class="pre">write_czi_for()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="cytozip.cz.html">cytozip.cz module</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.cz.html#virtual-offsets">Virtual offsets</a></li>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader"><code class="docutils literal notranslate"><span class="pre">Reader</span></code></a><ul>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.advise_sequential"><code class="docutils literal notranslate"><span class="pre">Reader.advise_sequential()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.chunk2df"><code class="docutils literal notranslate"><span class="pre">Reader.chunk2df()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.chunk2numpy"><code class="docutils literal notranslate"><span class="pre">Reader.chunk2numpy()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.chunk_block_table"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_block_table()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.chunk_info"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_info</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.chunk_offsets"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_offsets()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.close"><code class="docutils literal notranslate"><span class="pre">Reader.close()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.detach"><code class="docutils literal notranslate"><span class="pre">Reader.detach()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.fetch"><code class="docutils literal notranslate"><span class="pre">Reader.fetch()</span></code></a></li>
@@ -257,6 +322,8 @@
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.get_ids_from_index"><code class="docutils literal notranslate"><span class="pre">Reader.get_ids_from_index()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.get_index_rows"><code class="docutils literal notranslate"><span class="pre">Reader.get_index_rows()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.get_records_by_ids_bytes"><code class="docutils literal notranslate"><span class="pre">Reader.get_records_by_ids_bytes()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.header_bytes"><code class="docutils literal notranslate"><span class="pre">Reader.header_bytes()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.prefetch_chunk_tails"><code class="docutils literal notranslate"><span class="pre">Reader.prefetch_chunk_tails()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.print_header"><code class="docutils literal notranslate"><span class="pre">Reader.print_header()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.query"><code class="docutils literal notranslate"><span class="pre">Reader.query()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.query_numpy"><code class="docutils literal notranslate"><span class="pre">Reader.query_numpy()</span></code></a></li>
@@ -268,6 +335,7 @@
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.reattach"><code class="docutils literal notranslate"><span class="pre">Reader.reattach()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.release_chunk"><code class="docutils literal notranslate"><span class="pre">Reader.release_chunk()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.seek"><code class="docutils literal notranslate"><span class="pre">Reader.seek()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.share_metadata_from"><code class="docutils literal notranslate"><span class="pre">Reader.share_metadata_from()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.summary_blocks"><code class="docutils literal notranslate"><span class="pre">Reader.summary_blocks()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.summary_chunks"><code class="docutils literal notranslate"><span class="pre">Reader.summary_chunks()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.Reader.tell"><code class="docutils literal notranslate"><span class="pre">Reader.tell()</span></code></a></li>
@@ -278,6 +346,7 @@
 </li>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.RemoteFile"><code class="docutils literal notranslate"><span class="pre">RemoteFile</span></code></a><ul>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.RemoteFile.close"><code class="docutils literal notranslate"><span class="pre">RemoteFile.close()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.RemoteFile.prefetch_multi"><code class="docutils literal notranslate"><span class="pre">RemoteFile.prefetch_multi()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.RemoteFile.read"><code class="docutils literal notranslate"><span class="pre">RemoteFile.read()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.RemoteFile.seek"><code class="docutils literal notranslate"><span class="pre">RemoteFile.seek()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.RemoteFile.size"><code class="docutils literal notranslate"><span class="pre">RemoteFile.size</span></code></a></li>
@@ -305,7 +374,6 @@
 <li class="toctree-l5"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.make_virtual_offset"><code class="docutils literal notranslate"><span class="pre">make_virtual_offset()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.open"><code class="docutils literal notranslate"><span class="pre">open()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.open1"><code class="docutils literal notranslate"><span class="pre">open1()</span></code></a></li>
-<li class="toctree-l5"><a class="reference internal" href="cytozip.cz.html#cytozip.cz.split_virtual_offset"><code class="docutils literal notranslate"><span class="pre">split_virtual_offset()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="cytozip.cz_accel.html">cytozip.cz_accel module</a><ul>
@@ -395,6 +463,7 @@
 <li class="toctree-l5"><a class="reference internal" href="cytozip.features.html#design-notes">Design notes</a></li>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.features.html#cytozip.features.covered_mask"><code class="docutils literal notranslate"><span class="pre">covered_mask()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.features.html#cytozip.features.cz_to_anndata"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="cytozip.features.html#cytozip.features.cz_to_anndata_array"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_array()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.features.html#cytozip.features.cz_to_anndata_multiref"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_multiref()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.features.html#cytozip.features.cz_to_anndata_sites"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_sites()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="cytozip.features.html#cytozip.features.load_blacklist"><code class="docutils literal notranslate"><span class="pre">load_blacklist()</span></code></a></li>
@@ -533,18 +602,19 @@ delta column per block.</p>
 <p>| Module | Lines | Purpose |
 | — | — | — |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/cz.py</span></code> | ~6000 | Core <code class="docutils literal notranslate"><span class="pre">Reader</span></code> / <code class="docutils literal notranslate"><span class="pre">Writer</span></code>, the on-disk format, <code class="docutils literal notranslate"><span class="pre">catcz</span></code> / <code class="docutils literal notranslate"><span class="pre">extract</span></code> / <code class="docutils literal notranslate"><span class="pre">aggregate</span></code> / <code class="docutils literal notranslate"><span class="pre">align_cz</span></code>, remote (HTTP range) reading |
+| <code class="docutils literal notranslate"><span class="pre">cytozip/_mem.py</span></code> | ~220 | Shared memory budget / pool helpers: <code class="docutils literal notranslate"><span class="pre">cap_workers</span></code>, <code class="docutils literal notranslate"><span class="pre">memory_budget</span></code> (cgroup-aware), <code class="docutils literal notranslate"><span class="pre">make_pool</span></code> (fork), <code class="docutils literal notranslate"><span class="pre">bounded_map</span></code> / <code class="docutils literal notranslate"><span class="pre">bounded_unordered</span></code> |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/cz_accel.pyx</span></code> | ~2650 | Cython accelerators (libdeflate block (de)compression with OpenMP, delta encode/decode, record packing, region queries, chunk index parser, integer text ingestion) |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/bam.py</span></code> | ~1370 | Pileup-based BAM → <code class="docutils literal notranslate"><span class="pre">.cz</span></code> methylation extraction (htslib Cython backend in <code class="docutils literal notranslate"><span class="pre">_bam_pileup.pyx</span></code>, <code class="docutils literal notranslate"><span class="pre">samtools</span> <span class="pre">mpileup</span></code> fallback) |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/allc.py</span></code> | ~1320 | <code class="docutils literal notranslate"><span class="pre">allc.tsv(.gz)</span></code> → <code class="docutils literal notranslate"><span class="pre">.cz</span></code>, reference building (<code class="docutils literal notranslate"><span class="pre">AllC</span></code> / <code class="docutils literal notranslate"><span class="pre">build_ref</span></code>), <code class="docutils literal notranslate"><span class="pre">extractCG</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_allc</span></code> |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/index.py</span></code> | ~570 | Context (CGN / CHN) and region indexes over a reference; IDs are <strong>1-based</strong> (<code class="docutils literal notranslate"><span class="pre">Reader.get_index_rows</span></code> → 0-based) |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/merge.py</span></code> | ~1500 | Sum many <code class="docutils literal notranslate"><span class="pre">.cz</span></code> into pseudobulks (<code class="docutils literal notranslate"><span class="pre">merge_cz</span></code>, multi-reference variant, per-cell-type merging) |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/pivot.py</span></code> | ~480 | Wide per-cell fraction / one-vs-rest Fisher TSV matrices |
-| <code class="docutils literal notranslate"><span class="pre">cytozip/features.py</span></code> | ~2280 | Aggregation over features → AnnData (<code class="docutils literal notranslate"><span class="pre">cz_to_anndata</span></code>, <code class="docutils literal notranslate"><span class="pre">_multiref</span></code>) and the single-cytosine sparse matrix (<code class="docutils literal notranslate"><span class="pre">cz_to_anndata_sites</span></code>); Beta-Binomial prior / posterior fraction |
+| <code class="docutils literal notranslate"><span class="pre">cytozip/features.py</span></code> | ~2500 | Aggregation over features → AnnData (<code class="docutils literal notranslate"><span class="pre">cz_to_anndata</span></code>, <code class="docutils literal notranslate"><span class="pre">_multiref</span></code>), the single-cytosine sparse matrix (<code class="docutils literal notranslate"><span class="pre">cz_to_anndata_sites</span></code>) and the methylation-array β matrix (<code class="docutils literal notranslate"><span class="pre">cz_to_anndata_array</span></code>); Beta-Binomial prior / posterior fraction |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/dmr.py</span></code> + <code class="docutils literal notranslate"><span class="pre">dmr_accel.pyx</span></code> | ~2900 | DMR calling: permutation RMS test (OpenMP), 1-vs-1 Fisher, CH binned variant, one-vs-rest, DMS→DMR merging, annotation, array DMRs |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/peaks.py</span></code> | ~1220 | Peak calling from unmethylated counts (MACS3 pseudo-reads route and native Poisson/bedGraph route) |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/dataloader.py</span></code> | ~1150 | <code class="docutils literal notranslate"><span class="pre">CzWindowLoader</span></code> / <code class="docutils literal notranslate"><span class="pre">CzWindowDataset</span></code>: streaming <code class="docutils literal notranslate"><span class="pre">(n_cells,</span> <span class="pre">sites)</span></code> windows for deep learning |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/model.py</span></code> | ~3500 | Cell-type classifier (site-likelihood naive Bayes) and reference-based bulk deconvolution |
-| <code class="docutils literal notranslate"><span class="pre">cytozip/array.py</span></code> | ~360 | Methylation-array (beta) matrices → <code class="docutils literal notranslate"><span class="pre">.cz</span></code> with optional quantisation |
+| <code class="docutils literal notranslate"><span class="pre">cytozip/array.py</span></code> | ~500 | Methylation-array (beta) matrices → <code class="docutils literal notranslate"><span class="pre">.cz</span></code> (<code class="docutils literal notranslate"><span class="pre">array2cz</span></code>): per-array reference from the manifest (<code class="docutils literal notranslate"><span class="pre">pos</span></code>, <code class="docutils literal notranslate"><span class="pre">probe_id</span></code>, … ; pos-sorted, indexed, delta-encoded; manifest name in the header) + row-aligned per-sample files with optional 8/16-bit quantisation |
 | <code class="docutils literal notranslate"><span class="pre">cytozip/__init__.py</span></code> | ~1720 | CLI entry point (<code class="docutils literal notranslate"><span class="pre">czip</span> <span class="pre">...</span></code>) with lazy imports |</p>
 <p>See <code class="docutils literal notranslate"><span class="pre">dev.md</span></code> (repo root) for the format specification, tutorials and
 behavioural notes, and <code class="docutils literal notranslate"><span class="pre">docs/Methods.md</span></code> for the statistical methods.</p>
@@ -651,11 +721,12 @@ mCH rate first; <code class="docutils literal notranslate"><span class="pre">cal
 <section id="features-py-anndata-aggregation">
 <h3><code class="docutils literal notranslate"><span class="pre">features.py</span></code> — AnnData aggregation<a class="headerlink" href="#features-py-anndata-aggregation" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">cz_to_anndata(...)</span></code> aggregates one or many <code class="docutils literal notranslate"><span class="pre">.cz</span></code> files over a feature
-table (genes, fixed-width bins, peaks, …). Outputs an AnnData with
-<code class="docutils literal notranslate"><span class="pre">mc</span></code> and <code class="docutils literal notranslate"><span class="pre">cov</span></code> layers. The chrom axis of the feature index is auto-
-detected. For multi-file runs the aggregation is parallelised through
-a multiprocessing pool whose workers share the feature index via
-<code class="docutils literal notranslate"><span class="pre">_pool_init</span></code>.</p>
+table (genes, fixed-width bins, peaks, …) and <strong>streams</strong> the result into
+the mandatory <code class="docutils literal notranslate"><span class="pre">output=</span></code> <code class="docutils literal notranslate"><span class="pre">.h5ad</span></code> (<code class="docutils literal notranslate"><span class="pre">mc</span></code> and <code class="docutils literal notranslate"><span class="pre">cov</span></code> layers + <code class="docutils literal notranslate"><span class="pre">.X</span></code>); it returns
+the path (or the AnnData read back with <code class="docutils literal notranslate"><span class="pre">return_adata=True</span></code>). The chrom
+axis of the feature index is auto-detected. For multi-file runs the
+aggregation is parallelised through a multiprocessing pool whose workers
+share the feature index via <code class="docutils literal notranslate"><span class="pre">_pool_init</span></code>.</p>
 <p>Memory model (per worker ≈ one decompressed cell chunk, independent of
 the genome / cohort size):</p>
 <ul class="simple">
@@ -689,13 +760,20 @@ pivot, peaks, dmr comb-p) are covered without per-pool code; the
 threads. <code class="docutils literal notranslate"><span class="pre">dmr.py</span></code>’s main pools use the <code class="docutils literal notranslate"><span class="pre">spawn</span></code> context and are
 unaffected either way.</p></li>
 <li><p>Workers return only the covered <code class="docutils literal notranslate"><span class="pre">(col,</span> <span class="pre">mc,</span> <span class="pre">cov)</span></code> triplets
-(<code class="docutils literal notranslate"><span class="pre">_StreamingSparseBuilder.append_sparse</span></code>).</p></li>
-<li><p>The finalize stage (<code class="docutils literal notranslate"><span class="pre">_compute_beta_params_sparse</span></code>,
+(<code class="docutils literal notranslate"><span class="pre">_StreamingH5Writer.append_sparse</span></code>).</p></li>
+<li><p>The parent never assembles the matrix: <code class="docutils literal notranslate"><span class="pre">_StreamingH5Writer</span></code> buffers
+cells until ~<code class="docutils literal notranslate"><span class="pre">_STREAM_BATCH_NNZ</span></code> stored entries / <code class="docutils literal notranslate"><span class="pre">_STREAM_BATCH_CELLS</span></code>
+cells, turns the batch into a small CSR, runs the per-cell Beta prior /
+score / HVF accumulators on it (<code class="docutils literal notranslate"><span class="pre">_compute_beta_params_sparse</span></code>,
 <code class="docutils literal notranslate"><span class="pre">_compute_score_matrix_sparse</span></code>, <code class="docutils literal notranslate"><span class="pre">_compute_hvf_var_stats_sparse</span></code>,
-<code class="docutils literal notranslate"><span class="pre">_apply_nan_policy</span></code>) iterates over row blocks of ~<code class="docutils literal notranslate"><span class="pre">_BLOCK_NNZ</span></code> stored
-entries, so float64 temporaries do not scale with <code class="docutils literal notranslate"><span class="pre">nnz</span></code>; under
-<code class="docutils literal notranslate"><span class="pre">nan_policy='auto'</span></code> the dense fill is skipped when <code class="docutils literal notranslate"><span class="pre">n_cells</span> <span class="pre">×</span> <span class="pre">n_feat</span> <span class="pre">×</span> <span class="pre">4</span> <span class="pre">B</span></code>
-exceeds the budget.</p></li>
+<code class="docutils literal notranslate"><span class="pre">_apply_nan_policy</span></code> — all per-cell or additive, so batching is exact)
+and appends <code class="docutils literal notranslate"><span class="pre">X</span></code> / <code class="docutils literal notranslate"><span class="pre">layers/mc</span></code> / <code class="docutils literal notranslate"><span class="pre">layers/cov</span></code> rows to resizable h5
+datasets (<code class="docutils literal notranslate"><span class="pre">_CsrH5Group</span></code>, <code class="docutils literal notranslate"><span class="pre">_DenseH5Rows</span></code>). <code class="docutils literal notranslate"><span class="pre">_finalize_cz_anndata</span></code> then
+writes <code class="docutils literal notranslate"><span class="pre">obs</span></code> / <code class="docutils literal notranslate"><span class="pre">var</span></code> / <code class="docutils literal notranslate"><span class="pre">uns</span></code> with <code class="docutils literal notranslate"><span class="pre">anndata.io.write_elem</span></code> and renames
+<code class="docutils literal notranslate"><span class="pre">&lt;output&gt;.tmp</span></code> into place. Peak memory is therefore independent of
+<code class="docutils literal notranslate"><span class="pre">n_cells</span></code> and <code class="docutils literal notranslate"><span class="pre">nnz</span></code>; under <code class="docutils literal notranslate"><span class="pre">nan_policy='auto'</span></code> the dense <code class="docutils literal notranslate"><span class="pre">.X</span></code> is skipped
+when <code class="docutils literal notranslate"><span class="pre">n_cells</span> <span class="pre">×</span> <span class="pre">n_feat</span> <span class="pre">×</span> <span class="pre">4</span> <span class="pre">B</span></code> exceeds the budget (it is streamed in row
+blocks, but reading it back would need that much RAM).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">verbose=True</span></code> (<code class="docutils literal notranslate"><span class="pre">--verbose</span></code>) shows progress bars (tqdm when installed)
 and logs wall time plus the sampled peak memory (process tree PSS +
 cgroup usage).</p></li>
@@ -704,9 +782,40 @@ cgroup usage).</p></li>
 (used as the feature input for whole-genome 5kb / 100kb runs).</p>
 <p><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_sites(...)</span></code> builds the <strong>single-cytosine</strong> <code class="docutils literal notranslate"><span class="pre">(n_cells,</span> <span class="pre">n_sites)</span></code> matrix: each cell’s chunk is inflated once (or block-gathered
 via <code class="docutils literal notranslate"><span class="pre">Reader.gather_rows</span></code> for very sparse indexes), restricted to the
-context index, and only covered sites are appended to the streaming CSR
-builder (<code class="docutils literal notranslate"><span class="pre">_StreamingSparseBuilder.append_sparse</span></code>). <code class="docutils literal notranslate"><span class="pre">.X</span></code> is the raw or
-per-cell posterior fraction (see <code class="docutils literal notranslate"><span class="pre">docs/Methods.md</span></code> §8).</p>
+context index, and only covered sites are streamed to the <code class="docutils literal notranslate"><span class="pre">.h5ad</span></code>
+(<code class="docutils literal notranslate"><span class="pre">_StreamingH5Writer.append_sparse</span></code>). Only the site axis (<code class="docutils literal notranslate"><span class="pre">var</span></code>) lives in
+memory, so genome-wide CH matrices are built per chromosome (<code class="docutils literal notranslate"><span class="pre">chroms=</span></code>).
+<code class="docutils literal notranslate"><span class="pre">.X</span></code> is the raw or per-cell posterior fraction (see <code class="docutils literal notranslate"><span class="pre">docs/Methods.md</span></code> §8).</p>
+<p><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_array(...)</span></code> is the methylation-array counterpart:
+<code class="docutils literal notranslate"><span class="pre">cz_to_anndata</span></code> routes to it when the first input has no <code class="docutils literal notranslate"><span class="pre">mc</span></code> / <code class="docutils literal notranslate"><span class="pre">cov</span></code>
+columns (<code class="docutils literal notranslate"><span class="pre">features</span></code> must then be <code class="docutils literal notranslate"><span class="pre">None</span></code>). The probe axis comes from the
+<code class="docutils literal notranslate"><span class="pre">array2cz</span></code> reference (found via the <code class="docutils literal notranslate"><span class="pre">&quot;reference&quot;</span></code> key of the per-sample
+JSON header message, or <code class="docutils literal notranslate"><span class="pre">reference=</span></code>); each sample’s chunks are inflated,
+dequantised from the header <code class="docutils literal notranslate"><span class="pre">quant</span></code> table and appended as one dense
+<code class="docutils literal notranslate"><span class="pre">float32</span></code> row (<code class="docutils literal notranslate"><span class="pre">_DenseH5Rows</span></code>), <code class="docutils literal notranslate"><span class="pre">beta_col</span></code> to <code class="docutils literal notranslate"><span class="pre">.X</span></code> and every other value
+column to a layer. <code class="docutils literal notranslate"><span class="pre">var</span></code> is the reference table (<code class="docutils literal notranslate"><span class="pre">probe_id</span></code> index +
+<code class="docutils literal notranslate"><span class="pre">chrom</span></code>, <code class="docutils literal notranslate"><span class="pre">pos</span></code>, …) and <code class="docutils literal notranslate"><span class="pre">uns['cytozip_array']</span></code> keeps the quant table and
+the manifest name (the reference header message).</p>
+</section>
+<section id="array-py-methylation-arrays">
+<h3><code class="docutils literal notranslate"><span class="pre">array.py</span></code> — methylation arrays<a class="headerlink" href="#array-py-methylation-arrays" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">array2cz(df,</span> <span class="pre">manifest,</span> <span class="pre">output_dir,</span> <span class="pre">output_reference=...)</span></code> sorts the
+manifest by <code class="docutils literal notranslate"><span class="pre">(chrom,</span> <span class="pre">sort_col)</span></code> (default <code class="docutils literal notranslate"><span class="pre">sort_col</span> <span class="pre">=</span> <span class="pre">pos</span></code>) and writes:</p>
+<ul class="simple">
+<li><p>the <strong>reference</strong> <code class="docutils literal notranslate"><span class="pre">.cz</span></code> (<code class="docutils literal notranslate"><span class="pre">_write_reference_cz</span></code>): columns <code class="docutils literal notranslate"><span class="pre">ref_cols</span></code>
+(default <code class="docutils literal notranslate"><span class="pre">[pos,</span> <span class="pre">probe_id]</span> <span class="pre">+</span> <span class="pre">remaining</span> <span class="pre">manifest</span> <span class="pre">columns</span></code>, chunk key
+<code class="docutils literal notranslate"><span class="pre">chrom</span></code>), numeric columns via <code class="docutils literal notranslate"><span class="pre">_pick_storage_format</span></code>, strings as
+fixed-width <code class="docutils literal notranslate"><span class="pre">Ns</span></code>; <code class="docutils literal notranslate"><span class="pre">Writer(sort_col=pos,</span> <span class="pre">delta_cols=[pos])</span></code> by default
+so the reference carries a first-coord block index and compresses well;
+header <code class="docutils literal notranslate"><span class="pre">message</span></code> = manifest file name.</p></li>
+<li><p>one <strong>per-sample</strong> <code class="docutils literal notranslate"><span class="pre">.cz</span></code> per <code class="docutils literal notranslate"><span class="pre">sample_id</span></code>: <code class="docutils literal notranslate"><span class="pre">value_cols</span></code> only, scattered
+into manifest order with <code class="docutils literal notranslate"><span class="pre">reindex</span></code> (missing probes → NaN / <code class="docutils literal notranslate"><span class="pre">lo</span></code> / 0),
+optionally quantised (<code class="docutils literal notranslate"><span class="pre">quantize_uniform</span></code>); header <code class="docutils literal notranslate"><span class="pre">message</span></code> is JSON
+(<code class="docutils literal notranslate"><span class="pre">source</span></code>, <code class="docutils literal notranslate"><span class="pre">quant</span></code>, <code class="docutils literal notranslate"><span class="pre">reference</span></code>).</p></li>
+</ul>
+<p>Both share the row order, so <code class="docutils literal notranslate"><span class="pre">Reader.chunk2df(dim,</span> <span class="pre">reference=ref)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">merge_cz</span></code>, <code class="docutils literal notranslate"><span class="pre">catcz</span></code>, <code class="docutils literal notranslate"><span class="pre">call_dmr_array</span></code> and <code class="docutils literal notranslate"><span class="pre">cz_to_anndata</span></code> treat them like
+reference-aligned BS-seq cells.</p>
 </section>
 <section id="merge-py-merge-cz-files">
 <h3><code class="docutils literal notranslate"><span class="pre">merge.py</span></code> — merge <code class="docutils literal notranslate"><span class="pre">.cz</span></code> files<a class="headerlink" href="#merge-py-merge-cz-files" title="Link to this heading"></a></h3>
@@ -718,7 +827,7 @@ keys and column layout. Used to combine per-cell or per-chunk outputs.</p>
 <p><code class="docutils literal notranslate"><span class="pre">czip</span> <span class="pre">&lt;subcommand&gt;</span></code> is implemented here. Each subcommand is a thin
 argparse wrapper around one of the modules above
 (<code class="docutils literal notranslate"><span class="pre">bam_to_cz</span></code>, <code class="docutils literal notranslate"><span class="pre">allc2cz</span></code>, <code class="docutils literal notranslate"><span class="pre">build_ref</span></code>, <code class="docutils literal notranslate"><span class="pre">index</span></code>, <code class="docutils literal notranslate"><span class="pre">merge_cz</span></code>, <code class="docutils literal notranslate"><span class="pre">pivot_*</span></code>,
-<code class="docutils literal notranslate"><span class="pre">cz_to_anndata</span></code>, <code class="docutils literal notranslate"><span class="pre">cz_to_anndata_sites</span></code>, <code class="docutils literal notranslate"><span class="pre">call_dmr*</span></code>, <code class="docutils literal notranslate"><span class="pre">call_peaks*</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cz_to_anndata</span></code>, <code class="docutils literal notranslate"><span class="pre">cz_to_anndata_sites</span></code>, <code class="docutils literal notranslate"><span class="pre">cz_to_anndata_array</span></code>, <code class="docutils literal notranslate"><span class="pre">call_dmr*</span></code>, <code class="docutils literal notranslate"><span class="pre">call_peaks*</span></code>,
 <code class="docutils literal notranslate"><span class="pre">predict_cell_type</span></code>, <code class="docutils literal notranslate"><span class="pre">deconvolve_bulk</span></code>, …); heavy modules are imported
 inside the branch that needs them so <code class="docutils literal notranslate"><span class="pre">czip</span> <span class="pre">--help</span></code> stays fast.</p>
 </section>
@@ -728,6 +837,44 @@ inside the branch that needs them so <code class="docutils literal notranslate">
 <p>A few patterns appear repeatedly in the codebase; following them keeps
 RSS predictable on whole-genome runs.</p>
 <ol>
+<li><p><strong>Every parallel entry point sizes itself from the memory budget</strong>
+(<code class="docutils literal notranslate"><span class="pre">cytozip/_mem.py</span></code>). <code class="docutils literal notranslate"><span class="pre">cap_workers(jobs,</span> <span class="pre">est_per_worker,</span> <span class="pre">max_mem=)</span></code>
+clamps the worker count so <code class="docutils literal notranslate"><span class="pre">jobs</span> <span class="pre">x</span> <span class="pre">(estimated</span> <span class="pre">per-worker</span> <span class="pre">peak)</span></code> fits
+<code class="docutils literal notranslate"><span class="pre">max_mem</span></code> (default 80% of free RAM, further limited by the tightest
+memory cgroup — e.g. a SLURM job limit, which sits on an <em>ancestor</em>
+of the task cgroup); every <code class="docutils literal notranslate"><span class="pre">--jobs</span></code> CLI subcommand also takes
+<code class="docutils literal notranslate"><span class="pre">--max_mem</span></code>. Pools use the <code class="docutils literal notranslate"><span class="pre">fork</span></code> context (<code class="docutils literal notranslate"><span class="pre">make_pool</span></code>) so large
+read-only state is inherited copy-on-write, and tasks are fed through
+a bounded window (<code class="docutils literal notranslate"><span class="pre">bounded_map</span></code> / <code class="docutils literal notranslate"><span class="pre">bounded_unordered</span></code>) so
+finished-but-unconsumed results never pile up. Module-specific
+per-worker estimates:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">merge_cz</span></code> / <code class="docutils literal notranslate"><span class="pre">pivot_*</span></code>: ~10x (resp. ~40-70 B x n_cells per site) one
+decompressed batch; the parent parses the catcz’d input’s CZIX index
+<strong>once</strong> and workers open it with <code class="docutils literal notranslate"><span class="pre">Reader(chunk_index=...)</span></code> (the
+chrom’s <code class="docutils literal notranslate"><span class="pre">{dims:</span> <span class="pre">offset}</span></code> only, fork-shared) — a plain <code class="docutils literal notranslate"><span class="pre">Reader()</span></code> on a
+100k-cell catcz file costs ~1 GB of index dicts per process. <code class="docutils literal notranslate"><span class="pre">pivot</span></code>
+additionally shrinks the batch to fit.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mc_summary</span></code>: the reference context is factorised to <code class="docutils literal notranslate"><span class="pre">uint8</span></code> codes
+once in the parent (<code class="docutils literal notranslate"><span class="pre">_ref_context_codes</span></code>, fork-shared); workers only
+hold one cell chromosome + a covered mask.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">call_dmr*</span></code>: <code class="docutils literal notranslate"><span class="pre">_dmr_plan</span></code> splits <code class="docutils literal notranslate"><span class="pre">jobs</span></code> into processes x OpenMP
+threads under the budget; a chunk whose <code class="docutils literal notranslate"><span class="pre">(n_cells,</span> <span class="pre">n_sites)</span></code> matrices
+exceed the per-worker budget is processed in <strong>site windows</strong>
+(<code class="docutils literal notranslate"><span class="pre">_iter_dmr_windows</span></code>, block-gathered from the compressed chunks, cut
+on bin boundaries for CH) — statistically identical, memory bounded
+by <code class="docutils literal notranslate"><span class="pre">n_cells</span> <span class="pre">x</span> <span class="pre">window</span> <span class="pre">x</span> <span class="pre">48</span> <span class="pre">B</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">allc2cz</span></code>: ALLC rows are streamed in <code class="docutils literal notranslate"><span class="pre">_TABIX_BATCH_LINES</span></code> batches
+(never a whole chromosome of text); the fork-shared reference
+positions are <code class="docutils literal notranslate"><span class="pre">uint32</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">index_context</span></code> / <code class="docutils literal notranslate"><span class="pre">index_regions</span></code> / <code class="docutils literal notranslate"><span class="pre">call_peaks*</span></code>: per-chromosome
+workers, capped by the largest chunk’s size.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cz_to_anndata*</span></code>: see <code class="docutils literal notranslate"><span class="pre">features.py</span></code> above (streamed <code class="docutils literal notranslate"><span class="pre">.h5ad</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">model.deconvolve*</span></code>: the <code class="docutils literal notranslate"><span class="pre">(covered</span> <span class="pre">sites</span> <span class="pre">x</span> <span class="pre">types)</span></code> design is folded
+into <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">x</span> <span class="pre">k</span></code> normal equations chunk by chunk (<code class="docutils literal notranslate"><span class="pre">_DeconvStats</span></code>);
+<code class="docutils literal notranslate"><span class="pre">site_importance(top=)</span></code> keeps a running top-k.</p></li>
+</ul>
+</li>
 <li><p><strong>Slim copies from structured arrays.</strong> Slicing a column from a
 numpy structured-array view (<code class="docutils literal notranslate"><span class="pre">arr[blk]['pos']</span></code>) returns a <em>view</em>
 that pins the parent buffer. Always materialise with

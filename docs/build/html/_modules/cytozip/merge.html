@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cytozip.merge &mdash; cytozip 0.4.3.dev1 documentation</title>
+  <title>cytozip.merge &mdash; cytozip 0.4.7.dev7 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=1c1e9534"></script>
+      <script src="../../_static/documentation_options.js?v=6376d94b"></script>
       <script src="../../_static/doctools.js?v=9a2dae69"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -145,6 +145,31 @@
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/call_dmr.html#6.-Per-cell-methylation-over-DMRs-—-cz_to_anndata">6. Per-cell methylation over DMRs — <code class="docutils literal notranslate"><span class="pre">cz_to_anndata</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html">Batch conversion of methylation array samples with <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> [Python]</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#setup">1. Setup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#convert-the-data">2. Convert the data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#load-the-beta-values">2.1 Load the beta values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#save-the-sample-information">2.2 Save the sample information</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#prepare-the-manifest">2.3 Prepare the manifest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#match-the-probes">2.4 Match the probes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#optional-get-the-detection-p-values">2.5 Optional: get the detection p-values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#build-the-data-table-for-one-sample">2.6 Build the data table for one sample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#run-array2cz-for-a-single-sample">2.7 Run <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> for a single sample</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#the-arguments">The arguments:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-header-of-the-reference-file">Look at the header of the reference file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-first-rows-of-the-reference-file">Look at the first rows of the reference file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-header-of-the-sample-file">Look at the header of the sample file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-first-rows-of-the-sample-file">Look at the first rows of the sample file:</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#run-array2cz-for-all-samples">2.8 Run <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> for all samples</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#see-the-sample-files">See the sample files:</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Advanced Topics</span></p>
 <ul>
@@ -175,6 +200,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../notebooks/advance.html">Advanced Features</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#Build-a-region-based-subset-index-(BED-→-.cz-index)">Build a region-based subset index (BED → <code class="docutils literal notranslate"><span class="pre">.cz</span></code> index)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#Aggregate-genomic-regions">Aggregate genomic regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#Methylation-arrays-(450K-/-EPIC-/-MSA):-array2cz-→-.cz-→-AnnData">Methylation arrays (450K / EPIC / MSA): <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> → <code class="docutils literal notranslate"><span class="pre">.cz</span></code> → AnnData</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#Inputs">Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#array2cz"><code class="docutils literal notranslate"><span class="pre">array2cz</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#Array-.cz-→-AnnData-(cz_to_anndata_array)">Array <code class="docutils literal notranslate"><span class="pre">.cz</span></code> → AnnData (<code class="docutils literal notranslate"><span class="pre">cz_to_anndata_array</span></code>)</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#DMR-calling">DMR calling</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#Calling-DMRs-on-methylation-array-.cz">Calling DMRs on methylation-array <code class="docutils literal notranslate"><span class="pre">.cz</span></code></a></li>
 </ul>
@@ -231,6 +262,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.dequantize_cz"><code class="docutils literal notranslate"><span class="pre">dequantize_cz()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.dequantize_uniform"><code class="docutils literal notranslate"><span class="pre">dequantize_uniform()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.quantize_uniform"><code class="docutils literal notranslate"><span class="pre">quantize_uniform()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.read_manifest"><code class="docutils literal notranslate"><span class="pre">read_manifest()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="../../cytozip.bam.html">cytozip.bam module</a><ul>
@@ -239,13 +271,46 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.bam.html#cytozip.bam.name_sort_bam_to_deduped"><code class="docutils literal notranslate"><span class="pre">name_sort_bam_to_deduped()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l4"><a class="reference internal" href="../../cytozip.cohort.html">cytozip.cohort module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#why">Why</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex"><code class="docutils literal notranslate"><span class="pre">CohortIndex</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.build"><code class="docutils literal notranslate"><span class="pre">CohortIndex.build()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.build_from_entries"><code class="docutils literal notranslate"><span class="pre">CohortIndex.build_from_entries()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.close"><code class="docutils literal notranslate"><span class="pre">CohortIndex.close()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.dims_of"><code class="docutils literal notranslate"><span class="pre">CohortIndex.dims_of()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.is_fresh"><code class="docutils literal notranslate"><span class="pre">CohortIndex.is_fresh()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.load"><code class="docutils literal notranslate"><span class="pre">CohortIndex.load()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.raw_index_for_source"><code class="docutils literal notranslate"><span class="pre">CohortIndex.raw_index_for_source()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.rows_of_source"><code class="docutils literal notranslate"><span class="pre">CohortIndex.rows_of_source()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.source_index"><code class="docutils literal notranslate"><span class="pre">CohortIndex.source_index()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.specs"><code class="docutils literal notranslate"><span class="pre">CohortIndex.specs()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.tail_len"><code class="docutils literal notranslate"><span class="pre">CohortIndex.tail_len()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.tails_for_dim0"><code class="docutils literal notranslate"><span class="pre">CohortIndex.tails_for_dim0()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.auto_czi_enabled"><code class="docutils literal notranslate"><span class="pre">auto_czi_enabled()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.catcz"><code class="docutils literal notranslate"><span class="pre">catcz()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.create_new_dim"><code class="docutils literal notranslate"><span class="pre">create_new_dim()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.czi_path_for"><code class="docutils literal notranslate"><span class="pre">czi_path_for()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.ensure_for_file"><code class="docutils literal notranslate"><span class="pre">ensure_for_file()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.forget_dir"><code class="docutils literal notranslate"><span class="pre">forget_dir()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.init_reader_from_index"><code class="docutils literal notranslate"><span class="pre">init_reader_from_index()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.load_file_chunks"><code class="docutils literal notranslate"><span class="pre">load_file_chunks()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.load_for"><code class="docutils literal notranslate"><span class="pre">load_for()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.prefetch_chunk_tails"><code class="docutils literal notranslate"><span class="pre">prefetch_chunk_tails()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.resolve_for_reader"><code class="docutils literal notranslate"><span class="pre">resolve_for_reader()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.write_czi_for"><code class="docutils literal notranslate"><span class="pre">write_czi_for()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../cytozip.cz.html">cytozip.cz module</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#virtual-offsets">Virtual offsets</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader"><code class="docutils literal notranslate"><span class="pre">Reader</span></code></a><ul>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.advise_sequential"><code class="docutils literal notranslate"><span class="pre">Reader.advise_sequential()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk2df"><code class="docutils literal notranslate"><span class="pre">Reader.chunk2df()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk2numpy"><code class="docutils literal notranslate"><span class="pre">Reader.chunk2numpy()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk_block_table"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_block_table()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk_info"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_info</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk_offsets"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_offsets()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.close"><code class="docutils literal notranslate"><span class="pre">Reader.close()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.detach"><code class="docutils literal notranslate"><span class="pre">Reader.detach()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.fetch"><code class="docutils literal notranslate"><span class="pre">Reader.fetch()</span></code></a></li>
@@ -256,6 +321,8 @@
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.get_ids_from_index"><code class="docutils literal notranslate"><span class="pre">Reader.get_ids_from_index()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.get_index_rows"><code class="docutils literal notranslate"><span class="pre">Reader.get_index_rows()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.get_records_by_ids_bytes"><code class="docutils literal notranslate"><span class="pre">Reader.get_records_by_ids_bytes()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.header_bytes"><code class="docutils literal notranslate"><span class="pre">Reader.header_bytes()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.prefetch_chunk_tails"><code class="docutils literal notranslate"><span class="pre">Reader.prefetch_chunk_tails()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.print_header"><code class="docutils literal notranslate"><span class="pre">Reader.print_header()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.query"><code class="docutils literal notranslate"><span class="pre">Reader.query()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.query_numpy"><code class="docutils literal notranslate"><span class="pre">Reader.query_numpy()</span></code></a></li>
@@ -267,6 +334,7 @@
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.reattach"><code class="docutils literal notranslate"><span class="pre">Reader.reattach()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.release_chunk"><code class="docutils literal notranslate"><span class="pre">Reader.release_chunk()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.seek"><code class="docutils literal notranslate"><span class="pre">Reader.seek()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.share_metadata_from"><code class="docutils literal notranslate"><span class="pre">Reader.share_metadata_from()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.summary_blocks"><code class="docutils literal notranslate"><span class="pre">Reader.summary_blocks()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.summary_chunks"><code class="docutils literal notranslate"><span class="pre">Reader.summary_chunks()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.tell"><code class="docutils literal notranslate"><span class="pre">Reader.tell()</span></code></a></li>
@@ -277,6 +345,7 @@
 </li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile"><code class="docutils literal notranslate"><span class="pre">RemoteFile</span></code></a><ul>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.close"><code class="docutils literal notranslate"><span class="pre">RemoteFile.close()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.prefetch_multi"><code class="docutils literal notranslate"><span class="pre">RemoteFile.prefetch_multi()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.read"><code class="docutils literal notranslate"><span class="pre">RemoteFile.read()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.seek"><code class="docutils literal notranslate"><span class="pre">RemoteFile.seek()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.size"><code class="docutils literal notranslate"><span class="pre">RemoteFile.size</span></code></a></li>
@@ -304,7 +373,6 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.make_virtual_offset"><code class="docutils literal notranslate"><span class="pre">make_virtual_offset()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.open"><code class="docutils literal notranslate"><span class="pre">open()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.open1"><code class="docutils literal notranslate"><span class="pre">open1()</span></code></a></li>
-<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.split_virtual_offset"><code class="docutils literal notranslate"><span class="pre">split_virtual_offset()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="../../cytozip.cz_accel.html">cytozip.cz_accel module</a><ul>
@@ -394,6 +462,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#design-notes">Design notes</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.covered_mask"><code class="docutils literal notranslate"><span class="pre">covered_mask()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata_array"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_array()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata_multiref"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_multiref()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata_sites"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_sites()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.load_blacklist"><code class="docutils literal notranslate"><span class="pre">load_blacklist()</span></code></a></li>
@@ -524,6 +593,8 @@
                  <span class="n">_BLOCK_MAX_LEN</span><span class="p">,</span> <span class="n">_VO_OFFSET_BITS</span><span class="p">,</span> <span class="n">_VO_OFFSET_MASK</span><span class="p">,</span>
                  <span class="n">_chunk_magic</span><span class="p">,</span> <span class="n">_NP_FMT_MAP</span><span class="p">,</span> <span class="n">_build_record_dtype</span><span class="p">,</span>
                  <span class="n">_scale_mc_cov_pair</span><span class="p">,</span> <span class="n">np</span><span class="p">,</span> <span class="n">pd</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._mem</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">WORKER_BASE_BYTES</span><span class="p">,</span> <span class="n">cap_workers</span><span class="p">,</span> <span class="n">make_pool</span><span class="p">,</span>
+                   <span class="n">bounded_map</span><span class="p">,</span> <span class="n">bounded_unordered</span><span class="p">,</span> <span class="n">PerProcessReader</span><span class="p">)</span>
 
 
 <span class="c1"># Per-format-char numpy max value (used to clip sums before packing).</span>
@@ -532,11 +603,6 @@
     <span class="s1">&#39;Q&#39;</span><span class="p">:</span> <span class="mh">0xFFFFFFFFFFFFFFFF</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">:</span> <span class="mh">0x7F</span><span class="p">,</span> <span class="s1">&#39;h&#39;</span><span class="p">:</span> <span class="mh">0x7FFF</span><span class="p">,</span>
     <span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mh">0x7FFFFFFF</span><span class="p">,</span> <span class="s1">&#39;l&#39;</span><span class="p">:</span> <span class="mh">0x7FFFFFFF</span><span class="p">,</span> <span class="s1">&#39;q&#39;</span><span class="p">:</span> <span class="mh">0x7FFFFFFFFFFFFFFF</span><span class="p">,</span>
 <span class="p">}</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_structured_dtype_for</span><span class="p">(</span><span class="n">fmts</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Build a numpy structured dtype tiling one record (numeric only).&quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">([(</span><span class="sa">f</span><span class="s1">&#39;f</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">_NP_FMT_MAP</span><span class="p">[</span><span class="n">c</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">fmts</span><span class="p">)])</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_merged_cz</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
@@ -712,11 +778,102 @@
 
 
 <span class="c1"># ==========================================================</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_catcz_layout</span><span class="p">(</span><span class="n">outfile_cat</span><span class="p">,</span> <span class="n">chroms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">who</span><span class="o">=</span><span class="s2">&quot;merge_cz&quot;</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;One pass over a catcz&#39;d file&#39;s CZIX index (the only full parse of a</span>
+<span class="sd">    merge / pivot run): ``(chrom_offsets, chrom_nblocks, chrom_order,</span>
+<span class="sd">    cell_ids)`` with ``chrom_offsets[chrom] = {dims: chunk_start_offset}``,</span>
+<span class="sd">    the per-chrom block count shared by every cell&#39;s chunk (cells are</span>
+<span class="sd">    row-aligned to one reference, so a mismatch is an input error),</span>
+<span class="sd">    the chrom order (``chroms`` file&#39;s first column, else sorted) and the</span>
+<span class="sd">    second chunk-key values in file order. No per-(cell, chrom) DataFrame</span>
+<span class="sd">    is built.&quot;&quot;&quot;</span>
+    <span class="n">reader</span> <span class="o">=</span> <span class="n">Reader</span><span class="p">(</span><span class="n">outfile_cat</span><span class="p">,</span> <span class="n">mmap_advise</span><span class="o">=</span><span class="s2">&quot;random&quot;</span><span class="p">)</span>
+    <span class="n">raw_index</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">_raw_chunk_index</span>
+    <span class="n">reader</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="n">chrom_offsets</span><span class="p">,</span> <span class="n">chrom_nblocks</span><span class="p">,</span> <span class="n">cell_ids</span><span class="p">,</span> <span class="n">seen</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{},</span> <span class="p">[],</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">dims</span><span class="p">,</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">raw_index</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">dims</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">chrom_offsets</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="p">{})[</span><span class="n">dims</span><span class="p">]</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="s1">&#39;start&#39;</span><span class="p">]</span>
+        <span class="n">nb</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;nblocks&#39;</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">chrom_nblocks</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">nb</span><span class="p">)</span> <span class="o">!=</span> <span class="n">nb</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">who</span><span class="si">}</span><span class="s2">: chrom </span><span class="si">{</span><span class="n">c</span><span class="si">!r}</span><span class="s2"> has chunks with different block counts &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;(</span><span class="si">{</span><span class="n">chrom_nblocks</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="si">}</span><span class="s2"> vs </span><span class="si">{</span><span class="n">nb</span><span class="si">}</span><span class="s2">); cells are not row-aligned to &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;one reference.&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">dims</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+            <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+            <span class="n">cell_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">del</span> <span class="n">raw_index</span>
+    <span class="k">if</span> <span class="n">chroms</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">chroms</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">chroms</span><span class="p">))</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">chroms</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s1">&#39;</span><span class="se">\t</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">usecols</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chrom_offsets</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">chrom_offsets</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">chrom_offsets</span><span class="p">,</span> <span class="n">chrom_nblocks</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">cell_ids</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_batch_nblock</span><span class="p">(</span><span class="n">formats</span><span class="p">,</span> <span class="n">max_nblocks</span><span class="p">,</span> <span class="n">blocks_per_batch</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Blocks per worker batch: the largest chrom split into</span>
+<span class="sd">    ``blocks_per_batch`` batches, rounded up to whole ``unit_nblock``</span>
+<span class="sd">    alignment periods so every batch boundary is a record boundary.&quot;&quot;&quot;</span>
+    <span class="n">unit_size</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">calcsize</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">formats</span><span class="p">))</span>
+    <span class="n">unit_nblock</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">unit_size</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">gcd</span><span class="p">(</span><span class="n">unit_size</span><span class="p">,</span> <span class="n">_BLOCK_MAX_LEN</span><span class="p">))</span>
+    <span class="n">nunit</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">max_nblocks</span> <span class="o">/</span> <span class="n">blocks_per_batch</span><span class="p">)</span> <span class="o">/</span> <span class="n">unit_nblock</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">nunit</span><span class="p">)</span> <span class="o">*</span> <span class="n">unit_nblock</span><span class="p">,</span> <span class="n">unit_nblock</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_block_batch</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">block_idx_start</span><span class="p">,</span> <span class="n">batch_nblock</span><span class="p">,</span> <span class="n">unit_size</span><span class="p">,</span>
+                      <span class="n">who</span><span class="o">=</span><span class="s2">&quot;merge_cz_worker&quot;</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Decompressed bytes of blocks ``[block_idx_start, block_idx_start +</span>
+<span class="sd">    batch_nblock)`` of chunk ``dim`` (a whole number of records).</span>
+
+<span class="sd">    Records may straddle block boundaries because the catcz writer uses</span>
+<span class="sd">    ``_block_size = _BLOCK_MAX_LEN`` (not a multiple of ``unit_size`` for</span>
+<span class="sd">    typical mc/cov record sizes). The ``batch_nblock = nunit_perbatch *</span>
+<span class="sd">    unit_nblock`` choice of the callers guarantees that batch boundaries</span>
+<span class="sd">    (multiples of ``unit_nblock``) land on record boundaries, so the bytes</span>
+<span class="sd">    start with a complete record (``within_block_offset == 0``) and end on a</span>
+<span class="sd">    record boundary; both are validated so a future change raises clearly</span>
+<span class="sd">    instead of silently corrupting output.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">reader</span><span class="o">.</span><span class="n">_load_chunk</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">chunk_key2offset</span><span class="p">[</span><span class="n">dim</span><span class="p">],</span> <span class="n">jump</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">vos</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">_chunk_block_1st_record_virtual_offsets</span>
+    <span class="n">leading_skip</span> <span class="o">=</span> <span class="n">vos</span><span class="p">[</span><span class="n">block_idx_start</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">_VO_OFFSET_MASK</span>
+    <span class="k">if</span> <span class="n">leading_skip</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">who</span><span class="si">}</span><span class="s2">: batch start at block </span><span class="si">{</span><span class="n">block_idx_start</span><span class="si">}</span><span class="s2"> is not &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;record-aligned (within_block_offset=</span><span class="si">{</span><span class="n">leading_skip</span><span class="si">}</span><span class="s2">, &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;unit_size=</span><span class="si">{</span><span class="n">unit_size</span><span class="si">}</span><span class="s2">). Check that batch_nblock is a multiple &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;of unit_nblock.&quot;</span><span class="p">)</span>
+    <span class="c1"># Decompress the blocks and concatenate so records straddling internal</span>
+    <span class="c1"># block boundaries are reassembled before decode.</span>
+    <span class="n">block_start_offset</span> <span class="o">=</span> <span class="n">vos</span><span class="p">[</span><span class="n">block_idx_start</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">_VO_OFFSET_BITS</span>
+    <span class="n">buf_parts</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">batch_nblock</span><span class="p">):</span>
+        <span class="n">reader</span><span class="o">.</span><span class="n">_load_block</span><span class="p">(</span><span class="n">start_offset</span><span class="o">=</span><span class="n">block_start_offset</span><span class="p">)</span>
+        <span class="n">buf_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">_buffer</span><span class="p">)</span>
+        <span class="n">block_start_offset</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">buffer</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">buf_parts</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span> <span class="o">%</span> <span class="n">unit_size</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">who</span><span class="si">}</span><span class="s2">: batch byte length </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span><span class="si">}</span><span class="s2"> for dim </span><span class="si">{</span><span class="n">dim</span><span class="si">!r}</span><span class="s2"> is not a &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;multiple of unit_size </span><span class="si">{</span><span class="n">unit_size</span><span class="si">}</span><span class="s2">; record alignment broken.&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">buffer</span>
+
+
+<span class="c1"># Per-process reader of the catcz&#39;d input (see PerProcessReader): the parent</span>
+<span class="c1"># parses the CZIX index once and workers only ever see their chrom&#39;s chunks.</span>
+<span class="n">_MERGE_READERS</span> <span class="o">=</span> <span class="n">PerProcessReader</span><span class="p">()</span>
+<span class="n">_merge_pool_init</span> <span class="o">=</span> <span class="n">_MERGE_READERS</span><span class="o">.</span><span class="n">init</span>
+
+
 <div class="viewcode-block" id="merge_cz_worker">
 <a class="viewcode-back" href="../../cytozip.merge.html#cytozip.merge.merge_cz_worker">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">merge_cz_worker</span><span class="p">(</span><span class="n">outfile_cat</span><span class="p">,</span> <span class="n">outdir</span><span class="p">,</span> <span class="n">chrom</span><span class="p">,</span> <span class="n">dims</span><span class="p">,</span> <span class="n">formats</span><span class="p">,</span>
                     <span class="n">block_idx_start</span><span class="p">,</span> <span class="n">batch_nblock</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span>
-                    <span class="n">level</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">agg</span><span class="o">=</span><span class="s1">&#39;sum&#39;</span><span class="p">,</span> <span class="n">cov_overflow</span><span class="o">=</span><span class="s1">&#39;scale&#39;</span><span class="p">):</span>
+                    <span class="n">level</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">agg</span><span class="o">=</span><span class="s1">&#39;sum&#39;</span><span class="p">,</span> <span class="n">cov_overflow</span><span class="o">=</span><span class="s1">&#39;scale&#39;</span><span class="p">,</span>
+                    <span class="n">dim_offsets</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Worker function for parallel merge of per-cell .cz data.</span>
 
 <span class="sd">    Reads a batch of blocks (``batch_nblock`` blocks starting at</span>
@@ -724,6 +881,11 @@
 <span class="sd">    in ``outfile_cat`` and aggregates their values column-wise,</span>
 <span class="sd">    writing the result as a per-chrom .cz shard</span>
 <span class="sd">    ``chrom.{block_idx_start}.cz`` in ``outdir``.</span>
+
+<span class="sd">    ``dim_offsets`` (``{dims: chunk_start_offset}`` for ``dims``, from</span>
+<span class="sd">    :meth:`Reader.chunk_offsets`) lets the worker open ``outfile_cat``</span>
+<span class="sd">    without parsing its full CZIX index (~1 GB for 100k cells); the</span>
+<span class="sd">    reader is cached per process and reused by later tasks.</span>
 
 <span class="sd">    Aggregation</span>
 <span class="sd">    -----------</span>
@@ -745,8 +907,20 @@
 <span class="sd">    :mod:`cytozip.pivot`.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="n">outname</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">outdir</span><span class="p">,</span> <span class="n">chrom</span> <span class="o">+</span> <span class="sa">f</span><span class="s1">&#39;.</span><span class="si">{</span><span class="n">block_idx_start</span><span class="si">}</span><span class="s1">.cz&#39;</span><span class="p">)</span>
-    <span class="c1"># Whole per-chrom block-range scan across all cells -&gt; sequential.</span>
-    <span class="n">reader1</span> <span class="o">=</span> <span class="n">Reader</span><span class="p">(</span><span class="n">outfile_cat</span><span class="p">,</span> <span class="n">mmap_advise</span><span class="o">=</span><span class="s2">&quot;sequential&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">dim_offsets</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">dim_offsets</span> <span class="o">=</span> <span class="n">_MERGE_READERS</span><span class="o">.</span><span class="n">offsets</span><span class="p">(</span><span class="n">chrom</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">dims</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">dim_offsets</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;merge_cz_worker: dims=None requires dim_offsets &quot;</span>
+                             <span class="s2">&quot;(or a pool initialised by _merge_pool_init)&quot;</span><span class="p">)</span>
+        <span class="n">dims</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">dim_offsets</span><span class="p">)</span>
+    <span class="c1"># Whole per-chrom block-range scan across all cells -&gt; sequential. With</span>
+    <span class="c1"># offsets the per-process reader is reused; a bare call (no pool state)</span>
+    <span class="c1"># opens and closes its own reader as before.</span>
+    <span class="k">if</span> <span class="n">dim_offsets</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">reader1</span> <span class="o">=</span> <span class="n">_MERGE_READERS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">outfile_cat</span><span class="p">,</span> <span class="n">dim_offsets</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">reader1</span> <span class="o">=</span> <span class="n">Reader</span><span class="p">(</span><span class="n">outfile_cat</span><span class="p">,</span> <span class="n">mmap_advise</span><span class="o">=</span><span class="s2">&quot;sequential&quot;</span><span class="p">)</span>
     <span class="n">in_fmts</span> <span class="o">=</span> <span class="n">reader1</span><span class="o">.</span><span class="n">fmts</span>
     <span class="n">in_unit_size</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">calcsize</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">in_fmts</span><span class="p">)</span>
     <span class="n">n_cols</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">in_fmts</span><span class="p">)</span>
@@ -786,7 +960,7 @@
         <span class="k">if</span> <span class="n">fast_dtype</span><span class="o">.</span><span class="n">itemsize</span> <span class="o">&lt;=</span> <span class="mi">2</span> <span class="ow">and</span> \
                 <span class="nb">len</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">fast_dtype</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="o">**</span> <span class="mi">32</span><span class="p">:</span>
             <span class="n">accum_dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">uint32</span>
-    <span class="n">in_dt_struct</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">fast_dtype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_structured_dtype_for</span><span class="p">(</span><span class="n">in_fmts</span><span class="p">)</span>
+    <span class="n">in_dt_struct</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">fast_dtype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_build_record_dtype</span><span class="p">(</span><span class="n">in_fmts</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">fast_dtype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">data_mc</span> <span class="o">=</span> <span class="kc">None</span>
@@ -799,44 +973,8 @@
         <span class="n">accum_cols</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">n_cols</span>
     <span class="n">n_cells_used</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">dims</span><span class="p">:</span>  <span class="c1"># each dim is a per-cell .cz chunk for this chrom</span>
-        <span class="n">reader1</span><span class="o">.</span><span class="n">_load_chunk</span><span class="p">(</span><span class="n">reader1</span><span class="o">.</span><span class="n">chunk_key2offset</span><span class="p">[</span><span class="n">dim</span><span class="p">],</span> <span class="n">jump</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="n">vos</span> <span class="o">=</span> <span class="n">reader1</span><span class="o">.</span><span class="n">_chunk_block_1st_record_virtual_offsets</span>
-        <span class="c1"># Records may straddle block boundaries because the catcz writer</span>
-        <span class="c1"># uses _block_size = _BLOCK_MAX_LEN (which is *not* a multiple of</span>
-        <span class="c1"># unit_size for typical mc/cov record sizes). The</span>
-        <span class="c1"># ``batch_nblock = nunit_perbatch * unit_nblock`` choice in</span>
-        <span class="c1"># ``merge_cz`` guarantees that batch boundaries (multiples of</span>
-        <span class="c1"># ``unit_nblock``) always land on a record boundary, so the</span>
-        <span class="c1"># decompressed bytes for ``[block_idx_start, block_idx_start +</span>
-        <span class="c1"># batch_nblock)`` start with a complete record</span>
-        <span class="c1"># (``within_block_offset == 0``) and end on a record boundary.</span>
-        <span class="c1"># Validate that invariant defensively so a future change that</span>
-        <span class="c1"># breaks it raises clearly here instead of silently corrupting</span>
-        <span class="c1"># output.</span>
-        <span class="n">leading_skip</span> <span class="o">=</span> <span class="n">vos</span><span class="p">[</span><span class="n">block_idx_start</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">_VO_OFFSET_MASK</span>
-        <span class="k">if</span> <span class="n">leading_skip</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">reader1</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;merge_cz_worker: batch start at block </span><span class="si">{</span><span class="n">block_idx_start</span><span class="si">}</span><span class="s2"> &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;is not record-aligned (within_block_offset=</span><span class="si">{</span><span class="n">leading_skip</span><span class="si">}</span><span class="s2">, &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;unit_size=</span><span class="si">{</span><span class="n">in_unit_size</span><span class="si">}</span><span class="s2">). Check that batch_nblock is a &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;multiple of unit_nblock.&quot;</span><span class="p">)</span>
-        <span class="c1"># Decompress ``batch_nblock`` blocks and concatenate so records</span>
-        <span class="c1"># straddling internal block boundaries are reassembled before</span>
-        <span class="c1"># decode.</span>
-        <span class="n">block_start_offset</span> <span class="o">=</span> <span class="n">vos</span><span class="p">[</span><span class="n">block_idx_start</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">_VO_OFFSET_BITS</span>
-        <span class="n">buf_parts</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">batch_nblock</span><span class="p">):</span>
-            <span class="n">reader1</span><span class="o">.</span><span class="n">_load_block</span><span class="p">(</span><span class="n">start_offset</span><span class="o">=</span><span class="n">block_start_offset</span><span class="p">)</span>
-            <span class="n">buf_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">reader1</span><span class="o">.</span><span class="n">_buffer</span><span class="p">)</span>
-            <span class="n">block_start_offset</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">buffer</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">buf_parts</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span> <span class="o">%</span> <span class="n">in_unit_size</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">reader1</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;merge_cz_worker: batch byte length </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span><span class="si">}</span><span class="s2"> for chrom &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">chrom</span><span class="si">!r}</span><span class="s2"> dim </span><span class="si">{</span><span class="n">dim</span><span class="si">!r}</span><span class="s2"> is not a multiple of unit_size &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">in_unit_size</span><span class="si">}</span><span class="s2">; record alignment broken.&quot;</span><span class="p">)</span>
+        <span class="n">buffer</span> <span class="o">=</span> <span class="n">_read_block_batch</span><span class="p">(</span><span class="n">reader1</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">block_idx_start</span><span class="p">,</span> <span class="n">batch_nblock</span><span class="p">,</span>
+                                   <span class="n">in_unit_size</span><span class="p">)</span>
         <span class="c1"># Decode this cell&#39;s batch and accumulate. The fast path</span>
         <span class="c1"># views the raw bytes as a (n, 2) homogeneous array and uses</span>
         <span class="c1"># 1-D ``+=`` directly. The general path goes through a</span>
@@ -867,7 +1005,7 @@
                      <span class="n">chunk_dims</span><span class="o">=</span><span class="n">reader1</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;chunk_dims&#39;</span><span class="p">][:</span><span class="mi">1</span><span class="p">],</span>
                      <span class="n">message</span><span class="o">=</span><span class="n">outfile_cat</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">)</span>
     <span class="n">out_fmts</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">writer1</span><span class="o">.</span><span class="n">formats</span><span class="p">)</span>
-    <span class="n">out_dt</span> <span class="o">=</span> <span class="n">_structured_dtype_for</span><span class="p">(</span><span class="n">out_fmts</span><span class="p">)</span>
+    <span class="n">out_dt</span> <span class="o">=</span> <span class="n">_build_record_dtype</span><span class="p">(</span><span class="n">out_fmts</span><span class="p">)</span>
     <span class="c1"># Fraction-preserving overflow: cap cov to its output max and scale mc by</span>
     <span class="c1"># the same ratio (see _scale_mc_cov_pair). Only for the mc/cov summed</span>
     <span class="c1"># layout; otherwise fall back to independent per-column clipping.</span>
@@ -921,8 +1059,13 @@
     <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">out_bytes</span><span class="p">),</span> <span class="n">chunk_step</span><span class="p">):</span>
         <span class="n">writer1</span><span class="o">.</span><span class="n">write_chunk</span><span class="p">(</span><span class="n">out_bytes</span><span class="p">[</span><span class="n">s</span><span class="p">:</span><span class="n">s</span> <span class="o">+</span> <span class="n">chunk_step</span><span class="p">],</span> <span class="p">[</span><span class="n">chrom</span><span class="p">])</span>
     <span class="n">writer1</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-    <span class="n">reader1</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+    <span class="k">if</span> <span class="n">dim_offsets</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">reader1</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_merge_cz_worker_star</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">merge_cz_worker</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="merge_cz">
@@ -932,7 +1075,7 @@
              <span class="n">chroms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
              <span class="n">keep_cat</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">blocks_per_batch</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">temp</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">bgzip</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
              <span class="n">batch_size</span><span class="o">=</span><span class="mi">50000</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="s1">&#39;.cz&#39;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">agg</span><span class="o">=</span><span class="s1">&#39;sum&#39;</span><span class="p">,</span>
-             <span class="n">cov_overflow</span><span class="o">=</span><span class="s1">&#39;scale&#39;</span><span class="p">):</span>
+             <span class="n">cov_overflow</span><span class="o">=</span><span class="s1">&#39;scale&#39;</span><span class="p">,</span> <span class="n">max_mem</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Merge multiple per-cell .cz files into one summed .cz. Example:</span>
 
@@ -1026,6 +1169,13 @@
 <span class="sd">        and scales ``mc`` by the same ``cap/cov`` ratio so the pseudobulk</span>
 <span class="sd">        methylation fraction survives; ``&#39;clip&#39;`` truncates ``mc`` and ``cov``</span>
 <span class="sd">        independently. No effect for non-mc/cov or ``&#39;mean&#39;`` columns.</span>
+<span class="sd">    max_mem : str or int, optional</span>
+<span class="sd">        Memory budget (e.g. ``&#39;200G&#39;``) used to cap ``jobs``: each worker</span>
+<span class="sd">        holds ~10x one decompressed batch (``batch_nblock`` blocks), so</span>
+<span class="sd">        ``jobs`` is clamped to fit (default budget: 80% of free RAM /</span>
+<span class="sd">        cgroup headroom). Workers never parse the catcz&#39;d file&#39;s chunk</span>
+<span class="sd">        index (the parent passes each chrom&#39;s chunk offsets), so per-worker</span>
+<span class="sd">        memory is independent of the number of cells.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1069,7 +1219,8 @@
                      <span class="n">formats</span><span class="o">=</span><span class="n">formats</span><span class="p">,</span> <span class="n">chroms</span><span class="o">=</span><span class="n">chroms</span><span class="p">,</span>
                      <span class="n">reference</span><span class="o">=</span><span class="n">reference</span><span class="p">,</span> <span class="n">keep_cat</span><span class="o">=</span><span class="n">keep_cat</span><span class="p">,</span>
                      <span class="n">blocks_per_batch</span><span class="o">=</span><span class="n">blocks_per_batch</span><span class="p">,</span> <span class="n">temp</span><span class="o">=</span><span class="n">temp</span><span class="p">,</span> <span class="n">bgzip</span><span class="o">=</span><span class="n">bgzip</span><span class="p">,</span>
-                     <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="n">ext</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">)</span>
+                     <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="n">ext</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span> <span class="n">agg</span><span class="o">=</span><span class="n">agg</span><span class="p">,</span>
+                     <span class="n">cov_overflow</span><span class="o">=</span><span class="n">cov_overflow</span><span class="p">,</span> <span class="n">max_mem</span><span class="o">=</span><span class="n">max_mem</span><span class="p">)</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">output</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">output</span> <span class="o">=</span> <span class="s1">&#39;merged.cz&#39;</span> <span class="k">if</span> <span class="n">prefix</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s1">.cz&#39;</span>
@@ -1108,24 +1259,7 @@
                         <span class="n">message</span><span class="o">=</span><span class="s2">&quot;catcz&quot;</span><span class="p">)</span>
         <span class="n">writer</span><span class="o">.</span><span class="n">catcz</span><span class="p">(</span><span class="nb">input</span><span class="o">=</span><span class="n">cz_paths_abs</span><span class="p">)</span>
 
-    <span class="n">reader</span> <span class="o">=</span> <span class="n">Reader</span><span class="p">(</span><span class="n">outfile_cat</span><span class="p">,</span> <span class="n">mmap_advise</span><span class="o">=</span><span class="s2">&quot;random&quot;</span><span class="p">)</span>
-    <span class="n">chrom_col</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;chunk_dims&#39;</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">chunk_info</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">chunk_info</span>
-    <span class="n">reader</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-
-    <span class="c1"># get chromosomes order</span>
-    <span class="n">input_chroms</span> <span class="o">=</span> <span class="n">chunk_info</span><span class="p">[</span><span class="n">chrom_col</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">chroms</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">chroms</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">chroms</span><span class="p">))</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">chroms</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s1">&#39;</span><span class="se">\t</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">usecols</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-        <span class="n">chroms</span> <span class="o">=</span> <span class="p">[</span><span class="n">chrom</span> <span class="k">for</span> <span class="n">chrom</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">if</span> <span class="n">chrom</span> <span class="ow">in</span> <span class="n">input_chroms</span><span class="p">]</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">chroms</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">input_chroms</span><span class="p">)</span>
-    <span class="n">chrom_nblocks</span> <span class="o">=</span> <span class="n">chunk_info</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="p">[</span><span class="n">chrom_col</span><span class="p">,</span> <span class="s1">&#39;chunk_nblocks&#39;</span><span class="p">]</span>
-                    <span class="p">]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="n">chrom_col</span><span class="p">)</span><span class="o">.</span><span class="n">chunk_nblocks</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
-    <span class="c1"># how many blocks can be multiplied by self.unit_size</span>
-    <span class="n">in_unit_size</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">calcsize</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">header</span><span class="p">[</span><span class="s1">&#39;formats&#39;</span><span class="p">])</span>
-    <span class="n">unit_nblock</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">in_unit_size</span> <span class="o">/</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">gcd</span><span class="p">(</span><span class="n">in_unit_size</span><span class="p">,</span> <span class="n">_BLOCK_MAX_LEN</span><span class="p">)))</span>
+    <span class="n">chrom_offsets</span><span class="p">,</span> <span class="n">chrom_nblocks</span><span class="p">,</span> <span class="n">chroms</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_catcz_layout</span><span class="p">(</span><span class="n">outfile_cat</span><span class="p">,</span> <span class="n">chroms</span><span class="p">)</span>
     <span class="c1"># Auto-pick ``blocks_per_batch``. Now that the per-chrom shard merge</span>
     <span class="c1"># is a raw byte-copy splice (no decompress + re-deflate), oversharding</span>
     <span class="c1"># has near-zero overhead, so we aim to give the *largest* chrom enough</span>
@@ -1134,23 +1268,26 @@
     <span class="c1"># batches the LARGEST chrom is split into.</span>
     <span class="k">if</span> <span class="n">blocks_per_batch</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">blocks_per_batch</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">jobs</span><span class="p">)</span>
-    <span class="n">nunit_perbatch</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">chunk_info</span><span class="o">.</span><span class="n">chunk_nblocks</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">/</span> <span class="n">blocks_per_batch</span>
-                                  <span class="p">)</span> <span class="o">/</span> <span class="n">unit_nblock</span><span class="p">))</span>
-    <span class="n">batch_nblock</span> <span class="o">=</span> <span class="n">nunit_perbatch</span> <span class="o">*</span> <span class="n">unit_nblock</span>  <span class="c1"># how many block for each batch</span>
-    <span class="n">pool</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Pool</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span>
-    <span class="n">tasks</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">max_nblocks</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="n">chrom_nblocks</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chroms</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">batch_nblock</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_batch_nblock</span><span class="p">(</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;formats&#39;</span><span class="p">],</span> <span class="n">max_nblocks</span><span class="p">,</span> <span class="n">blocks_per_batch</span><span class="p">)</span>
+    <span class="c1"># Per-worker peak ~ the decompressed batch (buffer + joined copy) plus</span>
+    <span class="c1"># the two accumulators and the packed output (~10x the batch bytes).</span>
+    <span class="n">est_worker</span> <span class="o">=</span> <span class="n">WORKER_BASE_BYTES</span> <span class="o">+</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">batch_nblock</span> <span class="o">*</span> <span class="n">_BLOCK_MAX_LEN</span>
+    <span class="n">n_workers</span> <span class="o">=</span> <span class="n">cap_workers</span><span class="p">(</span><span class="n">jobs</span><span class="p">,</span> <span class="n">est_worker</span><span class="p">,</span> <span class="n">max_mem</span><span class="o">=</span><span class="n">max_mem</span><span class="p">)</span>
     <span class="n">jobs_args</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">outdir</span> <span class="o">=</span> <span class="n">output</span> <span class="o">+</span> <span class="s1">&#39;.tmp&#39;</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">outdir</span><span class="p">):</span>
         <span class="n">os</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">outdir</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">chrom</span> <span class="ow">in</span> <span class="n">chroms</span><span class="p">:</span>
-        <span class="n">dims</span> <span class="o">=</span> <span class="n">chunk_info</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">chunk_info</span><span class="p">[</span><span class="n">chrom_col</span><span class="p">]</span> <span class="o">==</span> <span class="n">chrom</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">chrom_offsets</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">chrom</span><span class="p">):</span>
             <span class="k">continue</span>
         <span class="n">block_idx_start</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="k">while</span> <span class="n">block_idx_start</span> <span class="o">&lt;</span> <span class="n">chrom_nblocks</span><span class="p">[</span><span class="n">chrom</span><span class="p">]:</span>
             <span class="n">n_blk</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">batch_nblock</span><span class="p">,</span> <span class="n">chrom_nblocks</span><span class="p">[</span><span class="n">chrom</span><span class="p">]</span> <span class="o">-</span> <span class="n">block_idx_start</span><span class="p">)</span>
-            <span class="n">jobs_args</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">n_blk</span><span class="p">,</span> <span class="p">(</span><span class="n">outfile_cat</span><span class="p">,</span> <span class="n">outdir</span><span class="p">,</span> <span class="n">chrom</span><span class="p">,</span> <span class="n">dims</span><span class="p">,</span>
+            <span class="c1"># ``dims=None``: the worker takes the chunk keys + offsets of</span>
+            <span class="c1"># this chrom from the fork-shared pool state (no per-task pickle</span>
+            <span class="c1"># of 100k chunk keys, no CZIX parse in the worker).</span>
+            <span class="n">jobs_args</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">n_blk</span><span class="p">,</span> <span class="p">(</span><span class="n">outfile_cat</span><span class="p">,</span> <span class="n">outdir</span><span class="p">,</span> <span class="n">chrom</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span>
                                       <span class="n">formats</span><span class="p">,</span> <span class="n">block_idx_start</span><span class="p">,</span> <span class="n">batch_nblock</span><span class="p">,</span>
                                       <span class="mi">5000</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">agg</span><span class="p">,</span> <span class="n">cov_overflow</span><span class="p">)))</span>
             <span class="n">block_idx_start</span> <span class="o">+=</span> <span class="n">batch_nblock</span>
@@ -1158,12 +1295,20 @@
     <span class="c1"># the end; shard files are named by (chrom, block_idx_start), so the</span>
     <span class="c1"># result does not depend on completion order.</span>
     <span class="n">jobs_args</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="o">-</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">args</span> <span class="ow">in</span> <span class="n">jobs_args</span><span class="p">:</span>
-        <span class="n">tasks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">apply_async</span><span class="p">(</span><span class="n">merge_cz_worker</span><span class="p">,</span> <span class="n">args</span><span class="p">))</span>
-    <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">:</span>
-        <span class="n">task</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
-    <span class="n">pool</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-    <span class="n">pool</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">n_workers</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">jobs_args</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">make_pool</span><span class="p">(</span><span class="n">n_workers</span><span class="p">,</span> <span class="n">_merge_pool_init</span><span class="p">,</span> <span class="p">(</span><span class="n">chrom_offsets</span><span class="p">,))</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">bounded_unordered</span><span class="p">(</span><span class="n">ex</span><span class="p">,</span> <span class="n">_merge_cz_worker_star</span><span class="p">,</span>
+                                       <span class="p">(</span><span class="n">a</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">jobs_args</span><span class="p">),</span>
+                                       <span class="n">n_workers</span> <span class="o">*</span> <span class="mi">2</span><span class="p">):</span>
+                <span class="k">pass</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">_merge_pool_init</span><span class="p">(</span><span class="n">chrom_offsets</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">args</span> <span class="ow">in</span> <span class="n">jobs_args</span><span class="p">:</span>
+                <span class="n">merge_cz_worker</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">_MERGE_READERS</span><span class="o">.</span><span class="n">init</span><span class="p">({})</span>
+    <span class="k">del</span> <span class="n">chrom_offsets</span>
 
     <span class="c1"># First, merge per-batch shards into one .cz per chrom.</span>
     <span class="c1"># When &gt;1 shard exists for a chrom we splice their compressed blocks</span>
@@ -1463,7 +1608,7 @@
         <span class="n">cov_sum</span><span class="p">[</span><span class="n">tgt_idx</span><span class="p">]</span> <span class="o">+=</span> <span class="n">donor_cov</span>
 
     <span class="n">out_fmts</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">formats</span><span class="p">)</span>
-    <span class="n">out_dt</span> <span class="o">=</span> <span class="n">_structured_dtype_for</span><span class="p">(</span><span class="n">out_fmts</span><span class="p">)</span>
+    <span class="n">out_dt</span> <span class="o">=</span> <span class="n">_build_record_dtype</span><span class="p">(</span><span class="n">out_fmts</span><span class="p">)</span>
     <span class="c1"># Fraction-preserving overflow for the summed mc/cov target axis.</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;cov_overflow&#39;</span><span class="p">,</span> <span class="s1">&#39;scale&#39;</span><span class="p">)</span> <span class="o">==</span> <span class="s1">&#39;scale&#39;</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span>
             <span class="ow">and</span> <span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;mc&#39;</span> <span class="ow">and</span> <span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;cov&#39;</span>
@@ -1492,7 +1637,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">merge_cz_multiref</span><span class="p">(</span><span class="n">cz_table</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">target_reference</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                       <span class="n">context_policy</span><span class="o">=</span><span class="s1">&#39;strict&#39;</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;H&#39;</span><span class="p">,</span> <span class="s1">&#39;H&#39;</span><span class="p">],</span> <span class="n">jobs</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
                       <span class="n">chroms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="s1">&#39;.cz&#39;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">temp</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-                      <span class="n">cov_overflow</span><span class="o">=</span><span class="s1">&#39;scale&#39;</span><span class="p">,</span> <span class="n">accum_dtype</span><span class="o">=</span><span class="s1">&#39;uint32&#39;</span><span class="p">):</span>
+                      <span class="n">cov_overflow</span><span class="o">=</span><span class="s1">&#39;scale&#39;</span><span class="p">,</span> <span class="n">accum_dtype</span><span class="o">=</span><span class="s1">&#39;uint32&#39;</span><span class="p">,</span>
+                      <span class="n">max_mem</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Merge per-cell .cz files with *different* references into one</span>
 <span class="sd">    pseudobulk .cz aligned to a common target reference.</span>
 
@@ -1558,6 +1704,10 @@
 <span class="sd">        int64 and is safe for any realistic cell count (each cell adds</span>
 <span class="sd">        uint16 mc/cov). Widen to ``&#39;int64&#39;`` only for extreme pooled depths</span>
 <span class="sd">        where a single site&#39;s summed cov could exceed ~4.29e9.</span>
+<span class="sd">    max_mem : str or int, optional</span>
+<span class="sd">        Memory budget used to cap ``jobs``; each chrom worker holds the</span>
+<span class="sd">        target / donor positions + contexts and two accumulators</span>
+<span class="sd">        (~30 B per target site of the largest chrom).</span>
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="k">if</span> <span class="n">context_policy</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">&#39;strict&#39;</span><span class="p">,</span> <span class="s1">&#39;category&#39;</span><span class="p">,</span> <span class="s1">&#39;ignore&#39;</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -1594,6 +1744,8 @@
     <span class="c1"># by a user chrom file.</span>
     <span class="n">tref</span> <span class="o">=</span> <span class="n">Reader</span><span class="p">(</span><span class="n">target_reference</span><span class="p">)</span>
     <span class="n">target_chroms</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">tref</span><span class="o">.</span><span class="n">chunk_key2offset</span><span class="o">.</span><span class="n">keys</span><span class="p">()]</span>
+    <span class="n">max_rows</span> <span class="o">=</span> <span class="nb">max</span><span class="p">((</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;data_len&#39;</span><span class="p">]</span> <span class="o">//</span> <span class="n">tref</span><span class="o">.</span><span class="n">_unit_size</span>
+                    <span class="k">for</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">tref</span><span class="o">.</span><span class="n">_raw_chunk_index</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">tref</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">chroms</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">chroms</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">chroms</span><span class="p">))</span>
@@ -1609,8 +1761,10 @@
     <span class="n">init_args</span> <span class="o">=</span> <span class="p">(</span><span class="n">target_reference</span><span class="p">,</span> <span class="n">ref_to_cells</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">formats</span><span class="p">),</span> <span class="n">columns</span><span class="p">,</span>
                  <span class="n">context_policy</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">outdir</span><span class="p">,</span> <span class="n">cov_overflow</span><span class="p">,</span> <span class="n">accum_dtype</span><span class="p">)</span>
     <span class="n">written</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">if</span> <span class="n">jobs</span> <span class="ow">and</span> <span class="nb">int</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">chrom_list</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">with</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Pool</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">jobs</span><span class="p">),</span> <span class="n">initializer</span><span class="o">=</span><span class="n">_merge_mr_init</span><span class="p">,</span>
+    <span class="n">n_workers</span> <span class="o">=</span> <span class="n">cap_workers</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">jobs</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">chrom_list</span><span class="p">))),</span>
+                            <span class="n">WORKER_BASE_BYTES</span> <span class="o">+</span> <span class="mi">30</span> <span class="o">*</span> <span class="n">max_rows</span><span class="p">,</span> <span class="n">max_mem</span><span class="o">=</span><span class="n">max_mem</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n_workers</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">chrom_list</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Pool</span><span class="p">(</span><span class="n">n_workers</span><span class="p">,</span> <span class="n">initializer</span><span class="o">=</span><span class="n">_merge_mr_init</span><span class="p">,</span>
                                   <span class="n">initargs</span><span class="o">=</span><span class="n">init_args</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">pool</span><span class="o">.</span><span class="n">imap_unordered</span><span class="p">(</span><span class="n">_merge_multiref_chrom_worker</span><span class="p">,</span>
                                            <span class="n">chrom_list</span><span class="p">):</span>
@@ -1752,21 +1906,46 @@
     <span class="k">return</span> <span class="n">paths</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_context_sums</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">mc</span><span class="p">,</span> <span class="n">cov</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Sum mc / cov per context; ``ctx`` is a fixed-width bytes (void/S) array.&quot;&quot;&quot;</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;mc&#39;</span><span class="p">,</span> <span class="s1">&#39;cov&#39;</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="s1">&#39;int64&#39;</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_pack_context_codes</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fixed-width bytes (``S``/void) context array -&gt; ``(codes, names)``:</span>
+<span class="sd">    small-integer code per site (``uint8`` when &lt;= 256 distinct contexts,</span>
+<span class="sd">    else ``uint16``) and the decoded context string of every code. One</span>
+<span class="sd">    hash-based factorize per chrom; the per-site strings are never built.&quot;&quot;&quot;</span>
     <span class="n">w</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">itemsize</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">),</span> <span class="p">[]</span>
     <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">tobytes</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
-    <span class="n">code</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="n">packed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint64</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
-        <span class="n">code</span> <span class="o">=</span> <span class="p">(</span><span class="n">code</span> <span class="o">&lt;&lt;</span> <span class="mi">8</span><span class="p">)</span> <span class="o">|</span> <span class="n">b</span><span class="p">[:,</span> <span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
-    <span class="n">inv</span><span class="p">,</span> <span class="n">uniq</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">factorize</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
-    <span class="n">mc_sum</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">inv</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">mc</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">uniq</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
-    <span class="n">cov_sum</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">inv</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">cov</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">uniq</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+        <span class="n">packed</span> <span class="o">=</span> <span class="p">(</span><span class="n">packed</span> <span class="o">&lt;&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">uint64</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span> <span class="o">|</span> <span class="n">b</span><span class="p">[:,</span> <span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint64</span><span class="p">)</span>
+    <span class="n">inv</span><span class="p">,</span> <span class="n">uniq</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">factorize</span><span class="p">(</span><span class="n">packed</span><span class="p">)</span>
     <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bytes</span><span class="p">((</span><span class="nb">int</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="p">(</span><span class="n">w</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">i</span><span class="p">)))</span> <span class="o">&amp;</span> <span class="mh">0xFF</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">))</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
              <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">uniq</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">&#39;mc&#39;</span><span class="p">:</span> <span class="n">mc_sum</span><span class="p">,</span> <span class="s1">&#39;cov&#39;</span><span class="p">:</span> <span class="n">cov_sum</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">names</span><span class="p">)</span>
+    <span class="n">codes</span> <span class="o">=</span> <span class="n">inv</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">256</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">uint16</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">codes</span><span class="p">,</span> <span class="n">names</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_context_sums_coded</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">mc</span><span class="p">,</span> <span class="n">cov</span><span class="p">,</span> <span class="n">nz</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Per-context mc / cov sums from pre-factorized context ``codes``.</span>
+
+<span class="sd">    ``mc`` / ``cov`` may be zero-copy integer views of the cell chunk; only</span>
+<span class="sd">    the covered subset (``nz``, default ``cov &gt; 0``) is cast to float64 for</span>
+<span class="sd">    ``bincount``, so the peak is ~1 B/site (mask) instead of several int64</span>
+<span class="sd">    copies of the whole chromosome.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">nz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">nz</span> <span class="o">=</span> <span class="n">cov</span> <span class="o">!=</span> <span class="mi">0</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;mc&#39;</span><span class="p">,</span> <span class="s1">&#39;cov&#39;</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="s1">&#39;int64&#39;</span><span class="p">)</span>
+    <span class="n">sel</span> <span class="o">=</span> <span class="n">codes</span><span class="p">[</span><span class="n">nz</span><span class="p">]</span>
+    <span class="n">mc_sum</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">mc</span><span class="p">[</span><span class="n">nz</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="n">cov_sum</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">cov</span><span class="p">[</span><span class="n">nz</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="c1"># only contexts this cell actually covers (as when the table is built</span>
+    <span class="c1"># from the covered sites alone)</span>
+    <span class="n">hit</span> <span class="o">=</span> <span class="n">cov_sum</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">&#39;mc&#39;</span><span class="p">:</span> <span class="n">mc_sum</span><span class="p">[</span><span class="n">hit</span><span class="p">],</span> <span class="s1">&#39;cov&#39;</span><span class="p">:</span> <span class="n">cov_sum</span><span class="p">[</span><span class="n">hit</span><span class="p">]},</span>
+                        <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="n">nm</span> <span class="k">for</span> <span class="n">nm</span><span class="p">,</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">hit</span><span class="p">)</span> <span class="k">if</span> <span class="n">h</span><span class="p">])</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_add_sums</span><span class="p">(</span><span class="n">frames</span><span class="p">):</span>
@@ -1775,39 +1954,87 @@
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">&#39;int64&#39;</span><span class="p">)</span>
 
 
+<span class="c1"># Fork-shared reference context codes for :func:`mc_summary` workers:</span>
+<span class="c1"># ``{&#39;reference&#39;: path, &#39;codes&#39;: {chrom: (codes, names)}}``. Built once in</span>
+<span class="c1"># the parent (one decode of the reference), inherited copy-on-write, so no</span>
+<span class="c1"># worker re-reads / re-factorizes a reference chromosome per cell.</span>
+<span class="n">_CTX_CODES_STATE</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ctx_codes_init</span><span class="p">(</span><span class="n">reference</span><span class="p">,</span> <span class="n">codes</span><span class="p">):</span>
+    <span class="n">_CTX_CODES_STATE</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+    <span class="n">_CTX_CODES_STATE</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">reference</span><span class="o">=</span><span class="n">reference</span><span class="p">,</span> <span class="n">codes</span><span class="o">=</span><span class="n">codes</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ref_context_codes</span><span class="p">(</span><span class="n">reference</span><span class="p">,</span> <span class="n">chroms</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;``{chrom: (codes, names)}`` of a reference ``.cz`` (all chroms, or</span>
+<span class="sd">    only ``chroms``); each chrom is decoded once and released.&quot;&quot;&quot;</span>
+    <span class="n">ref</span> <span class="o">=</span> <span class="n">Reader</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">reference</span><span class="p">)),</span>
+                 <span class="n">mmap_advise</span><span class="o">=</span><span class="s2">&quot;sequential&quot;</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">ctx_f</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;f</span><span class="si">{</span><span class="n">ref</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;columns&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s1">&#39;context&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">ref</span><span class="o">.</span><span class="n">chunk_key2offset</span><span class="p">:</span>
+            <span class="n">chrom</span> <span class="o">=</span> <span class="n">key</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">chroms</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">chrom</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">chroms</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">r</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">chunk2numpy</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+            <span class="n">out</span><span class="p">[</span><span class="n">chrom</span><span class="p">]</span> <span class="o">=</span> <span class="n">_pack_context_codes</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">ctx_f</span><span class="p">])</span>
+            <span class="k">del</span> <span class="n">r</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">ref</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_cz_context_counts</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">reference</span><span class="p">,</span> <span class="n">lambda_chrom</span><span class="p">,</span> <span class="n">lambda_only</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Per-context (all chroms, lambda chrom) mc / cov sums of one single-cell .cz.&quot;&quot;&quot;</span>
     <span class="k">if</span> <span class="n">reference</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;reference .cz is required to summarize </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> &quot;</span>
                          <span class="sa">f</span><span class="s2">&quot;(no </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">}</span><span class="s2">.count.csv found)&quot;</span><span class="p">)</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">reference</span><span class="p">))</span>
+    <span class="n">shared</span> <span class="o">=</span> <span class="p">(</span><span class="n">_CTX_CODES_STATE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;codes&#39;</span><span class="p">)</span>
+              <span class="k">if</span> <span class="n">_CTX_CODES_STATE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;reference&#39;</span><span class="p">)</span> <span class="o">==</span> <span class="n">reference</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
     <span class="n">cell</span> <span class="o">=</span> <span class="n">Reader</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-    <span class="n">ref</span> <span class="o">=</span> <span class="n">Reader</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">reference</span><span class="p">)))</span>
+    <span class="n">ref</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;chunk_dims&#39;</span><span class="p">])</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: expected a per-cell .cz (chunk_dims=[&#39;chrom&#39;]), &quot;</span>
                              <span class="sa">f</span><span class="s2">&quot;got </span><span class="si">{</span><span class="n">cell</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;chunk_dims&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
         <span class="n">cols</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;columns&#39;</span><span class="p">]</span>
         <span class="n">mc_f</span><span class="p">,</span> <span class="n">cov_f</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;f</span><span class="si">{</span><span class="n">cols</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s1">&#39;mc&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;f</span><span class="si">{</span><span class="n">cols</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s1">&#39;cov&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
-        <span class="n">ctx_f</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;f</span><span class="si">{</span><span class="n">ref</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;columns&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s1">&#39;context&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="n">cell_dt</span> <span class="o">=</span> <span class="n">_build_record_dtype</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;formats&#39;</span><span class="p">])</span>
         <span class="n">parts</span><span class="p">,</span> <span class="n">lam_parts</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">cell</span><span class="o">.</span><span class="n">chunk_key2offset</span><span class="p">:</span>
             <span class="n">chrom</span> <span class="o">=</span> <span class="n">key</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
             <span class="k">if</span> <span class="n">lambda_only</span> <span class="ow">and</span> <span class="n">chrom</span> <span class="o">!=</span> <span class="n">lambda_chrom</span><span class="p">:</span>
                 <span class="k">continue</span>
-            <span class="n">c</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">chunk2numpy</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-            <span class="n">r</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">chunk2numpy</span><span class="p">((</span><span class="n">chrom</span><span class="p">,))</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">shared</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">chrom</span> <span class="ow">in</span> <span class="n">shared</span><span class="p">:</span>
+                <span class="n">codes</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">shared</span><span class="p">[</span><span class="n">chrom</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">ref</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">ref</span> <span class="o">=</span> <span class="n">Reader</span><span class="p">(</span><span class="n">reference</span><span class="p">,</span> <span class="n">mmap_advise</span><span class="o">=</span><span class="s2">&quot;random&quot;</span><span class="p">)</span>
+                    <span class="n">ctx_f</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;f</span><span class="si">{</span><span class="n">ref</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">&#39;columns&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s1">&#39;context&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ref</span><span class="o">.</span><span class="n">chunk_key2offset</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: chunk </span><span class="si">{</span><span class="n">chrom</span><span class="si">}</span><span class="s2"> is absent from the &quot;</span>
+                                     <span class="sa">f</span><span class="s2">&quot;reference </span><span class="si">{</span><span class="n">reference</span><span class="si">}</span><span class="s2">; wrong reference?&quot;</span><span class="p">)</span>
+                <span class="n">r</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">chunk2numpy</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+                <span class="n">codes</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">_pack_context_codes</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">ctx_f</span><span class="p">])</span>
+                <span class="k">del</span> <span class="n">r</span>
+            <span class="n">raw</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">fetch_chunk_bytes</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+            <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">cell_dt</span><span class="p">)</span> <span class="k">if</span> <span class="n">raw</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">cell_dt</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">codes</span><span class="p">):</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: chunk </span><span class="si">{</span><span class="n">chrom</span><span class="si">}</span><span class="s2"> has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="si">}</span><span class="s2"> rows but the &quot;</span>
-                                 <span class="sa">f</span><span class="s2">&quot;reference has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="si">}</span><span class="s2">; wrong reference?&quot;</span><span class="p">)</span>
-            <span class="n">cov</span> <span class="o">=</span> <span class="n">c</span><span class="p">[</span><span class="n">cov_f</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
-            <span class="n">nz</span> <span class="o">=</span> <span class="n">cov</span> <span class="o">&gt;</span> <span class="mi">0</span>
-            <span class="n">sums</span> <span class="o">=</span> <span class="n">_context_sums</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">ctx_f</span><span class="p">][</span><span class="n">nz</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="n">mc_f</span><span class="p">][</span><span class="n">nz</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span> <span class="n">cov</span><span class="p">[</span><span class="n">nz</span><span class="p">])</span>
+                                 <span class="sa">f</span><span class="s2">&quot;reference has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">codes</span><span class="p">)</span><span class="si">}</span><span class="s2">; wrong reference?&quot;</span><span class="p">)</span>
+            <span class="n">sums</span> <span class="o">=</span> <span class="n">_context_sums_coded</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">c</span><span class="p">[</span><span class="n">mc_f</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="n">cov_f</span><span class="p">])</span>
+            <span class="k">del</span> <span class="n">c</span><span class="p">,</span> <span class="n">raw</span>
+            <span class="n">cell</span><span class="o">.</span><span class="n">release_chunk</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
             <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sums</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">chrom</span> <span class="o">==</span> <span class="n">lambda_chrom</span><span class="p">:</span>
                 <span class="n">lam_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sums</span><span class="p">)</span>
     <span class="k">finally</span><span class="p">:</span>
         <span class="n">cell</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-        <span class="n">ref</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">ref</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">ref</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">_add_sums</span><span class="p">(</span><span class="n">parts</span><span class="p">),</span> <span class="n">_add_sums</span><span class="p">(</span><span class="n">lam_parts</span><span class="p">)</span>
 
 
@@ -1950,7 +2177,8 @@
 <a class="viewcode-back" href="../../cytozip.merge.html#cytozip.merge.mc_summary">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">mc_summary</span><span class="p">(</span><span class="nb">input</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                <span class="n">mc_stat_feature</span><span class="o">=</span><span class="s1">&#39;CHN CGN CCC&#39;</span><span class="p">,</span> <span class="n">mc_stat_alias</span><span class="o">=</span><span class="s1">&#39;mCH mCG mCCC&#39;</span><span class="p">,</span>
-               <span class="n">num_upstr_bases</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">lambda_chrom</span><span class="o">=</span><span class="s1">&#39;chrL&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+               <span class="n">num_upstr_bases</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">lambda_chrom</span><span class="o">=</span><span class="s1">&#39;chrL&#39;</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+               <span class="n">max_mem</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Per-cell methylation summary table for many single-cell .cz files.</span>
 
@@ -1987,7 +2215,13 @@
 <span class="sd">        Regenerate every ``.count.csv`` from its .cz even if it exists (see</span>
 <span class="sd">        :func:`context_counts`).</span>
 <span class="sd">    jobs : int, default 1</span>
-<span class="sd">        Number of parallel worker processes (one file per task).</span>
+<span class="sd">        Number of parallel worker processes (one file per task). The</span>
+<span class="sd">        reference context is decoded once in the parent and shared with</span>
+<span class="sd">        the workers (fork copy-on-write), so each worker only holds one</span>
+<span class="sd">        cell chromosome at a time.</span>
+<span class="sd">    max_mem : str or int, optional</span>
+<span class="sd">        Memory budget used to cap ``jobs`` (default: 80% of free RAM /</span>
+<span class="sd">        cgroup headroom).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2007,11 +2241,29 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;duplicated cell ids in input: </span><span class="si">{</span><span class="n">dup</span><span class="p">[:</span><span class="mi">5</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 
     <span class="n">tasks</span> <span class="o">=</span> <span class="p">[(</span><span class="n">p</span><span class="p">,</span> <span class="n">reference</span><span class="p">,</span> <span class="n">lambda_chrom</span><span class="p">,</span> <span class="n">overwrite</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">jobs</span> <span class="ow">and</span> <span class="nb">int</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">tasks</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">with</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Pool</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">jobs</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">tasks</span><span class="p">)))</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
-            <span class="n">all_counts</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">_context_counts_worker</span><span class="p">,</span> <span class="n">tasks</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">all_counts</span> <span class="o">=</span> <span class="p">[</span><span class="n">_context_counts_worker</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">]</span>
+    <span class="c1"># Decode the reference context ONCE here (one chromosome at a time -&gt;</span>
+    <span class="c1"># ~1 B/site codes) when any cell has to be (re)counted; workers inherit</span>
+    <span class="c1"># the codes copy-on-write instead of re-reading the reference per cell.</span>
+    <span class="n">codes</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">ref_abs</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">reference</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">overwrite</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">p</span> <span class="o">+</span> <span class="s1">&#39;.count.csv&#39;</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">)):</span>
+        <span class="n">ref_abs</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">reference</span><span class="p">))</span>
+        <span class="n">codes</span> <span class="o">=</span> <span class="n">_ref_context_codes</span><span class="p">(</span><span class="n">ref_abs</span><span class="p">)</span>
+    <span class="n">_ctx_codes_init</span><span class="p">(</span><span class="n">ref_abs</span><span class="p">,</span> <span class="n">codes</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">jobs</span> <span class="ow">and</span> <span class="nb">int</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">tasks</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="c1"># Per-worker peak ~ one cell chromosome (records + covered mask).</span>
+            <span class="n">est</span> <span class="o">=</span> <span class="n">WORKER_BASE_BYTES</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span>
+                <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">codes</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="n">default</span><span class="o">=</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span><span class="p">)</span>
+            <span class="n">n_workers</span> <span class="o">=</span> <span class="n">cap_workers</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">jobs</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">tasks</span><span class="p">)),</span> <span class="n">est</span><span class="p">,</span> <span class="n">max_mem</span><span class="o">=</span><span class="n">max_mem</span><span class="p">)</span>
+            <span class="k">with</span> <span class="n">make_pool</span><span class="p">(</span><span class="n">n_workers</span><span class="p">,</span> <span class="n">_ctx_codes_init</span><span class="p">,</span> <span class="p">(</span><span class="n">ref_abs</span><span class="p">,</span> <span class="n">codes</span><span class="p">))</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
+                <span class="n">all_counts</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">bounded_map</span><span class="p">(</span><span class="n">ex</span><span class="p">,</span> <span class="n">_context_counts_worker</span><span class="p">,</span> <span class="n">tasks</span><span class="p">,</span>
+                                              <span class="n">n_workers</span> <span class="o">*</span> <span class="mi">4</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">all_counts</span> <span class="o">=</span> <span class="p">[</span><span class="n">_context_counts_worker</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">]</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">_CTX_CODES_STATE</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
 
     <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span>
         <span class="p">{</span><span class="n">cid</span><span class="p">:</span> <span class="n">_summarize_counts</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">features</span><span class="p">,</span> <span class="n">aliases</span><span class="p">,</span> <span class="n">num_upstr_bases</span><span class="p">)</span>

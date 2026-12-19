@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cytozip.array &mdash; cytozip 0.4.3.dev1 documentation</title>
+  <title>cytozip.array &mdash; cytozip 0.4.7.dev7 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=1c1e9534"></script>
+      <script src="../../_static/documentation_options.js?v=6376d94b"></script>
       <script src="../../_static/doctools.js?v=9a2dae69"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -145,6 +145,31 @@
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/call_dmr.html#6.-Per-cell-methylation-over-DMRs-—-cz_to_anndata">6. Per-cell methylation over DMRs — <code class="docutils literal notranslate"><span class="pre">cz_to_anndata</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html">Batch conversion of methylation array samples with <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> [Python]</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#setup">1. Setup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#convert-the-data">2. Convert the data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#load-the-beta-values">2.1 Load the beta values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#save-the-sample-information">2.2 Save the sample information</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#prepare-the-manifest">2.3 Prepare the manifest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#match-the-probes">2.4 Match the probes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#optional-get-the-detection-p-values">2.5 Optional: get the detection p-values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#build-the-data-table-for-one-sample">2.6 Build the data table for one sample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#run-array2cz-for-a-single-sample">2.7 Run <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> for a single sample</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#the-arguments">The arguments:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-header-of-the-reference-file">Look at the header of the reference file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-first-rows-of-the-reference-file">Look at the first rows of the reference file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-header-of-the-sample-file">Look at the header of the sample file:</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#look-at-the-first-rows-of-the-sample-file">Look at the first rows of the sample file:</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#run-array2cz-for-all-samples">2.8 Run <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> for all samples</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../notebooks/array2cz_User_Guide.html#see-the-sample-files">See the sample files:</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Advanced Topics</span></p>
 <ul>
@@ -175,6 +200,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../notebooks/advance.html">Advanced Features</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#Build-a-region-based-subset-index-(BED-→-.cz-index)">Build a region-based subset index (BED → <code class="docutils literal notranslate"><span class="pre">.cz</span></code> index)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#Aggregate-genomic-regions">Aggregate genomic regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#Methylation-arrays-(450K-/-EPIC-/-MSA):-array2cz-→-.cz-→-AnnData">Methylation arrays (450K / EPIC / MSA): <code class="docutils literal notranslate"><span class="pre">array2cz</span></code> → <code class="docutils literal notranslate"><span class="pre">.cz</span></code> → AnnData</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#Inputs">Inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#array2cz"><code class="docutils literal notranslate"><span class="pre">array2cz</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#Array-.cz-→-AnnData-(cz_to_anndata_array)">Array <code class="docutils literal notranslate"><span class="pre">.cz</span></code> → AnnData (<code class="docutils literal notranslate"><span class="pre">cz_to_anndata_array</span></code>)</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../notebooks/advance.html#DMR-calling">DMR calling</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../notebooks/advance.html#Calling-DMRs-on-methylation-array-.cz">Calling DMRs on methylation-array <code class="docutils literal notranslate"><span class="pre">.cz</span></code></a></li>
 </ul>
@@ -231,6 +262,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.dequantize_cz"><code class="docutils literal notranslate"><span class="pre">dequantize_cz()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.dequantize_uniform"><code class="docutils literal notranslate"><span class="pre">dequantize_uniform()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.quantize_uniform"><code class="docutils literal notranslate"><span class="pre">quantize_uniform()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.array.html#cytozip.array.read_manifest"><code class="docutils literal notranslate"><span class="pre">read_manifest()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="../../cytozip.bam.html">cytozip.bam module</a><ul>
@@ -239,13 +271,46 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.bam.html#cytozip.bam.name_sort_bam_to_deduped"><code class="docutils literal notranslate"><span class="pre">name_sort_bam_to_deduped()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l4"><a class="reference internal" href="../../cytozip.cohort.html">cytozip.cohort module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#why">Why</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex"><code class="docutils literal notranslate"><span class="pre">CohortIndex</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.build"><code class="docutils literal notranslate"><span class="pre">CohortIndex.build()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.build_from_entries"><code class="docutils literal notranslate"><span class="pre">CohortIndex.build_from_entries()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.close"><code class="docutils literal notranslate"><span class="pre">CohortIndex.close()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.dims_of"><code class="docutils literal notranslate"><span class="pre">CohortIndex.dims_of()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.is_fresh"><code class="docutils literal notranslate"><span class="pre">CohortIndex.is_fresh()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.load"><code class="docutils literal notranslate"><span class="pre">CohortIndex.load()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.raw_index_for_source"><code class="docutils literal notranslate"><span class="pre">CohortIndex.raw_index_for_source()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.rows_of_source"><code class="docutils literal notranslate"><span class="pre">CohortIndex.rows_of_source()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.source_index"><code class="docutils literal notranslate"><span class="pre">CohortIndex.source_index()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.specs"><code class="docutils literal notranslate"><span class="pre">CohortIndex.specs()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.tail_len"><code class="docutils literal notranslate"><span class="pre">CohortIndex.tail_len()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.CohortIndex.tails_for_dim0"><code class="docutils literal notranslate"><span class="pre">CohortIndex.tails_for_dim0()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.auto_czi_enabled"><code class="docutils literal notranslate"><span class="pre">auto_czi_enabled()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.catcz"><code class="docutils literal notranslate"><span class="pre">catcz()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.create_new_dim"><code class="docutils literal notranslate"><span class="pre">create_new_dim()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.czi_path_for"><code class="docutils literal notranslate"><span class="pre">czi_path_for()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.ensure_for_file"><code class="docutils literal notranslate"><span class="pre">ensure_for_file()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.forget_dir"><code class="docutils literal notranslate"><span class="pre">forget_dir()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.init_reader_from_index"><code class="docutils literal notranslate"><span class="pre">init_reader_from_index()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.load_file_chunks"><code class="docutils literal notranslate"><span class="pre">load_file_chunks()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.load_for"><code class="docutils literal notranslate"><span class="pre">load_for()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.prefetch_chunk_tails"><code class="docutils literal notranslate"><span class="pre">prefetch_chunk_tails()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.resolve_for_reader"><code class="docutils literal notranslate"><span class="pre">resolve_for_reader()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cohort.html#cytozip.cohort.write_czi_for"><code class="docutils literal notranslate"><span class="pre">write_czi_for()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../cytozip.cz.html">cytozip.cz module</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#virtual-offsets">Virtual offsets</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader"><code class="docutils literal notranslate"><span class="pre">Reader</span></code></a><ul>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.advise_sequential"><code class="docutils literal notranslate"><span class="pre">Reader.advise_sequential()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk2df"><code class="docutils literal notranslate"><span class="pre">Reader.chunk2df()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk2numpy"><code class="docutils literal notranslate"><span class="pre">Reader.chunk2numpy()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk_block_table"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_block_table()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk_info"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_info</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.chunk_offsets"><code class="docutils literal notranslate"><span class="pre">Reader.chunk_offsets()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.close"><code class="docutils literal notranslate"><span class="pre">Reader.close()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.detach"><code class="docutils literal notranslate"><span class="pre">Reader.detach()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.fetch"><code class="docutils literal notranslate"><span class="pre">Reader.fetch()</span></code></a></li>
@@ -256,6 +321,8 @@
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.get_ids_from_index"><code class="docutils literal notranslate"><span class="pre">Reader.get_ids_from_index()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.get_index_rows"><code class="docutils literal notranslate"><span class="pre">Reader.get_index_rows()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.get_records_by_ids_bytes"><code class="docutils literal notranslate"><span class="pre">Reader.get_records_by_ids_bytes()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.header_bytes"><code class="docutils literal notranslate"><span class="pre">Reader.header_bytes()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.prefetch_chunk_tails"><code class="docutils literal notranslate"><span class="pre">Reader.prefetch_chunk_tails()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.print_header"><code class="docutils literal notranslate"><span class="pre">Reader.print_header()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.query"><code class="docutils literal notranslate"><span class="pre">Reader.query()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.query_numpy"><code class="docutils literal notranslate"><span class="pre">Reader.query_numpy()</span></code></a></li>
@@ -267,6 +334,7 @@
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.reattach"><code class="docutils literal notranslate"><span class="pre">Reader.reattach()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.release_chunk"><code class="docutils literal notranslate"><span class="pre">Reader.release_chunk()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.seek"><code class="docutils literal notranslate"><span class="pre">Reader.seek()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.share_metadata_from"><code class="docutils literal notranslate"><span class="pre">Reader.share_metadata_from()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.summary_blocks"><code class="docutils literal notranslate"><span class="pre">Reader.summary_blocks()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.summary_chunks"><code class="docutils literal notranslate"><span class="pre">Reader.summary_chunks()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.Reader.tell"><code class="docutils literal notranslate"><span class="pre">Reader.tell()</span></code></a></li>
@@ -277,6 +345,7 @@
 </li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile"><code class="docutils literal notranslate"><span class="pre">RemoteFile</span></code></a><ul>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.close"><code class="docutils literal notranslate"><span class="pre">RemoteFile.close()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.prefetch_multi"><code class="docutils literal notranslate"><span class="pre">RemoteFile.prefetch_multi()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.read"><code class="docutils literal notranslate"><span class="pre">RemoteFile.read()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.seek"><code class="docutils literal notranslate"><span class="pre">RemoteFile.seek()</span></code></a></li>
 <li class="toctree-l6"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.RemoteFile.size"><code class="docutils literal notranslate"><span class="pre">RemoteFile.size</span></code></a></li>
@@ -304,7 +373,6 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.make_virtual_offset"><code class="docutils literal notranslate"><span class="pre">make_virtual_offset()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.open"><code class="docutils literal notranslate"><span class="pre">open()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.open1"><code class="docutils literal notranslate"><span class="pre">open1()</span></code></a></li>
-<li class="toctree-l5"><a class="reference internal" href="../../cytozip.cz.html#cytozip.cz.split_virtual_offset"><code class="docutils literal notranslate"><span class="pre">split_virtual_offset()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="../../cytozip.cz_accel.html">cytozip.cz_accel module</a><ul>
@@ -394,6 +462,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#design-notes">Design notes</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.covered_mask"><code class="docutils literal notranslate"><span class="pre">covered_mask()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata_array"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_array()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata_multiref"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_multiref()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.cz_to_anndata_sites"><code class="docutils literal notranslate"><span class="pre">cz_to_anndata_sites()</span></code></a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../cytozip.features.html#cytozip.features.load_blacklist"><code class="docutils literal notranslate"><span class="pre">load_blacklist()</span></code></a></li>
@@ -499,47 +568,73 @@
 
 <span class="sd">This module provides :func:`array2cz` for converting a per-sample</span>
 <span class="sd">methylation-array beta (and optionally detection p-value / intensity)</span>
-<span class="sd">matrix into the cytozip ``.cz`` columnar format.</span>
+<span class="sd">matrix into the cytozip ``.cz`` columnar format, :func:`read_manifest`</span>
+<span class="sd">for loading a probe manifest, and :func:`dequantize_cz` for reading</span>
+<span class="sd">quantized values back. The matching reader is</span>
+<span class="sd">:func:`cytozip.features.cz_to_anndata` (samples × probes AnnData).</span>
 
 <span class="sd">Input shape conventions</span>
 <span class="sd">-----------------------</span>
-<span class="sd">The function accepts a *long-format* DataFrame plus a probe *manifest*</span>
-<span class="sd">DataFrame:</span>
+<span class="sd">The function accepts a *long-format* DataFrame plus a probe *manifest*:</span>
 
 <span class="sd">* ``df`` (long): one row per (sample, probe). Required columns:</span>
 <span class="sd">  ``sample_id``, ``probe_id``, plus one or more value columns</span>
 <span class="sd">  (e.g. ``beta``, ``detection_p``).</span>
-<span class="sd">* ``manifest``: probe-level metadata, one row per probe. Required</span>
-<span class="sd">  columns: ``probe_id`` and ``chrom`` (used as the chunk key). Any</span>
-<span class="sd">  additional columns (``pos``, ``strand``, ``context``, ...) are written</span>
-<span class="sd">  to a single per-array reference ``.cz`` whose rows align 1:1 with</span>
-<span class="sd">  every per-sample data ``.cz``.</span>
+<span class="sd">* ``manifest``: probe-level metadata, one row per probe (a DataFrame or</span>
+<span class="sd">  a CSV / TSV path). Required columns: ``probe_id`` and ``chrom`` (used</span>
+<span class="sd">  as the chunk key); ``pos`` is strongly recommended. Illumina manifests</span>
+<span class="sd">  (``IlmnID`` / ``CHR`` / ``MAPINFO`` / ``Strand_FR``) must be renamed to</span>
+<span class="sd">  these names first.</span>
 
 <span class="sd">Output layout</span>
 <span class="sd">-------------</span>
-<span class="sd">For each sample, a per-sample ``&lt;sample_id&gt;&lt;ext&gt;`` is written under</span>
-<span class="sd">``output_dir`` containing only the value columns. Probes are sorted</span>
-<span class="sd">within each ``chrom`` chunk according to ``manifest`` order, so all</span>
-<span class="sd">per-sample files share the exact same row order and can be merged via</span>
-<span class="sd">:func:`cytozip.merge.merge_cz` (typically with ``agg=&#39;mean&#39;``) and</span>
-<span class="sd">read back via :func:`cytozip.features.cz_to_anndata`.</span>
+<span class="sd">``output_reference`` (recommended) writes the manifest as a per-array</span>
+<span class="sd">**reference** ``.cz`` -- the array analogue of the ``mm10_with_chrL.allc.cz``</span>
+<span class="sd">reference used by BS-seq pipelines:</span>
 
-<span class="sd">Optionally, ``output_reference`` writes the manifest as a row-aligned</span>
-<span class="sd">reference ``.cz``, equivalent to the ``mm10_with_chrL.allc.cz`` used</span>
-<span class="sd">by BS-seq pipelines, so :meth:`cytozip.cz.Reader.to_bgzip` can splice</span>
-<span class="sd">chrom/pos columns at export time.</span>
+<span class="sd">* columns ``ref_cols``: by default ``pos`` first, then ``probe_id``, then</span>
+<span class="sd">  every remaining manifest column (``strand``, ``context``, ...);</span>
+<span class="sd">  ``chrom`` is the chunk key;</span>
+<span class="sd">* probes sorted by ``sort_col`` (default ``pos``) within each chrom; that</span>
+<span class="sd">  column is also the reference&#39;s positional block index</span>
+<span class="sd">  (``Writer(sort_col=)``, O(log N) coordinate queries); ``pos`` is</span>
+<span class="sd">  delta-encoded (``delta_cols``, default ``pos_col``) for compression;</span>
+<span class="sd">* header ``message`` = the manifest file name (``manifest_name``).</span>
+
+<span class="sd">For each sample a per-sample ``&lt;sample_id&gt;&lt;ext&gt;`` is written under</span>
+<span class="sd">``output_dir`` containing only the value columns, in exactly the</span>
+<span class="sd">reference&#39;s row order, so :meth:`cytozip.cz.Reader.chunk2df` with</span>
+<span class="sd">``reference=``, :func:`cytozip.merge.merge_cz` (typically with</span>
+<span class="sd">``agg=&#39;mean&#39;``), :meth:`cytozip.cz.Writer.catcz`,</span>
+<span class="sd">:func:`cytozip.dmr.call_dmr_array` and</span>
+<span class="sd">:func:`cytozip.features.cz_to_anndata` treat them like reference-aligned</span>
+<span class="sd">BS-seq cells. Each per-sample header ``message`` is a JSON blob such as</span>
+<span class="sd">``{&quot;source&quot;:&quot;array2cz&quot;,&quot;quant&quot;:{&quot;beta&quot;:[&quot;B&quot;,0.0,1.0]},&quot;reference&quot;:&quot;/abs/EPIC.cz&quot;}``</span>
+<span class="sd">(``reference`` lets ``cz_to_anndata`` find the reference automatically).</span>
 
 <span class="sd">Float quantization</span>
 <span class="sd">------------------</span>
 <span class="sd">Methylation-array beta is a float in ``[0, 1]``. Stored as raw float32</span>
-<span class="sd">it compresses poorly. Set ``quantize_bits=8`` (or ``16``) to losslessly</span>
-<span class="sd">*linearly* quantize each value column to an integer with a stored</span>
+<span class="sd">it compresses poorly. Set ``quantize_bits=8`` (or ``16``) to</span>
+<span class="sd">*linearly* quantize each float value column to an integer with a stored</span>
 <span class="sd">``min``/``max``; the round-trip error is bounded by ``(max-min)/2^bits``</span>
-<span class="sd">(≈0.2% for 8 bits, ≈0.0008% for 16 bits over [0,1]). The scale</span>
-<span class="sd">parameters are recorded in the .cz header ``message`` field as a small</span>
-<span class="sd">JSON blob, e.g. ``{&quot;quant&quot;:{&quot;beta&quot;:[&quot;B&quot;,0.0,1.0]}}``.</span>
+<span class="sd">(≈0.4% for 8 bits, ≈0.0015% for 16 bits over [0,1]). The scale</span>
+<span class="sd">parameters are recorded under ``&quot;quant&quot;`` in the header ``message``</span>
+<span class="sd">(see above). Probes missing from a sample are ``NaN`` in float32</span>
+<span class="sd">columns, ``lo`` (= 0) in quantized columns and ``0`` in integer columns.</span>
 
-<span class="sd">Use :func:`dequantize_cz` to read a quantized .cz back to floats.</span>
+<span class="sd">Use :func:`dequantize_cz` to read a quantized chunk back to floats;</span>
+<span class="sd">:func:`cytozip.features.cz_to_anndata` dequantizes automatically.</span>
+
+<span class="sd">Example</span>
+<span class="sd">-------</span>
+<span class="sd">::</span>
+
+<span class="sd">    import cytozip as czip</span>
+<span class="sd">    paths = czip.array2cz(df, &quot;EPIC-8v2-0_A1.csv&quot;, output_dir=&quot;arr&quot;,</span>
+<span class="sd">                          output_reference=&quot;arr/EPIC-8v2.cz&quot;, quantize_bits=8)</span>
+<span class="sd">    ad = czip.cz_to_anndata(&quot;arr&quot;, output=&quot;beta.h5ad&quot;, return_adata=True)</span>
+<span class="sd">    # ad.X: (n_samples, n_probes) float32 beta; ad.var: probe_id / chrom / pos / ...</span>
 <span class="sd">&quot;&quot;&quot;</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -567,15 +662,24 @@
     <span class="k">if</span> <span class="n">bits</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_QUANT_FMT</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;bits must be 8 or 16, got </span><span class="si">{</span><span class="n">bits</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
     <span class="n">fmt</span><span class="p">,</span> <span class="n">vmax</span> <span class="o">=</span> <span class="n">_QUANT_FMT</span><span class="p">[</span><span class="n">bits</span><span class="p">]</span>
-    <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-    <span class="c1"># Clip then linearly scale.</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">arr</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">hi</span> <span class="o">&lt;=</span> <span class="n">lo</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;need hi &gt; lo, got lo=</span><span class="si">{</span><span class="n">lo</span><span class="si">}</span><span class="s2"> hi=</span><span class="si">{</span><span class="n">hi</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">scaled</span> <span class="o">=</span> <span class="p">(</span><span class="n">arr</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">vmax</span> <span class="o">/</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">))</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">scaled</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">scaled</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
     <span class="n">np_dtype</span> <span class="o">=</span> <span class="s1">&#39;&lt;u1&#39;</span> <span class="k">if</span> <span class="n">bits</span> <span class="o">==</span> <span class="mi">8</span> <span class="k">else</span> <span class="s1">&#39;&lt;u2&#39;</span>
-    <span class="k">return</span> <span class="n">scaled</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np_dtype</span><span class="p">)</span></div>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np_dtype</span><span class="p">)</span>
+    <span class="c1"># Slice-wise: the float64 clip / scale temporaries are bounded to one</span>
+    <span class="c1"># slice instead of three full-length copies of the input.</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span>
+    <span class="n">flat_in</span><span class="p">,</span> <span class="n">flat_out</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">out</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="n">vmax</span> <span class="o">/</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">s0</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">flat_in</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">step</span><span class="p">):</span>
+        <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">flat_in</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">step</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span>
+        <span class="n">arr</span> <span class="o">-=</span> <span class="n">lo</span>
+        <span class="n">arr</span> <span class="o">*=</span> <span class="n">scale</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">arr</span><span class="p">)</span>
+        <span class="n">flat_out</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">step</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span>
+    <span class="k">return</span> <span class="n">out</span></div>
 
 
 
@@ -586,22 +690,36 @@
     <span class="k">if</span> <span class="n">bits</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_QUANT_FMT</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;bits must be 8 or 16, got </span><span class="si">{</span><span class="n">bits</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
     <span class="n">_</span><span class="p">,</span> <span class="n">vmax</span> <span class="o">=</span> <span class="n">_QUANT_FMT</span><span class="p">[</span><span class="n">bits</span><span class="p">]</span>
-    <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">arr</span> <span class="o">*</span> <span class="p">((</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span> <span class="o">/</span> <span class="n">vmax</span><span class="p">)</span> <span class="o">+</span> <span class="n">lo</span></div>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span>
+    <span class="n">flat_in</span><span class="p">,</span> <span class="n">flat_out</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">out</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span> <span class="o">/</span> <span class="n">vmax</span>
+    <span class="k">for</span> <span class="n">s0</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">flat_in</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">step</span><span class="p">):</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">flat_in</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">step</span><span class="p">],</span> <span class="n">scale</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">flat_out</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">step</span><span class="p">],</span>
+                    <span class="n">casting</span><span class="o">=</span><span class="s1">&#39;unsafe&#39;</span><span class="p">)</span>
+        <span class="n">flat_out</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">step</span><span class="p">]</span> <span class="o">+=</span> <span class="n">lo</span>
+    <span class="k">return</span> <span class="n">out</span></div>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_parse_quant_message</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract ``{col: (storage_fmt, lo, hi)}`` from a Reader&#39;s header</span>
-<span class="sd">    ``message`` field, or ``{}`` if no quant metadata is present.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_parse_array_message</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Parse the JSON header ``message`` written by :func:`array2cz` into</span>
+<span class="sd">    a dict (``{}`` for a non-JSON / legacy message).&quot;&quot;&quot;</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">message</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">{}</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">meta</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
     <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">{}</span>
-    <span class="n">quant</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;quant&#39;</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">meta</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">meta</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">meta</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_parse_quant_message</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract ``{col: (storage_fmt, lo, hi)}`` from a Reader&#39;s header</span>
+<span class="sd">    ``message`` field, or ``{}`` if no quant metadata is present.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">quant</span> <span class="o">=</span> <span class="n">_parse_array_message</span><span class="p">(</span><span class="n">message</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;quant&#39;</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">quant</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">{}</span>
     <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
@@ -656,21 +774,44 @@
         <span class="s2">&quot;only numeric (int/float) value columns are supported&quot;</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_pack_struct_records</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">fmts</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Pack rows of ``df`` into a contiguous bytes buffer matching</span>
-<span class="sd">    ``&#39;&#39;.join(fmts)``. Uses numpy structured dtype for speed when</span>
-<span class="sd">    every field is a simple numeric scalar.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="n">_PACK_ROWS</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">18</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_iter_struct_records</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">fmts</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="n">_PACK_ROWS</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Yield the rows of ``df`` packed as bytes matching ``&#39;&#39;.join(fmts)``,</span>
+<span class="sd">    ``rows`` rows at a time (numpy structured dtype; every field a simple</span>
+<span class="sd">    numeric scalar), so neither the structured array nor its bytes copy is</span>
+<span class="sd">    ever built for the whole frame.&quot;&quot;&quot;</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.cz</span><span class="w"> </span><span class="kn">import</span> <span class="n">_NP_FMT_MAP</span>
     <span class="n">cols</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
-    <span class="c1"># All-numeric fast path via structured numpy.</span>
-    <span class="n">np_dtype</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">fmt</span><span class="p">,</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">fmts</span><span class="p">,</span> <span class="n">cols</span><span class="p">):</span>
-        <span class="n">np_dtype</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">col</span><span class="p">,</span> <span class="n">_NP_FMT_MAP</span><span class="p">[</span><span class="n">fmt</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]))</span>
-    <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np_dtype</span><span class="p">))</span>
-    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">cols</span><span class="p">:</span>
-        <span class="n">arr</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
-    <span class="k">return</span> <span class="n">arr</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
+    <span class="n">np_dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">([(</span><span class="n">col</span><span class="p">,</span> <span class="n">_NP_FMT_MAP</span><span class="p">[</span><span class="n">fmt</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+                         <span class="k">for</span> <span class="n">fmt</span><span class="p">,</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">fmts</span><span class="p">,</span> <span class="n">cols</span><span class="p">)])</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">s0</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">n</span> <span class="o">-</span> <span class="n">s0</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np_dtype</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">cols</span><span class="p">:</span>
+            <span class="n">arr</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">s0</span><span class="p">:</span><span class="n">s0</span> <span class="o">+</span> <span class="n">rows</span><span class="p">]</span>
+        <span class="k">yield</span> <span class="n">arr</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="read_manifest">
+<a class="viewcode-back" href="../../cytozip.array.html#cytozip.array.read_manifest">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_manifest</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">probe_col</span><span class="o">=</span><span class="s1">&#39;probe_id&#39;</span><span class="p">,</span> <span class="o">**</span><span class="n">read_kwargs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Read a probe manifest CSV / TSV (optionally gzipped) into a DataFrame.</span>
+
+<span class="sd">    The separator is inferred from the extension (``.csv`` → comma,</span>
+<span class="sd">    anything else → tab) unless ``sep=`` is given. Rows whose</span>
+<span class="sd">    ``probe_col`` is missing (e.g. Illumina ``[Controls]`` trailer lines)</span>
+<span class="sd">    are dropped.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">path</span><span class="p">[:</span><span class="o">-</span><span class="mi">3</span><span class="p">]</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.gz&#39;</span><span class="p">)</span> <span class="k">else</span> <span class="n">path</span>
+    <span class="n">read_kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">&#39;sep&#39;</span><span class="p">,</span> <span class="s1">&#39;,&#39;</span> <span class="k">if</span> <span class="n">base</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">&#39;.csv&#39;</span><span class="p">)</span> <span class="k">else</span> <span class="s1">&#39;</span><span class="se">\t</span><span class="s1">&#39;</span><span class="p">)</span>
+    <span class="n">man</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">read_kwargs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">probe_col</span> <span class="ow">in</span> <span class="n">man</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="n">man</span> <span class="o">=</span> <span class="n">man</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">man</span><span class="p">[</span><span class="n">probe_col</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">man</span></div>
+
 
 
 <div class="viewcode-block" id="array2cz">
@@ -689,6 +830,10 @@
     <span class="n">ext</span><span class="o">=</span><span class="s1">&#39;.cz&#39;</span><span class="p">,</span>
     <span class="n">sort_col</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">overwrite</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">manifest_name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">pos_col</span><span class="o">=</span><span class="s1">&#39;pos&#39;</span><span class="p">,</span>
+    <span class="n">ref_cols</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">delta_cols</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert a per-sample methylation-array matrix to .cz files.</span>
 
@@ -697,19 +842,25 @@
 <span class="sd">    df : pandas.DataFrame</span>
 <span class="sd">        Long-format data with columns ``sample_col``, ``probe_col``,</span>
 <span class="sd">        and every name in ``value_cols``.</span>
-<span class="sd">    manifest : pandas.DataFrame</span>
-<span class="sd">        Probe metadata with at least ``probe_col`` and ``chrom_col``.</span>
-<span class="sd">        All other columns are written to the per-array reference .cz</span>
-<span class="sd">        (when ``output_reference`` is given) and may include ``pos``,</span>
+<span class="sd">    manifest : pandas.DataFrame or str</span>
+<span class="sd">        Probe metadata with at least ``probe_col`` and ``chrom_col``, or</span>
+<span class="sd">        the path of a CSV / TSV holding it (read with</span>
+<span class="sd">        :func:`read_manifest`). ``probe_col`` and all other columns are</span>
+<span class="sd">        written to the per-array reference .cz (when</span>
+<span class="sd">        ``output_reference`` is given) and may include ``pos``,</span>
 <span class="sd">        ``strand``, ``context``, etc.</span>
 <span class="sd">    output_dir : str</span>
 <span class="sd">        Directory in which per-sample ``&lt;sample_id&gt;&lt;ext&gt;`` files are</span>
 <span class="sd">        written. Created if it does not exist.</span>
 <span class="sd">    output_reference : str, optional</span>
 <span class="sd">        Path to a per-array reference ``.cz`` (probe → chrom + extra</span>
-<span class="sd">        manifest columns). When set, all extra manifest columns</span>
-<span class="sd">        (everything except ``probe_col`` and ``chrom_col``) are written</span>
-<span class="sd">        here, row-aligned with every per-sample output.</span>
+<span class="sd">        manifest columns). When set, the manifest columns (``ref_cols``;</span>
+<span class="sd">        by default ``pos_col`` first, then ``probe_col``, then everything</span>
+<span class="sd">        else except ``chrom_col``) are written here, row-aligned with</span>
+<span class="sd">        every per-sample output, and the manifest file name is recorded</span>
+<span class="sd">        in its header ``message``. Each per-sample .cz also records this</span>
+<span class="sd">        path in its ``message`` so :func:`cytozip.features.cz_to_anndata`</span>
+<span class="sd">        can find it.</span>
 <span class="sd">    sample_col, probe_col, chrom_col : str</span>
 <span class="sd">        Column names in ``df`` / ``manifest``.</span>
 <span class="sd">    value_cols : tuple of str</span>
@@ -725,12 +876,34 @@
 <span class="sd">        for beta. Ignored when ``quantize_bits=None``.</span>
 <span class="sd">    ext : str</span>
 <span class="sd">        Output extension (default ``&#39;.cz&#39;``).</span>
-<span class="sd">    sort_col : str or None</span>
-<span class="sd">        Optional manifest column to sort probes within each chrom by</span>
-<span class="sd">        (typically ``&#39;pos&#39;``). When set, both per-sample and reference</span>
-<span class="sd">        outputs use this order.</span>
+<span class="sd">    sort_col : str, None or False</span>
+<span class="sd">        Manifest column probes are sorted by within each chrom (both</span>
+<span class="sd">        per-sample and reference outputs use this order) **and** the</span>
+<span class="sd">        reference&#39;s positional block index (``Writer(sort_col=...)``,</span>
+<span class="sd">        enabling O(log N) coordinate queries on the reference).</span>
+<span class="sd">        ``None`` (default): use ``pos_col`` when the manifest has it,</span>
+<span class="sd">        else keep the manifest order. ``False``: keep the manifest order</span>
+<span class="sd">        and write no positional index.</span>
 <span class="sd">    overwrite : bool</span>
 <span class="sd">        If True, existing per-sample files are overwritten.</span>
+<span class="sd">    manifest_name : str, optional</span>
+<span class="sd">        Name stored as the reference .cz header ``message`` (e.g.</span>
+<span class="sd">        ``&#39;EPIC-8v2-0_A1.csv&#39;``). Defaults to the manifest file&#39;s</span>
+<span class="sd">        basename when ``manifest`` is a path, else ``&#39;array2cz_ref&#39;``.</span>
+<span class="sd">    pos_col : str, default ``&#39;pos&#39;``</span>
+<span class="sd">        Manifest column holding the genomic position. Placed first in the</span>
+<span class="sd">        reference .cz and used as the default ``sort_col`` /</span>
+<span class="sd">        ``delta_cols``. Ignored when absent from the manifest.</span>
+<span class="sd">    ref_cols : list of str, optional</span>
+<span class="sd">        Explicit manifest columns (and order) for the reference .cz.</span>
+<span class="sd">        Default: ``[pos_col, probe_col] + &lt;remaining manifest columns&gt;``</span>
+<span class="sd">        (``chrom_col`` is the chunk key and never a column).</span>
+<span class="sd">    delta_cols : str, list of str, None or False</span>
+<span class="sd">        Reference columns stored with in-block delta encoding</span>
+<span class="sd">        (``Writer(delta_cols=...)``). ``None`` (default): ``pos_col``</span>
+<span class="sd">        when it is among the reference columns (positions are</span>
+<span class="sd">        monotonic within a chrom once sorted → small deltas → much</span>
+<span class="sd">        better compression); ``False`` / ``[]``: none.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -740,6 +913,11 @@
     <span class="c1"># ---- Validate inputs --------------------------------------------------</span>
     <span class="k">if</span> <span class="n">quantize_bits</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">quantize_bits</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_QUANT_FMT</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;quantize_bits must be 8 or 16, got </span><span class="si">{</span><span class="n">quantize_bits</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">)):</span>
+        <span class="n">manifest_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">manifest</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">manifest_name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">manifest_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">manifest_path</span><span class="p">)</span>
+        <span class="n">manifest</span> <span class="o">=</span> <span class="n">read_manifest</span><span class="p">(</span><span class="n">manifest_path</span><span class="p">,</span> <span class="n">probe_col</span><span class="o">=</span><span class="n">probe_col</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="n">sample_col</span><span class="p">,</span> <span class="n">probe_col</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;df missing required column </span><span class="si">{</span><span class="n">col</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
@@ -749,8 +927,32 @@
     <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="n">probe_col</span><span class="p">,</span> <span class="n">chrom_col</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">manifest</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;manifest missing required column </span><span class="si">{</span><span class="n">col</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">sort_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">sort_col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">manifest</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">sort_col</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">sort_col</span> <span class="o">=</span> <span class="n">pos_col</span> <span class="k">if</span> <span class="n">pos_col</span> <span class="ow">in</span> <span class="n">manifest</span><span class="o">.</span><span class="n">columns</span> <span class="k">else</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="n">sort_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">False</span> <span class="ow">and</span> <span class="n">sort_col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">manifest</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;manifest missing sort column </span><span class="si">{</span><span class="n">sort_col</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ref_cols</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">ref_cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">(</span><span class="n">pos_col</span><span class="p">,</span> <span class="n">probe_col</span><span class="p">)</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">manifest</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
+        <span class="n">ref_cols</span> <span class="o">+=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">manifest</span><span class="o">.</span><span class="n">columns</span>
+                     <span class="k">if</span> <span class="n">c</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ref_cols</span> <span class="ow">and</span> <span class="n">c</span> <span class="o">!=</span> <span class="n">chrom_col</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">ref_cols</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ref_cols</span><span class="p">)</span>
+        <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">ref_cols</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">manifest</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">missing</span> <span class="ow">or</span> <span class="n">chrom_col</span> <span class="ow">in</span> <span class="n">ref_cols</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;ref_cols must be manifest columns other than </span><span class="si">{</span><span class="n">chrom_col</span><span class="si">!r}</span><span class="s2">; &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;missing=</span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">delta_cols</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">delta_cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">pos_col</span><span class="p">]</span> <span class="k">if</span> <span class="n">pos_col</span> <span class="ow">in</span> <span class="n">ref_cols</span> <span class="k">else</span> <span class="p">[]</span>
+    <span class="k">elif</span> <span class="n">delta_cols</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+        <span class="n">delta_cols</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">delta_cols</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">delta_cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">delta_cols</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">delta_cols</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">delta_cols</span><span class="p">)</span>
+    <span class="n">bad</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">delta_cols</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ref_cols</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">bad</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;delta_cols </span><span class="si">{</span><span class="n">bad</span><span class="si">}</span><span class="s2"> not among reference columns </span><span class="si">{</span><span class="n">ref_cols</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 
     <span class="n">output_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">output_dir</span><span class="p">))</span>
     <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">output_dir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -759,7 +961,7 @@
     <span class="c1"># All per-sample outputs and the optional reference share this order</span>
     <span class="c1"># so chunk-aligned operations (catcz, merge_cz, fetch_chunk_bytes) work.</span>
     <span class="n">sort_keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">chrom_col</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">sort_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">sort_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">False</span><span class="p">:</span>
         <span class="n">sort_keys</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sort_col</span><span class="p">)</span>
     <span class="n">manifest</span> <span class="o">=</span> <span class="n">manifest</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">sort_keys</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s1">&#39;stable&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">chrom_groups</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">manifest</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">chrom_col</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
@@ -781,15 +983,21 @@
             <span class="n">formats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fmt</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">formats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_pick_storage_format</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">col</span><span class="p">]))</span>
-    <span class="n">msg_obj</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;quant&#39;</span><span class="p">:</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">quant_meta</span><span class="o">.</span><span class="n">items</span><span class="p">()}}</span> <span class="k">if</span> <span class="n">quant_meta</span> <span class="k">else</span> <span class="p">{}</span>
-    <span class="n">msg_str</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">msg_obj</span><span class="p">)</span> <span class="k">if</span> <span class="n">msg_obj</span> <span class="k">else</span> <span class="s1">&#39;array2cz&#39;</span>
 
     <span class="c1"># ---- Optional reference .cz (row-aligned probe metadata) -------------</span>
-    <span class="n">ref_extra_cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">manifest</span><span class="o">.</span><span class="n">columns</span>
-                      <span class="k">if</span> <span class="n">c</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="n">probe_col</span><span class="p">,</span> <span class="n">chrom_col</span><span class="p">)]</span>
-    <span class="k">if</span> <span class="n">output_reference</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ref_extra_cols</span><span class="p">:</span>
+    <span class="c1"># pos first, then probe id and the remaining manifest columns (chrom</span>
+    <span class="c1"># is the chunk key). The manifest file name goes into the header message.</span>
+    <span class="n">msg_obj</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;source&#39;</span><span class="p">:</span> <span class="s1">&#39;array2cz&#39;</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">quant_meta</span><span class="p">:</span>
+        <span class="n">msg_obj</span><span class="p">[</span><span class="s1">&#39;quant&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">quant_meta</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="k">if</span> <span class="n">output_reference</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">output_reference</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">output_reference</span><span class="p">))</span>
         <span class="n">_write_reference_cz</span><span class="p">(</span><span class="n">output_reference</span><span class="p">,</span> <span class="n">manifest</span><span class="p">,</span> <span class="n">chrom_col</span><span class="p">,</span>
-                            <span class="n">ref_extra_cols</span><span class="p">,</span> <span class="n">chrom_groups</span><span class="p">)</span>
+                            <span class="n">ref_cols</span><span class="p">,</span> <span class="n">chrom_groups</span><span class="p">,</span>
+                            <span class="n">message</span><span class="o">=</span><span class="n">manifest_name</span> <span class="ow">or</span> <span class="s1">&#39;array2cz_ref&#39;</span><span class="p">,</span>
+                            <span class="n">sort_col</span><span class="o">=</span><span class="n">sort_col</span><span class="p">,</span> <span class="n">delta_cols</span><span class="o">=</span><span class="n">delta_cols</span><span class="p">)</span>
+        <span class="n">msg_obj</span><span class="p">[</span><span class="s1">&#39;reference&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">output_reference</span>
+    <span class="n">msg_str</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">msg_obj</span><span class="p">)</span>
 
     <span class="c1"># ---- One pass per sample → per-sample .cz ----------------------------</span>
     <span class="n">out_paths</span> <span class="o">=</span> <span class="p">[]</span>
@@ -835,17 +1043,26 @@
         <span class="k">for</span> <span class="n">chrom</span><span class="p">,</span> <span class="n">mf_chrom</span> <span class="ow">in</span> <span class="n">chrom_groups</span><span class="p">:</span>
             <span class="n">chrom_idx</span> <span class="o">=</span> <span class="n">manifest_probe_to_pos</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mf_chrom</span><span class="p">[</span><span class="n">probe_col</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
             <span class="n">chrom_df</span> <span class="o">=</span> <span class="n">out_df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">chrom_idx</span><span class="p">]</span>
-            <span class="n">data</span> <span class="o">=</span> <span class="n">_pack_struct_records</span><span class="p">(</span><span class="n">chrom_df</span><span class="p">,</span> <span class="n">formats</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">data</span><span class="p">:</span>
-                <span class="n">writer</span><span class="o">.</span><span class="n">write_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">[</span><span class="n">chrom</span><span class="p">])</span>
+            <span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="n">_iter_struct_records</span><span class="p">(</span><span class="n">chrom_df</span><span class="p">,</span> <span class="n">formats</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">data</span><span class="p">:</span>
+                    <span class="n">writer</span><span class="o">.</span><span class="n">write_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">[</span><span class="n">chrom</span><span class="p">])</span>
         <span class="n">writer</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
         <span class="n">out_paths</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">out_path</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">out_paths</span></div>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_write_reference_cz</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">manifest</span><span class="p">,</span> <span class="n">chrom_col</span><span class="p">,</span> <span class="n">extra_cols</span><span class="p">,</span> <span class="n">chrom_groups</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Write the manifest as a row-aligned reference .cz.&quot;&quot;&quot;</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_reference_cz</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">manifest</span><span class="p">,</span> <span class="n">chrom_col</span><span class="p">,</span> <span class="n">extra_cols</span><span class="p">,</span> <span class="n">chrom_groups</span><span class="p">,</span>
+                        <span class="n">message</span><span class="o">=</span><span class="s1">&#39;array2cz_ref&#39;</span><span class="p">,</span> <span class="n">sort_col</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">delta_cols</span><span class="o">=</span><span class="p">()):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Write the manifest as a row-aligned reference .cz.</span>
+
+<span class="sd">    ``message`` (typically the manifest file name) is stored in the</span>
+<span class="sd">    header ``message`` field. ``sort_col`` (a column name, or ``False``)</span>
+<span class="sd">    and ``delta_cols`` (column names) are forwarded to</span>
+<span class="sd">    :class:`cytozip.cz.Writer`; both must be integer-format columns and</span>
+<span class="sd">    ``sort_col`` must be sorted within every chunk.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.cz</span><span class="w"> </span><span class="kn">import</span> <span class="n">_INTEGER_FMTS</span><span class="p">,</span> <span class="n">_NP_FMT_MAP</span>
     <span class="n">output</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">output</span><span class="p">))</span>
     <span class="c1"># Pick a struct format per extra column. Strings → &#39;&lt;N&gt;s&#39; with the</span>
     <span class="c1"># column-wide max byte length so we can pack with numpy structured.</span>
@@ -856,12 +1073,21 @@
             <span class="n">formats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_pick_storage_format</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="c1"># Treat as bytes; max length sets fixed width.</span>
-            <span class="n">max_len</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="nb">len</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">max_len</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="nb">len</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">)</span>
             <span class="n">formats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">max_len</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>
+    <span class="n">fmt_of</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">extra_cols</span><span class="p">,</span> <span class="n">formats</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">[</span><span class="n">sort_col</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">sort_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="n">delta_cols</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">fmt_of</span> <span class="ow">or</span> <span class="n">fmt_of</span><span class="p">[</span><span class="n">col</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_INTEGER_FMTS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;reference column </span><span class="si">{</span><span class="n">col</span><span class="si">!r}</span><span class="s2"> must be an integer column to be &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;used as sort_col / delta_cols (got format &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">fmt_of</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">col</span><span class="p">)</span><span class="si">!r}</span><span class="s2">; a float &#39;pos&#39; usually means missing &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;positions in the manifest)&quot;</span><span class="p">)</span>
 
     <span class="n">writer</span> <span class="o">=</span> <span class="n">Writer</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="n">formats</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">extra_cols</span><span class="p">),</span>
-                    <span class="n">chunk_dims</span><span class="o">=</span><span class="p">[</span><span class="n">chrom_col</span><span class="p">],</span> <span class="n">message</span><span class="o">=</span><span class="s1">&#39;array2cz_ref&#39;</span><span class="p">)</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">.cz</span><span class="w"> </span><span class="kn">import</span> <span class="n">_NP_FMT_MAP</span>
+                    <span class="n">chunk_dims</span><span class="o">=</span><span class="p">[</span><span class="n">chrom_col</span><span class="p">],</span> <span class="n">message</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">message</span><span class="p">),</span>
+                    <span class="n">sort_col</span><span class="o">=</span><span class="n">sort_col</span> <span class="k">if</span> <span class="n">sort_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">False</span> <span class="k">else</span> <span class="kc">False</span><span class="p">,</span>
+                    <span class="n">delta_cols</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">delta_cols</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">)</span>
     <span class="c1"># Packed (unaligned) structured dtype == struct &#39;&lt;&#39; + formats layout;</span>
     <span class="c1"># &#39;Ns&#39; fields are NUL-padded fixed-width bytes, like struct.pack.</span>
     <span class="n">np_dt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">([</span>

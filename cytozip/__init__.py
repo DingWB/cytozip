@@ -923,7 +923,7 @@ def _build_parser():
                    help='memory budget (e.g. 200G) used to cap --jobs; default 80%% of free RAM / cgroup headroom')
 
     # ---- call_peaks_bdg ------------------------------------------------------
-    p = sub.add_parser('call_peaks_bdg', help='Call peaks from methylation .cz via MACS3 bedGraph back-end (memory-efficient O(n_sites), coverage-controlled Poisson; signal is always unmeth=cov-mc)', formatter_class=_fmt)
+    p = sub.add_parser('call_peaks_bdg', help='Call hypomethylation peaks from a pseudobulk .cz (native numpy pileup, binomial minimum-effect test vs donut local background, bp-weighted BH q-values; signal is always unmeth=cov-mc)', formatter_class=_fmt)
     p.add_argument('-I', '--input', required=True, help='input .cz file (mc/cov)')
     p.add_argument('-r', '--reference', required=True, help='reference .cz file (pos/strand/context)')
     p.add_argument('-O', '--output', default=None, help='output directory for peak results')
@@ -931,12 +931,19 @@ def _build_parser():
     p.add_argument('--control', default='cov', choices=['cov', 'mc'], help='coverage-bias control (lambda) track (default cov)')
     p.add_argument('--index', default=None, help='index file for context filtering (e.g., CpG-only)')
     p.add_argument('--ext', type=int, default=300, help='bp each site count is spread over (pileup extension)')
-    p.add_argument('--method', default='ppois', help='macs3 bdgcmp score method (ppois/qpois/FE/logLR/...)')
-    p.add_argument('--cutoff', type=float, default=50.0, help='ppois score cutoff (-log10 p; default 50, tuned vs ATAC). Use ~1.2-1.4 for method=FE')
+    p.add_argument('--method', default='binom', choices=['binom', 'ppois', 'FE'], help='score: binom (default, -log10 binomial p of umc given cov), ppois (Poisson approximation) or FE (fold enrichment)')
+    p.add_argument('--cutoff', default='auto', help="score cutoff (-log10 p for binom/ppois; min fold enrichment for FE) or 'auto' = clip(mean coverage per CpG / 10, 2, 50), i.e. depth-adaptive. Ignored when --fdr is given")
+    p.add_argument('--fdr', type=float, default=None, help='pick the cutoff automatically at this bp-weighted BH q-value (e.g. 0.01); ~2x runtime')
+    p.add_argument('--delta', type=float, default=0.1, help='minimum effect size: test umc/cov <= bg_rate + delta (0 = pure significance test)')
     p.add_argument('--min_len', type=int, default=None, help='minimum peak length (default ext)')
     p.add_argument('--max_gap', type=int, default=None, help='max gap to merge peaks (default ext//2)')
     p.add_argument('--min_cov', type=int, default=1, help='minimum coverage to include a site')
-    p.add_argument('--llocal', type=int, default=10000, help='half-width (bp) of local-background window for the dynamic lambda; 0 disables (global rate only)')
+    p.add_argument('--cov_cap', type=int, default=None, help='down-scale sites deeper than this to cov_cap reads (umc fraction preserved)')
+    p.add_argument('--min_sites', type=int, default=2, help='minimum CpGs per peak (single-CpG peaks are mostly SNP/mapping artefacts)')
+    p.add_argument('--max_site_frac', type=float, default=0.75, help='drop peaks where one CpG contributes more than this fraction of the umc')
+    p.add_argument('--no_merge_strands', action='store_true', help='do not sum the two strand-sites of each CpG before pileup')
+    p.add_argument('--llocal', default='2000,10000,50000', help='comma-separated half-widths (bp) of local-background windows; background = max over scales and genome-wide rate; 0 = genome-wide only')
+    p.add_argument('--ring', type=int, default=1000, help='half-width (bp) of the central region excluded from each local window (donut background); 0 disables')
     p.add_argument('--blacklist', default=None, help='BED(.gz) of blacklist regions; overlapping peaks are dropped')
     p.add_argument('--keep_bdg', action='store_true', help='keep intermediate bedGraph tracks')
     p.add_argument('--mc_col', default=None, type=_col_or_index, help="mc column name (in .cz header['columns']) or 0-based index (default: first column)")
@@ -1679,9 +1686,15 @@ def main():
                        output=args.output, name=args.name,
                        control=args.control,
                        index=args.index, ext=args.ext, method=args.method,
-                       cutoff=args.cutoff, min_len=args.min_len,
+                       cutoff=args.cutoff if str(args.cutoff).lower() == 'auto' else float(args.cutoff),
+                       fdr=args.fdr, delta=args.delta,
+                       min_len=args.min_len,
                        max_gap=args.max_gap, min_cov=args.min_cov,
-                       llocal=args.llocal, blacklist=args.blacklist,
+                       cov_cap=args.cov_cap, min_sites=args.min_sites,
+                       max_site_frac=args.max_site_frac,
+                       merge_strands=not args.no_merge_strands,
+                       llocal=args.llocal, ring=args.ring,
+                       blacklist=args.blacklist,
                        keep_bdg=args.keep_bdg,
                        mc_col=mc_col, cov_col=cov_col, jobs=args.jobs,
                        max_mem=args.max_mem)

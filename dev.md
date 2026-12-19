@@ -785,9 +785,15 @@ sphinx-quickstart
 
 # cd docs
 # vim index.html: <meta http-equiv="refresh" content="0; url=./build/html/index.html" />
-# make sure the env that has sphinx 7.x + recommonmark is active (NOT base conda)
-# conda activate /home/x-wding2/Software/conda/m3c
+# make sure the env that has sphinx 7.x + recommonmark + pandoc is active (NOT base conda);
+# without it `make html` aborts with "PandocMissing" on the first notebook
+conda activate /home/x-wding2/Software/conda/m3c
 # setting - pages: deploy from branch -> Github Actions
+# (pages.yml uploads the whole docs/ dir, so the built docs/build/html must be committed + pushed)
+#
+# To add a tutorial: drop a .ipynb or .md into notebooks/ (markdown is rendered by
+# recommonmark; the dir is symlinked into source/ below) and list it in
+# docs/source/index.rst under the right toctree, e.g. `notebooks/array2cz_User_Guide`.
 cd docs
 rm -rf build
 ln -sfn ~/Projects/Github/cytozip/notebooks source/notebooks
@@ -797,8 +803,9 @@ rm -rf source/notebooks
 cd ..
 ls
 ls docs
+git add docs && git commit -m "update docs" && git push
 
-# after modifying cz_viewer.html
+# after modifying ONLY cz_viewer.html (no full rebuild needed)
 cp docs/source/_static/cz_viewer.html docs/build/html/_static/
 
 vim .nojekyll #create empty file

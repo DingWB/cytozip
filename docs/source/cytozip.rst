@@ -10,6 +10,7 @@ Submodules
    cytozip.allc
    cytozip.array
    cytozip.bam
+   cytozip.cohort
    cytozip.cz
    cytozip.cz_accel
    cytozip.dataloader

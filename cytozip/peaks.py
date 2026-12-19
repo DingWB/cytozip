@@ -639,38 +639,146 @@ def _joint_pileup(pos, sig, csig, half):
     return uniq[:-1], uniq[1:], cum_sig, cum_cov
 
 
-def _peak_score(treat, lam, method):
-    """Per-segment enrichment score of ``treat`` pileup against ``lam``.
+def _log10_poisson_sf(k, lam, max_terms=2000, rtol=1e-12):
+    """``-log10 P(X >= k)`` for ``X ~ Poisson(lam)``, without float64 underflow.
 
-    ``'ppois'`` returns the MACS3-equivalent ``-log10 P(X >= treat)`` for
-    ``X ~ Poisson(lam)`` (upper tail), computed vectorised via scipy's
-    ``poisson.logsf`` (``gammaincc`` under the hood: ``O(1)`` per element
-    regardless of pileup depth — this is what replaces the slow per-segment
-    ``macs3 bdgcmp``). ``'FE'`` returns the linear fold enrichment
-    ``treat / lam``.
+    ``scipy.stats.poisson.logsf`` evaluates ``log(gammainc(k, lam))`` and
+    returns ``-inf`` once the tail probability drops below ~1e-308 (i.e.
+    ``-log10 p`` > ~308). On deep pseudobulks a large fraction of segments
+    sits in that regime, so every such peak used to collapse onto one capped
+    value and became unrankable. For those elements the tail is instead
+    summed in log space, the way MACS3 does it::
+
+        P(X >= k) = pmf(k) * (1 + lam/(k+1) + lam^2/((k+1)(k+2)) + ...)
+
+    The series is only needed when ``k >> lam`` (that is the only way to
+    underflow), where its ratios shrink quickly; any remainder after
+    ``max_terms`` is closed with a geometric tail.
     """
+    from scipy.special import gammaln
+    from scipy.stats import poisson
+    k = np.asarray(k, dtype=np.float64)
+    lam = np.asarray(lam, dtype=np.float64)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        # P(X >= k) = P(X > k-1) = sf(k-1); k is integer-valued.
+        out = -poisson.logsf(k - 1, lam) / np.log(10.0)
+    bad = ~np.isfinite(out)
+    if not bad.any():
+        return out
+    kk = k[bad]
+    ll = np.maximum(lam[bad], 1e-300)
+    logpmf = kk * np.log(ll) - ll - gammaln(kk + 1.0)
+    term = np.ones_like(kk)
+    total = np.ones_like(kk)
+    j = 1.0
+    for _ in range(max_terms):
+        term = term * ll / (kk + j)
+        total += term
+        j += 1.0
+        if term.max() < rtol:
+            break
+    r = ll / (kk + j)
+    # Geometric closure of whatever is left (ratios keep decreasing, so this
+    # slightly over-estimates the remainder, i.e. is conservative).
+    total += term * r / np.maximum(1.0 - r, 1e-12)
+    out[bad] = -(logpmf + np.log(total)) / np.log(10.0)
+    return out
+
+
+def _log10_binom_sf(k, n, p, max_terms=5000, rtol=1e-12):
+    """``-log10 P(X >= k)`` for ``X ~ Binomial(n, p)``, underflow-safe.
+
+    Same strategy as :func:`_log10_poisson_sf`: scipy's ``binom.logsf`` where
+    it is finite, otherwise the upper tail is summed in log space starting
+    from ``pmf(k)``::
+
+        P(X >= k) = pmf(k) * (1 + r_1 + r_1 r_2 + ...),
+        r_j = (n-k-j+1)/(k+j) * p/(1-p)
+
+    which converges fast whenever ``k`` is well above ``n p`` (the only way
+    the tail can underflow). ``n`` and ``k`` may be non-integer (coverage-
+    capped pileups); the gamma-function pmf handles that.
+    """
+    from scipy.special import gammaln
+    from scipy.stats import binom
+    k = np.asarray(k, dtype=np.float64)
+    n = np.asarray(n, dtype=np.float64)
+    p = np.clip(np.asarray(p, dtype=np.float64), 1e-12, 1 - 1e-12)
+    kk = np.minimum(k, n)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        out = -binom.logsf(np.ceil(kk) - 1, np.round(n), p) / np.log(10.0)
+    bad = ~np.isfinite(out) | (k > n)
+    out[k > n] = 0.0          # impossible under the model: no evidence
+    bad &= k <= n
+    if not bad.any():
+        return out
+    kb, nb, pb = kk[bad], n[bad], p[bad]
+    logpmf = (gammaln(nb + 1) - gammaln(kb + 1) - gammaln(nb - kb + 1)
+              + kb * np.log(pb) + (nb - kb) * np.log1p(-pb))
+    odds = pb / (1.0 - pb)
+    term = np.ones_like(kb)
+    total = np.ones_like(kb)
+    j = 1.0
+    for _ in range(max_terms):
+        ratio = np.maximum(nb - kb - j + 1.0, 0.0) / (kb + j) * odds
+        term = term * ratio
+        total += term
+        j += 1.0
+        if term.max() < rtol:
+            break
+    out[bad] = -(logpmf + np.log(total)) / np.log(10.0)
+    return out
+
+
+def _peak_score(treat, cov, rate, method, delta=0.0):
+    """Per-segment enrichment score of the ``treat`` (umc) pileup.
+
+    ``cov`` is the aligned coverage pileup and ``rate`` the local background
+    unmethylation rate, so the expected umc is ``cov * rate``. ``delta`` is a
+    **minimum effect size**: the null hypothesis tested is
+    ``f <= rate + delta`` (``f`` = umc / cov in the window) rather than
+    ``f <= rate``. With ``delta = 0`` the score is a pure significance test
+    and, on deep pseudobulks, grows without bound for tiny enrichments;
+    with ``delta > 0`` it converges to an effect-size test as coverage grows.
+
+    Methods: ``'binom'`` (default) — ``-log10 P(X >= umc)`` for
+    ``X ~ Binomial(cov, rate + delta)``; ``'ppois'`` — the MACS3-style
+    Poisson approximation ``X ~ Poisson(cov * (rate + delta))``; ``'FE'`` —
+    the linear fold enrichment ``umc / (cov * rate)``. All are vectorised and
+    underflow-safe (:func:`_log10_binom_sf`, :func:`_log10_poisson_sf`).
+    """
+    p0 = np.minimum(np.asarray(rate, dtype=np.float64) + delta, 1.0 - 1e-9)
+    if method == 'binom':
+        return _log10_binom_sf(treat, cov, p0)
     if method == 'ppois':
-        from scipy.stats import poisson
-        # P(X >= k) = P(X > k-1) = sf(k-1); treat is integer-valued.
-        sc = -poisson.logsf(treat - 1, lam) / np.log(10.0)
-        sc[~np.isfinite(sc)] = 3100.0  # cap extreme significance
-        return sc
+        return _log10_poisson_sf(treat, np.maximum(cov, 1.0) * p0)
     if method in ('FE', 'fe'):
+        lam = np.maximum(cov, 1.0) * np.asarray(rate, dtype=np.float64)
         return treat / np.maximum(lam, 1e-9)
     raise ValueError(
-        "native call_peaks_bdg supports method 'ppois' or 'FE'; "
+        "native call_peaks_bdg supports method 'binom', 'ppois' or 'FE'; "
         f"got {method!r}")
 
 
-def _peaks_from_scores(chrom, seg_s, seg_e, score, treat, lam,
-                       cutoff, min_len, max_gap):
+def _peaks_from_scores(chrom, seg_s, seg_e, score, treat, cov, rate,
+                       cutoff, min_len, max_gap, sites=None, min_sites=1,
+                       max_site_frac=1.0):
     """Threshold scored segments into peaks (per chromosome).
 
     Segments with ``score >= cutoff`` are merged across coordinate gaps
     ``<= max_gap``; runs shorter than ``min_len`` are dropped. For each peak
     the summit is the max-score segment, from which fold enrichment and the
-    summit offset are recorded. Returns a DataFrame (columns ``chrom, start,
-    end, summit_score, fe, offset``) or ``None`` when no peak passes.
+    summit offset are recorded.
+
+    ``sites`` is an optional ``(pos, umc, cov)`` triple of the per-site
+    counts (already coverage-capped). When given, each peak also reports
+    ``n_sites`` (CpGs inside it), ``umc``/``cov`` (summed over those sites),
+    ``frac`` (= umc/cov), ``bg_rate`` (local background rate at the summit),
+    ``delta`` (= frac - bg_rate) and ``max_site_frac`` (largest share of the
+    peak's umc contributed by a single site); peaks with fewer than
+    ``min_sites`` sites or ``max_site_frac`` above the threshold are dropped
+    (single-CpG "peaks" — typically C>T SNPs or mapping artefacts — are the
+    dominant false-positive class). Returns a DataFrame or ``None``.
     """
     on = score >= cutoff
     if not on.any():
@@ -679,7 +787,8 @@ def _peaks_from_scores(chrom, seg_s, seg_e, score, treat, lam,
     e = seg_e[on]
     sc = score[on]
     tv = treat[on]
-    lv = lam[on]
+    cv = cov[on]
+    rv = rate[on]
     # New peak wherever the gap to the previous on-segment exceeds max_gap.
     new = np.empty(s.size, dtype=bool)
     new[0] = True
@@ -687,7 +796,7 @@ def _peaks_from_scores(chrom, seg_s, seg_e, score, treat, lam,
         new[1:] = (s[1:] - e[:-1]) > max_gap
     grp = np.cumsum(new) - 1
     df = pd.DataFrame({'grp': grp, 's': s, 'e': e, 'sc': sc,
-                       'tv': tv, 'lv': lv, 'mid': (s + e) // 2})
+                       'tv': tv, 'cv': cv, 'rv': rv, 'mid': (s + e) // 2})
     g = df.groupby('grp', sort=False)
     start = g['s'].min().to_numpy()
     end = g['e'].max().to_numpy()
@@ -695,37 +804,74 @@ def _peaks_from_scores(chrom, seg_s, seg_e, score, treat, lam,
     ssc = summit['sc'].to_numpy()
     smid = summit['mid'].to_numpy()
     stv = summit['tv'].to_numpy()
-    slv = summit['lv'].to_numpy()
+    scv = summit['cv'].to_numpy()
+    srv = summit['rv'].to_numpy()
     keep = (end - start) >= min_len
+
+    n_sites = np.zeros(start.size, dtype=np.int64)
+    p_umc = np.zeros(start.size, dtype=np.float64)
+    p_cov = np.zeros(start.size, dtype=np.float64)
+    p_max = np.zeros(start.size, dtype=np.float64)
+    if sites is not None:
+        pos, umc_s, cov_s = sites
+        lo = np.searchsorted(pos, start, side='left')
+        hi = np.searchsorted(pos, end, side='left')
+        n_sites = hi - lo
+        cu = np.concatenate([[0.0], np.cumsum(umc_s, dtype=np.float64)])
+        cc = np.concatenate([[0.0], np.cumsum(cov_s, dtype=np.float64)])
+        p_umc = cu[hi] - cu[lo]
+        p_cov = cc[hi] - cc[lo]
+        # Largest single-site umc inside each peak (segment-wise reduceat).
+        has = n_sites > 0
+        if has.any():
+            mx = np.array([umc_s[a:b].max() if b > a else 0.0
+                           for a, b in zip(lo[has], hi[has])], dtype=np.float64)
+            p_max[has] = mx / np.maximum(p_umc[has], 1e-9)
+        keep &= n_sites >= min_sites
+        keep &= p_max <= max_site_frac
     if not keep.any():
         return None
-    start, end = start[keep], end[keep]
-    ssc, smid = ssc[keep], smid[keep]
-    stv, slv = stv[keep], slv[keep]
+    frac = p_umc / np.maximum(p_cov, 1e-9)
     return pd.DataFrame({
         'chrom': chrom,
-        'start': start.astype(np.int64),
-        'end': end.astype(np.int64),
-        'summit_score': ssc,
-        'fe': stv / np.maximum(slv, 1e-9),
-        'offset': np.maximum(0, smid - start).astype(np.int64),
+        'start': start[keep].astype(np.int64),
+        'end': end[keep].astype(np.int64),
+        'summit_score': ssc[keep],
+        'fe': stv[keep] / np.maximum(scv[keep] * srv[keep], 1e-9),
+        'offset': np.maximum(0, smid[keep] - start[keep]).astype(np.int64),
+        'n_sites': n_sites[keep],
+        'umc': p_umc[keep],
+        'cov': p_cov[keep],
+        'frac': frac[keep],
+        'bg_rate': srv[keep],
+        'delta': frac[keep] - srv[keep],
+        'max_site_frac': p_max[keep],
     })
 
 
-def _local_rate(seg_s, seg_e, tval, cval, r_global, llocal, binsize=1000):
-    """Per-segment local background unmeth rate over a +/-``llocal`` window.
+def _local_rate(seg_s, seg_e, tval, cval, r_global, llocal, binsize=1000,
+                ring=0):
+    """Per-segment local background unmeth rate (dynamic lambda).
 
     Methylation analogue of MACS3's dynamic local lambda. The umc (``tval``)
-    and coverage (``cval``) pileups are integrated into ``binsize`` bins, a
-    moving window of width ~``llocal`` gives local ``sum(umc)/sum(cov)``, and
-    the result is floored at the genome-wide rate ``r_global`` (background is
-    never below genome-wide). Scoring a region against this instead of the
-    global rate suppresses peaks that merely sit inside broadly hypomethylated
-    domains. ``seg_*`` are the *contiguous* joint-pileup segments, so their
-    boundaries form a strictly increasing breakpoint set usable by ``interp``.
+    and coverage (``cval``) pileups are integrated into ``binsize`` bins and,
+    for every scale ``w`` in ``llocal`` (one int or a sequence of half-widths
+    in bp), the local rate ``sum(umc)/sum(cov)`` is taken over the window
+    ``[x-w, x+w]`` **excluding** the central ``[x-ring, x+ring]`` (a "donut"
+    background, so a broad hypomethylated element — e.g. a CpG-island
+    promoter — does not inflate its own background and suppress itself).
+    The background is the **maximum** over all scales and the genome-wide
+    rate ``r_global`` (MACS3's ``max(lambda_BG, lambda_1k, lambda_5k,
+    lambda_10k)`` logic): a region must stand out against *every*
+    neighbourhood scale, which rejects peaks that merely sit inside broadly
+    hypomethylated domains. ``seg_*`` are the *contiguous* joint-pileup
+    segments, so their boundaries form a strictly increasing breakpoint set
+    usable by ``interp``.
     """
+    scales = [int(x) for x in (llocal if isinstance(llocal, (list, tuple))
+                                 else [llocal]) if x and int(x) > 0]
     L = int(seg_e[-1])
-    if L <= 0 or llocal <= 0:
+    if L <= 0 or not scales:
         return np.full(seg_s.shape, r_global, dtype=np.float64)
     n = L // binsize + 1
     # Cumulative bp-weighted integrals at segment breakpoints, then sampled at
@@ -739,17 +885,28 @@ def _local_rate(seg_s, seg_e, tval, cval, r_global, llocal, binsize=1000):
     edges = np.arange(0, (n + 1) * binsize, binsize, dtype=np.int64)
     u_bin = np.diff(np.interp(edges, xb, Fu))
     c_bin = np.diff(np.interp(edges, xb, Fc))
-    w = max(1, int(round(llocal / binsize)))
     cu = np.concatenate([[0.0], np.cumsum(u_bin)])
     cc = np.concatenate([[0.0], np.cumsum(c_bin)])
     nb = u_bin.size
     ar = np.arange(nb)
-    lo = np.clip(ar - w // 2, 0, nb)
-    hi = np.clip(ar + w // 2 + 1, 0, nb)
-    u_win = cu[hi] - cu[lo]
-    c_win = cc[hi] - cc[lo]
-    rate_bin = np.where(c_win > 0, u_win / np.maximum(c_win, 1e-9), r_global)
-    rate_bin = np.maximum(rate_bin, r_global)
+
+    def window_sums(half_bins):
+        lo = np.clip(ar - half_bins, 0, nb)
+        hi = np.clip(ar + half_bins + 1, 0, nb)
+        return cu[hi] - cu[lo], cc[hi] - cc[lo]
+
+    rb = int(round(ring / binsize)) if ring and ring > 0 else -1
+    u_ring, c_ring = window_sums(rb) if rb >= 0 else (0.0, 0.0)
+    rate_bin = np.full(nb, r_global, dtype=np.float64)
+    for w in scales:
+        hb = max(1, int(round(w / binsize)))
+        if rb >= hb:
+            continue                      # ring swallows the whole window
+        u_win, c_win = window_sums(hb)
+        u_out = u_win - u_ring
+        c_out = c_win - c_ring
+        r_w = np.where(c_out > 0, u_out / np.maximum(c_out, 1e-9), r_global)
+        rate_bin = np.maximum(rate_bin, r_w)
     bidx = np.clip(((seg_s + seg_e) // 2) // binsize, 0, nb - 1)
     return rate_bin[bidx]
 
@@ -779,44 +936,119 @@ def _blacklist_mask(df, bl_path):
     return mask
 
 
+SCORE_HIST_RES = 10        # histogram bins per score unit (0.1 resolution)
+SCORE_HIST_MAX = 20000     # scores above this are pooled in the last bin
+
+
+def _apply_cov_cap(mc, cov, cov_cap):
+    """Down-scale deep sites to ``cov_cap`` reads (umc fraction preserved)."""
+    if not cov_cap or cov_cap <= 0:
+        return mc, cov
+    scale = np.minimum(1.0, cov_cap / np.maximum(cov, 1))
+    mc_c = np.rint(mc * scale).astype(mc.dtype)
+    cov_c = np.minimum(cov, cov_cap).astype(cov.dtype)
+    return mc_c, cov_c
+
+
+def _merge_adjacent_sites(pos, mc, cov):
+    """Sum counts of sites at consecutive positions (``pos[i+1] == pos[i]+1``).
+
+    For a CpG context index the two strands of one CpG are reported as two
+    sites 1 bp apart; merging them makes ``n_sites``/``max_site_frac`` count
+    *CpGs* rather than strand-sites (otherwise a single CpG trivially passes
+    ``min_sites=2`` and ``max_site_frac=0.5``). Counts are assigned to the
+    first position of each run.
+    """
+    if pos.size < 2:
+        return pos, mc, cov
+    new = np.empty(pos.size, dtype=bool)
+    new[0] = True
+    new[1:] = np.diff(pos) != 1
+    grp = np.cumsum(new) - 1
+    return (pos[new], np.bincount(grp, weights=mc).astype(mc.dtype),
+            np.bincount(grp, weights=cov).astype(cov.dtype))
+
+
+def _score_histogram(score, seglen):
+    """bp-weighted histogram of segment scores at ``1/SCORE_HIST_RES`` steps."""
+    b = np.minimum((np.maximum(score, 0.0) * SCORE_HIST_RES).astype(np.int64),
+                   SCORE_HIST_MAX * SCORE_HIST_RES)
+    return np.bincount(b, weights=seglen.astype(np.float64),
+                       minlength=SCORE_HIST_MAX * SCORE_HIST_RES + 1)
+
+
+def _score_to_qvalue_map(hist):
+    """MACS3-style bp-weighted Benjamini-Hochberg: ``-log10 q`` per score bin.
+
+    Every bp of pileup is a test; ``hist[i]`` is the number of bp whose
+    ``-log10 p`` fell into bin ``i``. For a bin with score ``s``,
+    ``q = p * N / rank`` where ``rank`` is the bp count with score ``>= s``;
+    the result is made monotone (non-increasing in p) like BH.
+    """
+    total = hist.sum()
+    if total <= 0:
+        return np.zeros_like(hist)
+    scores = np.arange(hist.size) / SCORE_HIST_RES
+    rank = np.cumsum(hist[::-1])[::-1]           # bp with score >= bin
+    with np.errstate(divide='ignore'):
+        q = scores - np.log10(total) + np.log10(np.maximum(rank, 1.0))
+    q = np.where(hist > 0, q, np.nan)
+    # Enforce monotonicity from the top: q(s) = min over s' >= s.
+    q_rev = np.fmin.accumulate(np.where(np.isnan(q[::-1]), np.inf, q[::-1]))
+    q = q_rev[::-1]
+    q = np.where(np.isinf(q), 0.0, q)
+    return np.maximum(q, 0.0)
+
+
 def _bdg_chrom_worker(dim, cz_path, ref_path, index_path, mc_col, cov_col,
                       min_cov, half, control, r, method, cutoff, min_len,
-                      max_gap, keep_bdg, output, name, llocal=10000):
+                      max_gap, keep_bdg, output, name, llocal=10000,
+                      ring=1000, delta=0.1, cov_cap=None, min_sites=2,
+                      max_site_frac=0.75, merge_strands=True, want_hist=True):
     """Worker: pileup, score and call peaks for one chromosome.
 
     Opens its own readers (process-safe), builds the joint umc/coverage pileup
-    for ``dim``, scores each segment against the global-rate lambda and
-    thresholds it into peaks. Returns ``(chrom, frame_or_None,
-    treat_bdg_or_None, score_bdg_or_None)``; the bdg pieces are written only
-    when ``keep_bdg``. Used by :func:`call_peaks_bdg`.
+    for ``dim``, scores each segment against the local-rate background with
+    the minimum-effect test and thresholds it into peaks. Returns ``(chrom,
+    frame_or_None, treat_bdg_or_None, score_bdg_or_None, score_hist)``; the
+    bdg pieces are written only when ``keep_bdg``, the bp-weighted score
+    histogram (for genome-wide q-values) only when ``want_hist``. Used by
+    :func:`call_peaks_bdg`.
     """
     # Per-chrom worker reads one chrom's full data+ref chunk -> sequential;
     # the context index is a small ID lookup -> random.
     reader = Reader(cz_path, mmap_advise="sequential")
     ref_reader = Reader(ref_path, mmap_advise="sequential")
     index_reader = Reader(index_path, mmap_advise="random") if index_path else None
+    hist = None
     try:
         chrom = dim[0]
         loaded = _load_chrom_sites(reader, ref_reader, index_reader, dim,
                                    mc_col, cov_col, min_cov, dtype=np.int64)
         if loaded is None:
-            return chrom, None, None, None
+            return chrom, None, None, None, hist
         pos, mc, cov = loaded
+        if merge_strands:
+            pos, mc, cov = _merge_adjacent_sites(pos, mc, cov)
+        mc, cov = _apply_cov_cap(mc, cov, cov_cap)
         sig = cov - mc  # unmethylated count = ATAC-like signal
         csig = cov if control == 'cov' else mc
         jp = _joint_pileup(pos, sig, csig, half)
         if jp is None:
-            return chrom, None, None, None
+            return chrom, None, None, None, hist
         seg_s, seg_e, tval, cval = jp
-        # Local background rate on the full (contiguous) pileup, then subset.
-        rate_full = _local_rate(seg_s, seg_e, tval, cval, r, llocal)
+        # Local (donut, multi-scale) background rate on the full contiguous
+        # pileup, then subset to segments that can hold a peak.
+        rate_full = _local_rate(seg_s, seg_e, tval, cval, r, llocal, ring=ring)
         keep = tval > 0  # peaks can only live where umc pileup > 0
         if not keep.any():
-            return chrom, None, None, None
+            return chrom, None, None, None, hist
         seg_s, seg_e = seg_s[keep], seg_e[keep]
         tval, cval = tval[keep], cval[keep]
-        lam = np.maximum(cval, 1.0) * rate_full[keep]  # expected umc pileup
-        score = _peak_score(tval, lam, method)
+        rate = rate_full[keep]
+        score = _peak_score(tval, cval, rate, method, delta=delta)
+        if want_hist:
+            hist = _score_histogram(score, seg_e - seg_s)
         treat_path = score_path = None
         if keep_bdg:
             treat_path = os.path.join(output, f'{name}.{chrom}.treat.bdg')
@@ -827,9 +1059,11 @@ def _bdg_chrom_worker(dim, cz_path, ref_path, index_path, mc_col, cov_col,
             pd.DataFrame({'c': chrom, 's': seg_s, 'e': seg_e,
                           'v': np.round(score, 5)}).to_csv(
                 score_path, sep='\t', header=False, index=False)
-        frame = _peaks_from_scores(chrom, seg_s, seg_e, score, tval, lam,
-                                   cutoff, min_len, max_gap)
-        return chrom, frame, treat_path, score_path
+        frame = _peaks_from_scores(chrom, seg_s, seg_e, score, tval, cval, rate,
+                                   cutoff, min_len, max_gap,
+                                   sites=(pos, sig, cov), min_sites=min_sites,
+                                   max_site_frac=max_site_frac)
+        return chrom, frame, treat_path, score_path, hist
     finally:
         reader.close()
         ref_reader.close()
@@ -839,11 +1073,13 @@ def _bdg_chrom_worker(dim, cz_path, ref_path, index_path, mc_col, cov_col,
 
 def call_peaks_bdg(input=None, reference=None, output=None, name='peaks',
                    control='cov', index=None,
-                   ext=300, method='ppois', cutoff=2,
-                   min_len=None, max_gap=None, min_cov=1, llocal=10000,
+                   ext=300, method='binom', cutoff='auto', fdr=None, delta=0.1,
+                   min_len=None, max_gap=None, min_cov=1, cov_cap=None,
+                   min_sites=2, max_site_frac=0.75, merge_strands=True,
+                   llocal=(2000, 10000, 50000), ring=1000,
                    blacklist=None, keep_bdg=False, mc_col=None, cov_col=None,
                    jobs=1, max_mem=None):
-    """Call peaks from a methylation .cz (native vectorised Poisson).
+    """Call peaks from a methylation .cz (native vectorised binomial test).
 
     Like :func:`call_peaks`, the signal is always the **unmethylated count**
     ``umc = cov - mc`` (CpG hypomethylation = open chromatin); ``mc`` is never
@@ -881,15 +1117,22 @@ def call_peaks_bdg(input=None, reference=None, output=None, name='peaks',
     enrichment**, corrected for coverage / cytosine-density bias.
 
     .. note::
-       The default ``cutoff=50`` and ``llocal=10000`` were tuned by
-       benchmarking against matched ATAC-seq peaks (precision/recall/Jaccard
-       vs open chromatin); they roughly maximise agreement on deep snm3C
-       pseudobulks. Because the fold-enrichment (``signalValue``) rarely
-       exceeds ~2x, ``method='FE'`` cutoffs must instead be small (e.g.
-       1.2-1.4). For ``ppois`` the ``-log10 p`` is depth-inflated, so raise
-       ``cutoff`` (e.g. 60-100) for stricter, higher-precision peaks or lower
-       it (e.g. 20-30) for higher recall; pairing with a ``blacklist`` further
-       improves reliability.
+       **Why the extra filters.** Benchmarked against matched ATAC-seq on a
+       deep snm3C pseudobulk (STR D2_MSN), the plain Poisson significance
+       test with ``min_len = ext`` produced ~50% peaks without ATAC support.
+       Two artefacts dominated: (i) single-CpG peaks (20% of calls, 13%
+       ATAC support; typically C>T SNPs that look 100% unmethylated), and
+       (ii) depth-inflated p-values (1.2x enrichments scoring ``-log10 p``
+       in the hundreds, so a fixed ``cutoff`` means something different at
+       every depth). Hence the defaults ``min_sites=2`` (CpGs, strands
+       merged), ``max_site_frac=0.75``, the minimum-effect ``delta=0.1``
+       binomial test,
+       the donut multi-scale background, and the ``fdr`` option that derives
+       the cutoff from genome-wide q-values instead of a magic number.
+       On chr21 of that benchmark these defaults move precision from 0.47
+       to 0.72 at recall 0.62 -> 0.49 (F1 0.54 -> 0.58). Pass ``blacklist``
+       for ENCODE-blacklist filtering (7% of raw calls on hg38 fell into it
+       vs 0.5% for ATAC).
 
     How this differs from :func:`call_peaks` in practice:
 
@@ -913,19 +1156,65 @@ def call_peaks_bdg(input=None, reference=None, output=None, name='peaks',
     ext : int
         Extension (bp) each site's count is spread over (default 300).
     method : str
-        Score method: ``'ppois'`` (default, ``-log10`` Poisson p-value) or
-        ``'FE'`` (linear fold enrichment ``treat/lambda``).
-    cutoff : float
-        Score cutoff. For ``ppois`` this is ``-log10(p)`` (default 50, tuned
-        against ATAC); for ``FE`` it is the minimum fold enrichment.
+        Score method: ``'binom'`` (default; ``-log10`` binomial upper-tail
+        p-value of the umc pileup given the coverage pileup), ``'ppois'``
+        (the older Poisson approximation) or ``'FE'`` (linear fold
+        enrichment ``umc / (cov * rate)``).
+    cutoff : float or ``'auto'``
+        Score cutoff (``-log10 p`` for ``binom``/``ppois``, minimum fold
+        enrichment for ``FE``). ``'auto'`` (default) derives it from the
+        pseudobulk depth measured in pass 1: ``clip(mean_cov / 10, 2, 50)``
+        where ``mean_cov`` is the mean coverage per CpG (strands merged). The
+        ``-log10 p`` of a fixed effect size grows linearly with coverage, so
+        a depth-proportional cutoff keeps the *effective* detection
+        threshold constant: on 31 BG subclasses (4x-3000x) the F1-optimal
+        cutoff vs ATAC was ~2 below ~40x, ~5 at 80x and 50 from ~500x on,
+        whereas a fixed 50 halved recall on shallow pseudobulks. Ignored
+        when ``fdr`` is given.
+    fdr : float or None
+        If set (e.g. ``0.01``), choose the score cutoff automatically from a
+        genome-wide bp-weighted Benjamini-Hochberg q-value (MACS3-style)
+        so that peaks satisfy ``q <= fdr``. Costs a second pass over the
+        data (roughly 2x runtime). Either way the per-peak ``qValue``
+        column (``-log10 q`` at the summit) is filled.
+    delta : float
+        Minimum effect size (default 0.1): the null tested is
+        ``umc/cov <= bg_rate + delta`` instead of ``<= bg_rate``. On deep
+        pseudobulks a plain significance test flags 1.1-1.2x enrichments
+        with ``-log10 p`` in the hundreds; ``delta`` makes the score
+        converge to an effect-size test as coverage grows. ``0`` restores
+        the pure significance test.
     min_len : int or None
-        Minimum peak length; ``None`` -> ``ext``.
+        Minimum peak length; ``None`` -> ``ext``. (Raising it to ``2*ext``
+        removes single-CpG peaks but also the narrow 2-CpG footprints inside
+        many real ATAC peaks; use ``min_sites`` for that instead.)
     max_gap : int or None
         Maximum gap to merge nearby peaks; ``None`` -> ``ext // 2``.
-    llocal : int
-        Half-width (bp) of the local-background window for the dynamic lambda
-        (default 10000). ``0`` disables it and uses the genome-wide rate only
-        (the old behaviour, which over-calls on deep data).
+    cov_cap : int or None
+        Per-site coverage cap: sites deeper than this are down-scaled to
+        ``cov_cap`` reads (umc fraction preserved) before pileup, so one
+        very deep CpG cannot dominate a window. ``None`` disables.
+    min_sites : int
+        Minimum number of cytosines (CpGs when ``merge_strands``) inside a
+        peak (default 2). Single-CpG peaks are mostly C>T SNPs / mapping
+        artefacts: in the D2_MSN benchmark they were 20% of all calls with
+        13% ATAC support.
+    max_site_frac : float
+        Drop peaks in which a single site contributes more than this
+        fraction of the peak's total umc (default 0.75).
+    merge_strands : bool
+        Sum the two strand-sites of each CpG (positions 1 bp apart) before
+        pileup so that ``min_sites``/``max_site_frac`` count CpGs, not
+        strands (default True).
+    llocal : int or sequence of int
+        Half-width(s) in bp of the local-background windows (default
+        ``(2000, 10000, 50000)``). The background rate is the maximum over
+        all scales and the genome-wide rate; ``0``/empty uses the genome-
+        wide rate only.
+    ring : int
+        Half-width (bp) of the central region excluded from every local
+        window (donut background; default 1000), so a broad hypomethylated
+        element does not raise its own background. ``0`` disables.
     blacklist : str or None
         Optional BED(.gz) of blacklist regions (e.g. ENCODE); peaks
         overlapping any interval are dropped and the survivors renumbered.
@@ -945,7 +1234,12 @@ def call_peaks_bdg(input=None, reference=None, output=None, name='peaks',
     Returns
     -------
     str
-        Path to the output ``<name>_peaks.narrowPeak`` file.
+        Path to the output ``<name>_peaks.narrowPeak`` file. A companion
+        ``<name>_peaks.tsv`` carries the same peaks with the extra columns
+        ``n_sites, umc, cov, frac, bg_rate, delta, max_site_frac``,
+        ``<name>_score2q.tsv`` the score -> ``-log10 q`` mapping and
+        ``<name>_params.json`` the parameters actually used (including the
+        depth-derived cutoff, mean coverage and global rate).
     """
     if control not in ('cov', 'mc'):
         raise ValueError(f"control must be 'cov' or 'mc'; got {control!r}")
@@ -987,18 +1281,32 @@ def call_peaks_bdg(input=None, reference=None, output=None, name='peaks',
         min_len = ext
     if max_gap is None:
         max_gap = ext // 2
+    if isinstance(llocal, str):
+        llocal = [int(x) for x in llocal.split(',') if x.strip()]
+    llocal = tuple(llocal) if isinstance(llocal, (list, tuple)) else (int(llocal),)
     narrowpeak = os.path.join(output, f'{name}_peaks.narrowPeak')
+    companion = os.path.join(output, f'{name}_peaks.tsv')
+    auto_cutoff = isinstance(cutoff, str)
+    if auto_cutoff and cutoff.lower() != 'auto':
+        raise ValueError(f"cutoff must be a number or 'auto'; got {cutoff!r}")
+    if not auto_cutoff:
+        cutoff = float(cutoff)
 
     # ---- Pass 1: global unmethylation rate r = sum(umc) / sum(cov) ----
     # r scales the coverage pileup into the expected-signal (lambda) track.
     total_sig = 0.0
     total_cov = 0.0
+    total_sites = 0
     for dim in reader.chunk_key2offset:
         loaded = _load_chrom_sites(reader, ref_reader, index_reader, dim,
                                    mc_col, cov_col, min_cov, dtype=np.int64)
         if loaded is None:
             continue
-        _, mc, cov = loaded
+        pos, mc, cov = loaded
+        if merge_strands:
+            pos, mc, cov = _merge_adjacent_sites(pos, mc, cov)
+        mc, cov = _apply_cov_cap(mc, cov, cov_cap)
+        total_sites += int(cov.size)
         total_sig += float((cov - mc).sum())
         total_cov += float((cov if control == 'cov' else mc).sum())
         reader.release_chunk(dim)
@@ -1011,7 +1319,12 @@ def call_peaks_bdg(input=None, reference=None, output=None, name='peaks',
         raise ValueError(
             "no signal after filtering; check context index / min_cov.")
     r = total_sig / total_cov
-    logger.info(f"global unmeth rate r = {r:.4g} (lambda = cov pileup * r)")
+    mean_cov = total_cov / max(total_sites, 1)
+    logger.info(f"global unmeth rate r = {r:.4g}; {total_sites} CpGs covered, "
+                f"mean coverage {mean_cov:.1f}x")
+    if auto_cutoff:
+        cutoff = float(np.clip(mean_cov / 10.0, 2.0, 50.0))
+        logger.info(f"cutoff='auto' -> {cutoff:.1f} (= clip(mean_cov/10, 2, 50))")
 
     # ---- Pass 2: per-chromosome pileup -> Poisson score -> peak calls ----
     # Each chromosome is independent (pileup + vectorised scipy.poisson.logsf),
@@ -1028,31 +1341,55 @@ def call_peaks_bdg(input=None, reference=None, output=None, name='peaks',
 
     wargs = dict(cz_path=cz_path, ref_path=ref_path, index_path=idx_path,
                  mc_col=mc_col, cov_col=cov_col, min_cov=min_cov, half=half,
-                 control=control, r=r, method=method, cutoff=cutoff,
-                 min_len=min_len, max_gap=max_gap, keep_bdg=keep_bdg,
-                 output=output, name=name, llocal=llocal)
+                 control=control, r=r, method=method, min_len=min_len,
+                 max_gap=max_gap, output=output, name=name, llocal=llocal,
+                 ring=ring, delta=delta, cov_cap=cov_cap, min_sites=min_sites,
+                 max_site_frac=max_site_frac, merge_strands=merge_strands)
 
-    results = {}
     if jobs and jobs > 1:
         jobs = _cap_chrom_workers(jobs, cz_path, max_mem, "peak-call worker")
-    if jobs and jobs > 1:
-        from concurrent.futures import ProcessPoolExecutor, as_completed
-        with ProcessPoolExecutor(max_workers=jobs) as ex:
-            futs = {ex.submit(_bdg_chrom_worker, dim, **wargs): dim
-                    for dim in dims}
-            for fut in as_completed(futs):
-                chrom, frame, tp, sp = fut.result()
-                results[chrom] = (frame, tp, sp)
-    else:
-        for dim in dims:
-            chrom, frame, tp, sp = _bdg_chrom_worker(dim, **wargs)
-            results[chrom] = (frame, tp, sp)
-            logger.debug(f"  {chrom}: done")
+
+    def run_pass(cutoff_, keep_bdg_, want_hist_):
+        results = {}
+        kw = dict(wargs, cutoff=cutoff_, keep_bdg=keep_bdg_, want_hist=want_hist_)
+        if jobs and jobs > 1:
+            from concurrent.futures import ProcessPoolExecutor, as_completed
+            with ProcessPoolExecutor(max_workers=jobs) as ex:
+                futs = {ex.submit(_bdg_chrom_worker, dim, **kw): dim
+                        for dim in dims}
+                for fut in as_completed(futs):
+                    res = fut.result()
+                    results[res[0]] = res[1:]
+        else:
+            for dim in dims:
+                res = _bdg_chrom_worker(dim, **kw)
+                results[res[0]] = res[1:]
+                logger.debug(f"  {dim[0]}: done")
+        return results
+
+    hist_total = None
+    if fdr is not None:
+        # Pass 2a: score histogram only -> genome-wide q-values -> cutoff.
+        pre = run_pass(np.inf, False, True)
+        hist_total = sum((v[3] for v in pre.values() if v[3] is not None),
+                         np.zeros(SCORE_HIST_MAX * SCORE_HIST_RES + 1))
+        qmap = _score_to_qvalue_map(hist_total)
+        target = -np.log10(float(fdr))
+        ok = np.flatnonzero(qmap >= target)
+        if ok.size == 0:
+            raise ValueError(f"no score reaches q <= {fdr}; relax --fdr")
+        cutoff = float(ok[0]) / SCORE_HIST_RES
+        logger.info(f"fdr={fdr}: score cutoff = {cutoff:.2f} (-log10 q >= {target:.2f})")
+    results = run_pass(cutoff, keep_bdg, hist_total is None)
+    if hist_total is None:
+        hist_total = sum((v[3] for v in results.values() if v[3] is not None),
+                         np.zeros(SCORE_HIST_MAX * SCORE_HIST_RES + 1))
+    qmap = _score_to_qvalue_map(hist_total)
 
     peak_frames = []
     treat_pieces, score_pieces = [], []
     for dim in dims:
-        frame, tp, sp = results.get(dim[0], (None, None, None))
+        frame, tp, sp, _h = results.get(dim[0], (None, None, None, None))
         if frame is not None and len(frame):
             peak_frames.append(frame)
         if tp:
@@ -1066,37 +1403,63 @@ def call_peaks_bdg(input=None, reference=None, output=None, name='peaks',
         _concat_files(score_pieces,
                       os.path.join(output, f'{name}.{method}.bdg'))
 
+    # score -> q table (every 0.1 score unit that has pileup).
+    nz = np.flatnonzero(hist_total > 0)
+    pd.DataFrame({'score': nz / SCORE_HIST_RES, 'bp': hist_total[nz].astype(np.int64),
+                  'neg_log10_q': np.round(qmap[nz], 4)}).to_csv(
+        os.path.join(output, f'{name}_score2q.tsv'), sep='\t', index=False)
+
     # ---- Assemble the narrowPeak (BED6+4): clean header, real name/score ----
     cols = ['chrom', 'start', 'end', 'name', 'score', 'strand',
             'signalValue', 'pValue', 'qValue', 'peak']
+    extra = ['n_sites', 'umc', 'cov', 'frac', 'bg_rate', 'delta', 'max_site_frac']
     if peak_frames:
         allpk = pd.concat(peak_frames, ignore_index=True)
         n = len(allpk)
+        ssc = allpk['summit_score'].to_numpy()
+        qbin = np.minimum((np.maximum(ssc, 0) * SCORE_HIST_RES).astype(np.int64),
+                          SCORE_HIST_MAX * SCORE_HIST_RES)
+        is_p = method in ('binom', 'ppois')
         out = pd.DataFrame({
             'chrom': allpk['chrom'].to_numpy(),
             'start': allpk['start'].to_numpy(),
             'end': allpk['end'].to_numpy(),
             'name': [f'{name}_peak_{i}' for i in range(1, n + 1)],
             # UCSC display score, 0-1000; the real value is in pValue below.
-            'score': np.minimum(
-                (allpk['summit_score'].to_numpy() * 10).astype(np.int64), 1000),
+            'score': np.minimum((ssc * 10).astype(np.int64), 1000),
             'strand': '.',
             'signalValue': np.round(allpk['fe'].to_numpy(), 5),
-            'pValue': (np.round(allpk['summit_score'].to_numpy(), 5)
-                       if method == 'ppois' else -1), # -log10 p-value
-            'qValue': -1,  # genome-wide BH not computed on this route
+            'pValue': np.round(ssc, 5) if is_p else -1,      # -log10 p
+            'qValue': np.round(qmap[qbin], 5) if is_p else -1,  # -log10 q (bp-weighted BH)
             'peak': allpk['offset'].to_numpy(),
         })
+        for c in extra:
+            out[c] = allpk[c].to_numpy()
+        for c in ['umc', 'cov']:
+            out[c] = np.round(out[c], 1)
+        for c in ['frac', 'bg_rate', 'delta', 'max_site_frac']:
+            out[c] = np.round(out[c], 4)
     else:
-        out = pd.DataFrame(columns=cols)
+        out = pd.DataFrame(columns=cols + extra)
     if blacklist and len(out):
         bl_path = os.path.abspath(os.path.expanduser(blacklist))
         m = _blacklist_mask(out, bl_path)
         logger.info(f"blacklist: dropping {int(m.sum())} / {len(out)} peaks")
         out = out[~m].reset_index(drop=True)
         out['name'] = [f'{name}_peak_{i}' for i in range(1, len(out) + 1)]
+    import json
+    with open(os.path.join(output, f'{name}_params.json'), 'w') as fh:
+        json.dump({'input': cz_path, 'method': method, 'cutoff': float(cutoff),
+                   'cutoff_auto': bool(auto_cutoff), 'fdr': fdr, 'delta': delta,
+                   'ext': ext, 'min_len': min_len, 'max_gap': max_gap,
+                   'min_cov': min_cov, 'cov_cap': cov_cap, 'min_sites': min_sites,
+                   'max_site_frac': max_site_frac, 'merge_strands': merge_strands,
+                   'llocal': list(llocal), 'ring': ring, 'blacklist': blacklist,
+                   'global_unmeth_rate': r, 'n_cpg_covered': total_sites,
+                   'mean_cov': mean_cov, 'n_peaks': int(len(out))}, fh, indent=1)
     # No track line: a bare narrowPeak loads cleanly everywhere.
     out.to_csv(narrowpeak, sep='\t', header=True, index=False, columns=cols)
-    logger.info(f"{len(out)} peaks written to: {narrowpeak}")
+    out.to_csv(companion, sep='\t', header=True, index=False, columns=cols + extra)
+    logger.info(f"{len(out)} peaks written to: {narrowpeak} (+ {companion})")
     return narrowpeak
 

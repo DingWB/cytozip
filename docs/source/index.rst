@@ -22,6 +22,7 @@ cytozip
    notebooks/dnam
    notebooks/python_api
    notebooks/call_dmr
+   notebooks/array2cz_User_Guide
 
 .. toctree::
    :maxdepth: 2
