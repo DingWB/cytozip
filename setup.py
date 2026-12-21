@@ -229,6 +229,7 @@ setup(
     # Install with: pip install cytozip[pivot]
     extras_require={
         'pivot': ['fast-fisher'],
+        'mhap': ['isal', 'pyarrow', 'matplotlib'],
     },
     include_package_data=True,
     # Only ship data files that live INSIDE the cytozip/ package. The

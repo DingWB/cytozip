@@ -33,6 +33,10 @@ _LAZY_EXPORTS = {
     'mc_summary': 'merge', 'context_counts': 'merge',
     # bam.py — BAM → .cz
     'bam_to_cz': 'bam',
+    # mhap.py — .mhb binary mHap (read-level haplotype) format
+    'MhbReader': 'mhap', 'MhbWriter': 'mhap', 'MhapRecords': 'mhap', 'read_mhap': 'mhap',
+    'mhap_to_mhb': 'mhap', 'mhb_to_mhap': 'mhap', 'merge_mhb': 'mhap', 'downsample_mhb': 'mhap',
+    'mhb_to_cz': 'mhap', 'tanghulu': 'mhap', 'r2_heatmap': 'mhap', 'binary_matrix': 'mhap',
     'name_sort_bam_to_deduped': 'bam',
     # features.py — feature aggregation / anndata
     'cz_to_anndata': 'features', 'parse_features': 'features',
@@ -1313,7 +1317,154 @@ def _build_parser():
     p.add_argument('-j', '--jobs', type=int, default=1,
                    help='parallel .cz readers / per-sample threads')
 
+    # ---- mhap.py: `czip mhap <command>` — the .mhb binary mHap (read-level haplotype) format
+    p = sub.add_parser('mhap', help='mHap read-level haplotypes: .mhap.gz <-> .mhb, view, merge, downsample, call to .cz, plots',
+                       formatter_class=_fmt)
+    mhap_sub = p.add_subparsers(dest='mhap_cmd',
+                                help='to_mhb | to_mhap | view | merge | downsample | to_cz | tanghulu | r2')
+    p = mhap_sub.add_parser('to_mhb', help='Convert text .mhap(.gz) to the binary .mhb format', formatter_class=_fmt)
+    p.add_argument('-I', '--input', required=True, help='input .mhap.gz / .mhap (glob or comma separated list for many)')
+    p.add_argument('-O', '--output', default=None, help='output .mhb (default: input with .mhb; ignored for many inputs)')
+    p.add_argument('--outdir', default=None, help='output directory (default: beside the input); the file name is the input name with .mhb')
+    p.add_argument('--context', default=None, help="site context stored in the header ('CG' / 'CH'; default from the file name)")
+    p.add_argument('--reference', default='', help='reference genome label stored in the header')
+    p.add_argument('--message', default='', help='free text stored in the header')
+    p.add_argument('--level', type=int, default=3, help='deflate level (isal 0-3, zlib 1-9)')
+    p.add_argument('-j', '--jobs', type=int, default=1, help='parallel conversions for many inputs')
+
+    p = mhap_sub.add_parser('to_mhap', help='Convert binary .mhb back to bgzipped, tabix-indexed .mhap.gz', formatter_class=_fmt)
+    p.add_argument('-I', '--input', required=True, help='input .mhb (glob or comma separated list for many)')
+    p.add_argument('-O', '--output', default=None, help='output .mhap.gz (default: input with .mhap.gz)')
+    p.add_argument('--outdir', default=None, help='output directory (default: beside the input)')
+    p.add_argument('--no_tabix', action='store_true', help='do not build the .tbi index')
+    p.add_argument('-j', '--jobs', type=int, default=1, help='parallel conversions for many inputs')
+
+    p = mhap_sub.add_parser('merge', help='Merge per-cell .mhb files into one pseudobulk .mhb (counts summed)', formatter_class=_fmt)
+    p.add_argument('-I', '--input', required=True, help='glob, directory or comma separated list of .mhb files')
+    p.add_argument('-O', '--output', required=True, help='output .mhb')
+    p.add_argument('-j', '--jobs', type=int, default=8, help='worker processes')
+    p.add_argument('--records_per_task', type=int, default=10_000_000, help='records per (chromosome, window) task; ~200 B each in memory')
+    p.add_argument('--max_mem', default=None, help="memory budget of all workers, e.g. '150G' (default: 80%% of the free / cgroup memory)")
+    p.add_argument('--chroms', type=_csv_str, default=None, help='output chromosome order (comma separated)')
+    p.add_argument('--message', default='', help='free text stored in the header')
+    p.add_argument('--level', type=int, default=3, help='deflate level')
+
+    p = mhap_sub.add_parser('downsample', help='Downsample a .mhb file to a target number of reads (exact, without replacement)', formatter_class=_fmt)
+    p.add_argument('-I', '--input', required=True, help='input .mhb')
+    p.add_argument('-n', '--n_reads', type=int, required=True, help='target total reads (sum of counts)')
+    p.add_argument('-O', '--output', default=None, help='output .mhb (default: overwrite the input)')
+    p.add_argument('--seed', type=int, default=0, help='random seed')
+
+    p = mhap_sub.add_parser('to_cz', help='Call per-site methylation from .mhb haplotypes into a reference-aligned .cz (mode mc_cov)', formatter_class=_fmt)
+    p.add_argument('-O', '--output', required=True, help='output .cz')
+    p.add_argument('-r', '--reference', required=True, help='reference .cz built with `czip build_ref` from the mapping genome')
+    p.add_argument('--cg', default=None, help='CG .mhb of the cell / pseudobulk')
+    p.add_argument('--ch', default=None, help='CH .mhb of the cell / pseudobulk')
+    p.add_argument('--count_fmt', choices=['B', 'H', 'I', 'Q'], default='B', help='struct code of mc / cov (B: uint8, clipped at 255)')
+    p.add_argument('--chroms', default=None, help='chromosomes to write (comma separated or a chrom size file; default: all of the reference)')
+
+    p = mhap_sub.add_parser('tanghulu', help='Read-level lollipop plot of a region (mHapSuite tanghulu)', formatter_class=_fmt)
+    p.add_argument('-I', '--input', required=True, help='.mhb file')
+    p.add_argument('-r', '--region', required=True, help="region 'chr1:1000-2000' (1-based inclusive)")
+    p.add_argument('--reference', required=True, help='reference .cz (site positions)')
+    p.add_argument('-O', '--output', required=True, help='figure path (.pdf / .png)')
+    p.add_argument('--max_reads', type=int, default=100, help='maximum rows')
+    p.add_argument('--no_merge', action='store_true', help='one row per read instead of one row per record with its count')
+    p.add_argument('--strand', choices=['+', '-'], default=None, help='only this strand (CH files have strand-specific sites)')
+    p.add_argument('--equal_spacing', action='store_true', help='equal distances between sites instead of genomic coordinates')
+
+    p = mhap_sub.add_parser('r2', help='Pairwise co-methylation r^2 heatmap of a region (mHapSuite R2)', formatter_class=_fmt)
+    p.add_argument('-I', '--input', required=True, help='.mhb file (pseudobulk recommended)')
+    p.add_argument('-r', '--region', required=True, help="region 'chr1:1000-2000' (1-based inclusive)")
+    p.add_argument('--reference', required=True, help='reference .cz (site positions)')
+    p.add_argument('-O', '--output', required=True, help='figure path (.pdf / .png)')
+    p.add_argument('--matrix', default=None, help='also write the r^2 matrix as TSV')
+    p.add_argument('--strand', choices=['+', '-'], default=None, help='only this strand')
+    p.add_argument('--min_pairs', type=int, default=4, help='minimum reads covering a site pair')
+
+    p = mhap_sub.add_parser('view', help='Print a .mhb file or region as mhap text', formatter_class=_fmt)
+    p.add_argument('-I', '--input', required=True, help='input .mhb')
+    p.add_argument('-r', '--region', default=None, help="region 'chr1:1000-2000' (1-based inclusive, as tabix)")
+    p.add_argument('--info', action='store_true', help='print header and per-chromosome counts instead of records')
+
     return parser
+
+
+def _run_mhap(parser, args):
+    """Dispatch of `czip mhap <command>`."""
+    sub = getattr(args, 'mhap_cmd', None)
+    if sub is None:
+        parser.parse_args(['mhap', '--help'])
+        return
+    if sub == 'to_mhb':
+        from .mhap import mhap_to_mhb, list_inputs
+        files = list_inputs(args.input, exts=('.mhap.gz', '.mhap'))
+        if not files:
+            raise SystemExit(f'czip mhap to_mhb: no .mhap(.gz) file matches {args.input}')
+        kw = dict(context=args.context, reference=args.reference, message=args.message, level=args.level,
+                  outdir=args.outdir)
+        if len(files) == 1 and args.output:
+            print(mhap_to_mhb(files[0], args.output, **{k: v for k, v in kw.items() if k != 'outdir'}))
+        else:
+            from concurrent.futures import ProcessPoolExecutor
+            with ProcessPoolExecutor(max(1, min(args.jobs, len(files)))) as pool:
+                for out in pool.map(_mhap2mhb_one, files, [kw] * len(files), chunksize=4):
+                    print(out)
+    elif sub == 'to_mhap':
+        from .mhap import mhb_to_mhap, list_inputs
+        files = list_inputs(args.input, exts=('.mhb',))
+        if not files:
+            raise SystemExit(f'czip mhap to_mhap: no .mhb file matches {args.input}')
+        if len(files) == 1 and args.output:
+            print(mhb_to_mhap(files[0], args.output, tabix=not args.no_tabix))
+        else:
+            from concurrent.futures import ProcessPoolExecutor
+            with ProcessPoolExecutor(max(1, min(args.jobs, len(files)))) as pool:
+                for out in pool.map(_mhb2mhap_one, files, [not args.no_tabix] * len(files),
+                                    [args.outdir] * len(files), chunksize=4):
+                    print(out)
+    elif sub == 'merge':
+        from .mhap import merge_mhb
+        merge_mhb(args.input, args.output, cpu=args.jobs, records_per_task=args.records_per_task,
+                  max_mem=args.max_mem, chroms=args.chroms, message=args.message, level=args.level)
+    elif sub == 'downsample':
+        from .mhap import downsample_mhb
+        downsample_mhb(args.input, args.n_reads, seed=args.seed, output=args.output)
+    elif sub == 'to_cz':
+        from .mhap import mhb_to_cz
+        print(mhb_to_cz(args.output, args.reference, cg_mhb=args.cg, ch_mhb=args.ch, count_fmt=args.count_fmt,
+                        chroms=args.chroms))
+    elif sub == 'tanghulu':
+        import matplotlib
+        matplotlib.use('Agg')
+        from .mhap import tanghulu
+        tanghulu(args.input, args.region, args.reference, output=args.output, max_reads=args.max_reads,
+                 merge=not args.no_merge, strand=args.strand, equal_spacing=args.equal_spacing)
+    elif sub == 'r2':
+        import matplotlib
+        matplotlib.use('Agg')
+        from .mhap import r2_heatmap
+        r2 = r2_heatmap(args.input, args.region, args.reference, output=args.output, strand=args.strand,
+                        min_pairs=args.min_pairs)
+        if args.matrix:
+            r2.to_csv(args.matrix, sep='\t')
+    elif sub == 'view':
+        from .mhap import view_mhb, mhb_info
+        if args.info:
+            import json as _json
+            print(_json.dumps(mhb_info(args.input), indent=1))
+        else:
+            view_mhb(args.input, args.region)
+
+
+def _mhap2mhb_one(path, kw):
+    from .mhap import mhap_to_mhb
+    return mhap_to_mhb(path, None, **kw)
+
+
+def _mhb2mhap_one(path, tabix, outdir=None):
+    from .mhap import mhb_to_mhap
+    return mhb_to_mhap(path, None, tabix=tabix, outdir=outdir)
 
 
 def main():
@@ -1361,6 +1512,10 @@ def main():
                 raise SystemExit("czi: --output is required for a list of files")
         idx = CohortIndex.build(inp, args.output, threads=args.jobs)
         print(f"wrote {idx.path}: {idx.n_chunks} chunks from {len(idx.sources)} file(s)")
+
+    # ---- mhap.py commands: czip mhap <sub> ------------------------------------
+    elif cmd == 'mhap':
+        _run_mhap(parser, args)
 
     elif cmd == 'view':
         from .cz import Reader
