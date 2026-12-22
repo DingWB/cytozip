@@ -1330,7 +1330,10 @@ def _build_parser():
     p.add_argument('--reference', default='', help='reference genome label stored in the header')
     p.add_argument('--message', default='', help='free text stored in the header')
     p.add_argument('--level', type=int, default=3, help='deflate level (isal 0-3, zlib 1-9)')
-    p.add_argument('-j', '--jobs', type=int, default=1, help='parallel conversions for many inputs')
+    p.add_argument('-j', '--jobs', type=int, default=1, help='parallel conversions for many inputs (capped by --max_mem)')
+    p.add_argument('--max_mem', default=None, help="memory budget of all workers, e.g. '200G' (default: 80%% of the free / cgroup memory)")
+    p.add_argument('--overwrite', action='store_true', help='convert even when the .mhb exists (default: skip finished files, so a run can be resumed)')
+    p.add_argument('--log', default=None, help='append one line per file (start, end, seconds, sizes, worker RSS) to this TSV')
 
     p = mhap_sub.add_parser('to_mhap', help='Convert binary .mhb back to bgzipped, tabix-indexed .mhap.gz', formatter_class=_fmt)
     p.add_argument('-I', '--input', required=True, help='input .mhb (glob or comma separated list for many)')
@@ -1397,19 +1400,16 @@ def _run_mhap(parser, args):
         parser.parse_args(['mhap', '--help'])
         return
     if sub == 'to_mhb':
-        from .mhap import mhap_to_mhb, list_inputs
+        from .mhap import mhap_to_mhb, list_inputs, convert_many
         files = list_inputs(args.input, exts=('.mhap.gz', '.mhap'))
         if not files:
             raise SystemExit(f'czip mhap to_mhb: no .mhap(.gz) file matches {args.input}')
-        kw = dict(context=args.context, reference=args.reference, message=args.message, level=args.level,
-                  outdir=args.outdir)
+        kw = dict(context=args.context, reference=args.reference, message=args.message, level=args.level)
         if len(files) == 1 and args.output:
-            print(mhap_to_mhb(files[0], args.output, **{k: v for k, v in kw.items() if k != 'outdir'}))
+            print(mhap_to_mhb(files[0], args.output, **kw))
         else:
-            from concurrent.futures import ProcessPoolExecutor
-            with ProcessPoolExecutor(max(1, min(args.jobs, len(files)))) as pool:
-                for out in pool.map(_mhap2mhb_one, files, [kw] * len(files), chunksize=4):
-                    print(out)
+            convert_many(files, outdir=args.outdir, jobs=args.jobs, max_mem=args.max_mem,
+                         overwrite=args.overwrite, log=args.log, **kw)
     elif sub == 'to_mhap':
         from .mhap import mhb_to_mhap, list_inputs
         files = list_inputs(args.input, exts=('.mhb',))
@@ -1455,11 +1455,6 @@ def _run_mhap(parser, args):
             print(_json.dumps(mhb_info(args.input), indent=1))
         else:
             view_mhb(args.input, args.region)
-
-
-def _mhap2mhb_one(path, kw):
-    from .mhap import mhap_to_mhb
-    return mhap_to_mhb(path, None, **kw)
 
 
 def _mhb2mhap_one(path, tabix, outdir=None):

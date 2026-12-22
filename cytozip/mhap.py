@@ -265,7 +265,7 @@ def records_from_vectors(start, end, strand, count, vectors, chrom=None, chroms=
 	vectors = np.asarray(vectors, dtype=object)
 	n = len(vectors)
 	k = np.fromiter((len(v) for v in vectors), dtype=np.int64, count=n)
-	strand = np.asarray(strand)
+	strand = np.asarray(list(strand) if isinstance(strand, str) else strand)
 	if strand.dtype.kind in 'USO':
 		strand = (strand == '-').astype(np.uint8)
 	if n == 0:
@@ -417,14 +417,22 @@ class MhbWriter:
 		if recs.start[0] < self._last_start or (len(recs) > 1 and np.diff(recs.start).min() < 0):
 			raise ValueError(f'{chrom}: records must be sorted by start')
 		self._last_start = int(recs.start[-1])
-		self._buffer.append(recs)
-		self._buffer_n += len(recs)
-		while self._buffer_n >= self.block_records:
-			block = MhapRecords.concat(self._buffer)
-			self._write_block(block.subset(np.arange(self.block_records)))
-			rest = block.subset(np.arange(self.block_records, len(block)))
-			self._buffer = [rest] if len(rest) else []
-			self._buffer_n = len(rest)
+		bs = self.block_records
+		pos = 0
+		if self._buffer_n:  # complete the pending partial block first
+			take = min(bs - self._buffer_n, len(recs))
+			self._buffer.append(recs.subset(np.arange(take)))
+			self._buffer_n += take
+			pos = take
+			if self._buffer_n >= bs:
+				self.flush()
+		# whole blocks straight from the input (linear, no re-concatenation of the remainder)
+		while len(recs) - pos >= bs:
+			self._write_block(recs.subset(np.arange(pos, pos + bs)))
+			pos += bs
+		if pos < len(recs):
+			self._buffer.append(recs if pos == 0 else recs.subset(np.arange(pos, len(recs))))
+			self._buffer_n += len(recs) - pos
 
 	def write_raw_block(self, payload, row, chrom):
 		"""Copy an already encoded block (from :meth:`MhbReader.raw_block`) under chromosome name `chrom`."""
@@ -667,10 +675,86 @@ def count_reads(path):
 _MHAP_COLUMNS = ['chrom', 'start', 'end', 'vector', 'count', 'strand']
 
 
+def _records_from_table(tb):
+	"""pyarrow table of the 6 mhap columns -> (chroms, chrom codes, MhapRecords); empty vectors dropped."""
+	import pyarrow.compute as pcc
+	vec = pcc.fill_null(tb.column('vector'), '')
+	keep = pcc.greater(pcc.utf8_length(vec), 0)
+	if not pcc.all(keep).as_py():
+		tb = tb.filter(keep)
+	if tb.num_rows == 0:
+		return [], np.zeros(0, np.int32), MhapRecords.empty()
+	chrom = tb.column('chrom').combine_chunks().dictionary_encode()
+	chroms = chrom.dictionary.to_pylist()
+	chrom_codes = chrom.indices.to_numpy().astype(np.int32, copy=False)
+	vectors = tb.column('vector').to_numpy(zero_copy_only=False)
+	strand = tb.column('strand').to_numpy(zero_copy_only=False)
+	start, end, count = (tb.column(c).to_numpy() for c in ('start', 'end', 'count'))
+	recs = records_from_vectors(start, end, strand, count, vectors, chrom=chrom_codes, chroms=chroms)
+	return chroms, chrom_codes, recs
+
+
+def _records_from_frame(df):
+	df = df.loc[df.vector.notna() & (df.vector != '')]
+	if len(df) == 0:
+		return [], np.zeros(0, np.int32), MhapRecords.empty()
+	chrom_codes, chroms = _factorize_strings(df.chrom.values)
+	chrom_codes = chrom_codes.astype(np.int32)
+	recs = records_from_vectors(df.start.values, df.end.values, df.strand.values, df['count'].values,
+								df.vector.values, chrom=chrom_codes, chroms=list(chroms))
+	return list(chroms), chrom_codes, recs
+
+
+_TEXT_BLOCK_BYTES = 64 << 20   # text parsed per batch when streaming (~1M CH records, ~500 MB peak)
+
+
+def iter_mhap_batches(path, block_bytes=_TEXT_BLOCK_BYTES):
+	"""Stream a text .mhap(.gz) file in batches of ~block_bytes of text: yields (chroms, chrom codes,
+	MhapRecords) per batch in file order, so the peak memory is independent of the file size.
+
+	pyarrow.csv.open_csv over an isal / gzip stream when pyarrow is installed, pandas chunks otherwise.
+	"""
+	path = os.path.expanduser(str(path))
+	opener = (_fast_gzip if _fast_gzip is not None else gzip).open if path.endswith('.gz') else open
+	try:
+		import pyarrow as pa
+		import pyarrow.csv as pc
+	except ImportError:
+		pa = None
+	if pa is not None:
+		with opener(path, 'rb') as fh:
+			try:
+				reader = pc.open_csv(
+					pa.PythonFile(fh, mode='r'),
+					read_options=pc.ReadOptions(column_names=_MHAP_COLUMNS, use_threads=False,
+												block_size=int(block_bytes)),
+					parse_options=pc.ParseOptions(delimiter='\t'),
+					convert_options=pc.ConvertOptions(
+						column_types={'chrom': pa.string(), 'start': pa.int64(), 'end': pa.int64(),
+									  'vector': pa.string(), 'count': pa.int64(), 'strand': pa.string()},
+						strings_can_be_null=False))
+			except pa.ArrowInvalid as e:
+				if 'Empty CSV file' in str(e):
+					return
+				raise
+			for batch in reader:
+				if batch.num_rows:
+					yield _records_from_table(pa.Table.from_batches([batch]))
+		return
+	import pandas as pd
+	with opener(path, 'rb') as fh:
+		for df in pd.read_csv(fh, sep='\t', header=None, usecols=range(6), names=_MHAP_COLUMNS,
+							  dtype={'chrom': str, 'start': np.int64, 'end': np.int64, 'vector': str,
+									 'count': np.int64, 'strand': str}, chunksize=max(block_bytes // 64, 1000)):
+			if len(df):
+				yield _records_from_frame(df)
+
+
 def read_mhap(path):
-	"""Load a text .mhap(.gz) file: (chroms, chrom codes, MhapRecords) in file order.
+	"""Load a whole text .mhap(.gz) file: (chroms, chrom codes, MhapRecords) in file order.
 
 	Uses pyarrow.csv when available (3x faster than pandas), pandas otherwise. Empty vectors are dropped.
+	Memory is ~35 bytes per record on top of the text; use :func:`iter_mhap_batches` for streaming.
 	"""
 	raw = _open_text(path)
 	if not raw or raw.isspace():
@@ -678,7 +762,6 @@ def read_mhap(path):
 	try:
 		import pyarrow as pa
 		import pyarrow.csv as pc
-		import pyarrow.compute as pcc
 		tb = pc.read_csv(
 			pa.py_buffer(raw),
 			read_options=pc.ReadOptions(column_names=_MHAP_COLUMNS, use_threads=False),
@@ -686,33 +769,13 @@ def read_mhap(path):
 			convert_options=pc.ConvertOptions(
 				column_types={'chrom': pa.string(), 'start': pa.int64(), 'end': pa.int64(), 'vector': pa.string(),
 							  'count': pa.int64(), 'strand': pa.string()}, strings_can_be_null=False))
-		vec = pcc.fill_null(tb.column('vector'), '')
-		keep = pcc.greater(pcc.utf8_length(vec), 0)
-		if not pcc.all(keep).as_py():
-			tb = tb.filter(keep)
-		if tb.num_rows == 0:
-			return [], np.zeros(0, np.int32), MhapRecords.empty()
-		chrom = tb.column('chrom').combine_chunks().dictionary_encode()
-		chroms = chrom.dictionary.to_pylist()
-		chrom_codes = chrom.indices.to_numpy().astype(np.int32, copy=False)
-		vectors = tb.column('vector').to_numpy(zero_copy_only=False)
-		strand = tb.column('strand').to_numpy(zero_copy_only=False)
-		start, end, count = (tb.column(c).to_numpy() for c in ('start', 'end', 'count'))
+		return _records_from_table(tb)
 	except ImportError:
 		import pandas as pd
 		df = pd.read_csv(io.BytesIO(raw), sep='\t', header=None, usecols=range(6), names=_MHAP_COLUMNS,
 						 dtype={'chrom': str, 'start': np.int64, 'end': np.int64, 'vector': str, 'count': np.int64,
 								'strand': str})
-		df = df.loc[df.vector.notna() & (df.vector != '')]
-		if len(df) == 0:
-			return [], np.zeros(0, np.int32), MhapRecords.empty()
-		chrom_codes, chroms = _factorize_strings(df.chrom.values)
-		chroms = list(chroms)
-		chrom_codes = chrom_codes.astype(np.int32)
-		vectors, strand = df.vector.values, df.strand.values
-		start, end, count = df.start.values, df.end.values, df['count'].values
-	recs = records_from_vectors(start, end, strand, count, vectors, chrom=chrom_codes, chroms=chroms)
-	return chroms, chrom_codes, recs
+		return _records_from_frame(df)
 
 
 def _context_from_name(path):
@@ -743,14 +806,126 @@ def mhap_to_mhb(mhap_path, output=None, context=None, reference='', message='', 
 	mhap_path = os.path.expanduser(str(mhap_path))
 	if output is None:
 		output = _default_output(mhap_path, ('.mhap.gz', '.mhap'), MHB_EXT, outdir)
-	file_chroms, codes, recs = read_mhap(mhap_path)
 	if context is None:
 		context = _context_from_name(mhap_path)
+	# streamed batch by batch (~64 MB of text each) so that the peak memory does not grow with the cell
 	with MhbWriter(output, context=context, reference=reference, message=message, chroms=chroms,
 				   block_records=block_records, level=level, extra={'source': os.path.basename(mhap_path)}) as w:
-		for ci, chrom in enumerate(file_chroms):
-			w.write(chrom, recs.subset(codes == ci))
+		for batch_chroms, codes, recs in iter_mhap_batches(mhap_path):
+			# chromosomes appear in file order and are contiguous in a sorted mhap file
+			for ci in np.unique(codes) if len(codes) else []:
+				w.write(batch_chroms[ci], recs.subset(codes == ci))
 	return output
+
+
+def _convert_one(task):
+	"""Worker of :func:`convert_many`: (path, output, kw) -> (path, output, seconds, out bytes, max RSS bytes)."""
+	import resource
+	t0 = time.time()
+	path, output, kw = task
+	out = mhap_to_mhb(path, output, **kw)
+	rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+	return path, out, time.time() - t0, os.path.getsize(out), rss
+
+
+# peak RSS of one conversion: ~0.9 GB for the largest single-cell CH file (streamed in 64 MB text batches)
+_CONVERT_WORKER_BYTES = 1 << 30
+
+
+def convert_many(files, outdir=None, jobs=8, max_mem=None, overwrite=False, log=None, verbose=True, **kw):
+	"""Convert many text .mhap(.gz) files to .mhb in parallel, resumably.
+
+	- finished outputs are skipped unless overwrite (the writer builds ``<out>.tmp`` and renames it at the
+	  end, so an interrupted run never leaves a truncated .mhb behind);
+	- the number of workers is capped so that jobs x ~1 GB fits in `max_mem` (default 80 % of the
+	  free / cgroup memory) and tasks are submitted through a sliding window;
+	- one progress line per file goes to stderr (and, with `log`, to a TSV: file, output, seconds, output
+	  bytes, worker max RSS); a worker killed by the kernel (OOM) aborts the run with the names of the
+	  files that were in flight instead of hanging.
+	"""
+	from ._mem import cap_workers, make_pool, fmt_bytes
+	from concurrent.futures.process import BrokenProcessPool
+	from collections import deque
+	files = [os.path.expanduser(str(f)) for f in files]
+	tasks = []
+	skipped = 0
+	for f in files:
+		out = _default_output(f, ('.mhap.gz', '.mhap'), MHB_EXT, outdir)
+		if not overwrite and os.path.exists(out):
+			skipped += 1
+			continue
+		tasks.append((f, out, kw))
+	# largest files first: their memory peak is seen early and the tail of the run is short
+	tasks.sort(key=lambda t: -os.path.getsize(t[0]))
+	n_workers = cap_workers(max(1, min(int(jobs), max(len(tasks), 1))), _CONVERT_WORKER_BYTES, max_mem=max_mem,
+							what='conversion')
+	if verbose:
+		print(f'[to_mhb] {len(tasks)} files to convert ({skipped} finished ones skipped), {n_workers} workers, '
+			  f'~{fmt_bytes(_CONVERT_WORKER_BYTES)} per worker', file=sys.stderr, flush=True)
+	log_fh = None
+	if log:
+		new = not os.path.exists(log)
+		log_fh = open(log, 'a')
+		if new:
+			log_fh.write('file\toutput\tseconds\tout_bytes\tworker_max_rss\tfinished\n')
+
+	def record(result, i):
+		path, out, sec, size, rss = result
+		if verbose:
+			print(f'[to_mhb] {i}/{len(tasks)} {os.path.basename(out)} {sec:.1f}s {fmt_bytes(size)} '
+				  f'(worker rss {fmt_bytes(rss)})', file=sys.stderr, flush=True)
+		if log_fh:
+			log_fh.write(f'{path}\t{out}\t{sec:.1f}\t{size}\t{rss}\t{time.strftime("%Y-%m-%d %H:%M:%S")}\n')
+			log_fh.flush()
+		print(out, flush=True)
+
+	outputs = []
+	t0 = time.time()
+	try:
+		if n_workers == 1:
+			for i, task in enumerate(tasks, 1):
+				result = _convert_one(task)
+				record(result, i)
+				outputs.append(result[1])
+		else:
+			pool = make_pool(n_workers)
+			pending = deque()
+			todo = iter(tasks)
+			done = 0
+			try:
+				while True:
+					while len(pending) < 2 * n_workers:
+						task = next(todo, None)
+						if task is None:
+							break
+						pending.append((task, pool.submit(_convert_one, task)))
+					if not pending:
+						break
+					task, fut = pending.popleft()
+					try:
+						result = fut.result()
+					except BrokenProcessPool:
+						in_flight = [os.path.basename(t[0]) for t, _ in [(task, fut)] + list(pending)][:2 * n_workers]
+						print(f'[to_mhb] a worker was killed (out of memory?) while converting one of: '
+							  f'{", ".join(in_flight)}; finished files are kept, rerun to resume with fewer '
+							  f'--jobs or a smaller --max_mem', file=sys.stderr, flush=True)
+						if log_fh:
+							log_fh.close()
+						sys.stdout.flush()
+						# the broken executor cannot always be shut down (feeder thread blocked on dead
+						# workers), so leave without joining it
+						os._exit(1)
+					done += 1
+					record(result, done)
+					outputs.append(result[1])
+			finally:
+				pool.shutdown(wait=True, cancel_futures=True)
+	finally:
+		if log_fh:
+			log_fh.close()
+	if verbose:
+		print(f'[to_mhb] done: {len(outputs)} files in {time.time() - t0:.0f} s', file=sys.stderr, flush=True)
+	return outputs
 
 
 def mhb_to_mhap(mhb_path, output=None, tabix=True, outdir=None):
